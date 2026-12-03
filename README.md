@@ -64,6 +64,9 @@ moylabs studio demo     # visual studio
 | `edit` / `start` | Review viewer: point, box, pencil, and range notes; `--scene N` |
 | `studio` | Visual studio |
 | `working [project] [text]` | Publish a live status; `--done` clears it |
+| `dialogue import <project> --audio <file> --timing <srt|json>` | Import one full dialogue track |
+| `dialogue sync <project> [--apply]` | Build the scene timeline and set durations |
+| `dialogue check <project>` | Verify audio and scene-duration drift |
 | `beats <audio> <out>` | Beat times and BPM |
 | `captions <srt> <out>` | Caption scene from an SRT |
 | `cut <srt> <out>` | Remove pauses; `--retimed` writes an SRT |
@@ -157,7 +160,7 @@ moylabs matte in.png out/matte.png --cmd "python tools/matte.py {in} {out}"
 moylabs track in.mp4 out/track.json --cmd "python tools/track.py {in} {out}"
 ```
 
-The repo ships a local toolchain under `tools/` (Depth Anything V2, rembg, OpenCV, portable Blender). Install the agent skills with `moylabs setup`: `moylabs` (scene + review loop), `moylabs-assets` (2D/3D/Blender), `moylabs-styles` (palettes, type, motion), and `moylabs-pixel` (smoothness, edges, type, compositing, encode).
+The repo ships a local toolchain under `tools/` (Depth Anything V2, rembg, OpenCV, portable Blender). Install the agent skills with `moylabs setup`: `moylabs` (scene + review loop), `moylabs-assets` (2D/3D/Blender), `moylabs-styles` (palettes, type, motion), `moylabs-pixel` (smoothness, edges, type, compositing, encode), and `moylabs-voice` (one full ElevenLabs dialogue file with timing).
 
 ## How it works
 

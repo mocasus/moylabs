@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
@@ -37,6 +37,18 @@ beforeAll(async () => {
   const project = JSON.parse(readFileSync(projectPath, 'utf8')) as { scenes: string[] };
   project.scenes.push('scenes/03-model.model.json');
   writeFileSync(projectPath, JSON.stringify(project));
+  mkdirSync(join(dir, '.moylabs'), { recursive: true });
+  writeFileSync(
+    join(dir, '.moylabs', 'timeline.json'),
+    JSON.stringify({
+      version: 1,
+      audio: 'audio/click.wav',
+      scenes: [
+        { id: '01-title', path: 'scenes/01-title.html', start: 0, end: 0.5, duration: 0.5 },
+        { id: '02-outro', path: 'scenes/02-outro.html', start: 1.25, end: 1.75, duration: 0.5 }
+      ]
+    })
+  );
 
   viewer = await startViewer({ projectDir: dir, port: 0 });
   browser = await chromium.launch();
@@ -128,6 +140,7 @@ describe('viewer ui', () => {
     await page.goto(`${viewer.url}?scene=1`);
     await waitForScene('02-outro');
     expect(await page.locator('#scene-title').innerText()).toContain('02-outro');
+    expect(await page.evaluate(() => document.body.dataset.sceneStart)).toBe('1.25');
   }, 60000);
 
   it('keeps notes separate when switching scenes', async () => {

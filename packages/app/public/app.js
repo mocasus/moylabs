@@ -20,7 +20,9 @@ const state = {
   audio: [],
   saving: false,
   tool: 'point',
-  loadingScene: false
+  loadingScene: false,
+  timeline: null,
+  sceneStart: 0
 };
 
 async function json(url, options) {
@@ -47,6 +49,7 @@ async function init() {
   state.scenes = state.project.scenes || [];
   buildScenes();
   buildAudio();
+  await loadTimeline();
   setupTools();
   setupMarks();
   setupRange();
@@ -88,8 +91,20 @@ function sceneSrc(scene, atTime) {
   return '/' + scene + '?t=' + Number(atTime).toFixed(3) + '&v=' + Date.now();
 }
 
+async function loadTimeline() {
+  try {
+    state.timeline = await json('/.moylabs/timeline.json');
+  } catch {
+    state.timeline = null;
+  }
+}
+
 async function loadScene(index, atTime = 0) {
+  pause();
   state.index = index;
+  await loadTimeline();
+  state.sceneStart = state.timeline?.scenes?.find((entry) => entry.path === state.scenes[index])?.start ?? 0;
+  document.body.dataset.sceneStart = String(state.sceneStart);
   state.loadingScene = true;
   document.body.dataset.sceneLoading = 'true';
   state.marks = [];
@@ -188,8 +203,9 @@ function toggle() {
 }
 
 function syncAudio(t, playing) {
+  const globalTime = state.sceneStart + t;
   for (const track of state.audio) {
-    const local = t - track.start;
+    const local = globalTime - track.start;
     if (playing && local >= 0) {
       if (Math.abs(track.el.currentTime - local) > 0.3) track.el.currentTime = local;
       track.el.volume = track.volume;

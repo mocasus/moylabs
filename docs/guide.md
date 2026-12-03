@@ -185,6 +185,18 @@ Read notes by number from a script or an agent:
 node .claude/skills/moylabs/scripts/selection.mjs demo
 ```
 
+## Dialogue from ElevenLabs
+
+Create one full dialogue file and an SRT/timing export in ElevenLabs, then import both:
+
+```bash
+moylabs dialogue import demo --audio dialogue.mp3 --timing dialogue.srt
+moylabs dialogue sync demo --apply
+moylabs dialogue check demo
+```
+
+`sync --apply` writes `.moylabs/timeline.json`, sets each model scene's `duration`, and puts the voice track at `start: 0` in `project.json.audio`. Music tracks are preserved. A full audio file without timing is rejected; there is no safe way to guess the scene boundaries.
+
 ## Studio
 
 ```bash
@@ -245,12 +257,13 @@ moylabs setup                 # .claude/skills
 moylabs setup --dir .opencode/skills
 ```
 
-Four skills are installed:
+Five skills are installed:
 
 - **moylabs** — build scenes from a references folder, render, read numbered review notes.
 - **moylabs-assets** — 2D/3D/Blender assets.
 - **moylabs-styles** — palettes, type, motion, grain, and camera recipes.
 - **moylabs-pixel** — motion smoothness, edge and type sharpness, compositing, grain, and encode quality.
+- **moylabs-voice** — import one full ElevenLabs dialogue file with timing and sync scene durations.
 
 `moylabs-styles` chooses the look; `moylabs-pixel` checks whether that look survives playback. Use it after the style pass: it fixes stutter, shimmering edges, soft text, muddy contrast, banding, and codec artifacts without changing the story, assets, or palette.
 
@@ -276,6 +289,9 @@ A freeform project that follows the scene contract renders unchanged. Import val
 | `start` / `edit` | Review viewer: point, box, pencil, and range notes; `--scene N` |
 | `studio` | Visual studio |
 | `working [project] [text]` | Publish a live status; `--done` clears it |
+| `dialogue import <project> --audio <file> --timing <srt|json>` | Import one full dialogue track |
+| `dialogue sync <project> [--apply]` | Build the scene timeline and set durations |
+| `dialogue check <project>` | Verify audio and scene-duration drift |
 | `beats <audio> <out>` | Beat times and BPM |
 | `captions <srt> <out>` | Caption scene from an SRT |
 | `cut <srt> <out>` | Remove pauses; `--retimed` writes an SRT |

@@ -1,5 +1,13 @@
 # Progress Log
 
+## Session: 2026-12-04 — scene-first Phase B
+
+- Added `moylabs dialogue import/sync/check`: one full audio file plus SRT or ElevenLabs timing JSON.
+- `dialogue sync --apply` writes `.moylabs/timeline.json`, sets model scene durations, and puts one voice track at `start: 0` while preserving music.
+- Added the `moylabs-voice` skill and CLI/guide references.
+- Viewer now reads the timeline and offsets global audio from the selected scene.
+- Tests: typecheck clean; **144 unit**; targeted integration green; full CI pending.
+
 ## Session: 2026-12-04 — scene-first Phase A
 
 - Approved the scene-first design: one full ElevenLabs dialogue file + timestamps, per-scene review, renderer VFX.

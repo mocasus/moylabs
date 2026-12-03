@@ -17,6 +17,7 @@ import { newCommand } from './commands/new';
 import { doctorCommand } from './commands/doctor';
 import { importCommand } from './commands/import';
 import { workingCommand } from './commands/working';
+import { dialogueCheck, dialogueImport, dialogueSync } from './commands/dialogue';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json') as { version: string };
@@ -40,6 +41,9 @@ Commands:
   start  [project] [--port 4173]      run the review viewer
   edit   [project] [--scene n]        open a project at scene n in the viewer
   working [project] [text] [--done]   publish or clear a working status
+  dialogue import <project> --audio <file> --timing <srt|json>
+  dialogue sync <project> [--apply]   build the scene timeline
+  dialogue check <project>            verify audio and scene durations
   studio [project] [--port 4173]      edit model scenes in the visual studio
   import <project> [dest]      import a freeform project (validates, optionally copies)
   new    <folder>              create a sample project
@@ -72,7 +76,11 @@ const VALUE_FLAGS = new Set([
   '--dir',
   '--cmd',
   '--frames',
-  '--scene'
+  '--scene',
+  '--audio',
+  '--timing',
+  '--storyboard',
+  '--padding'
 ]);
 
 function flag(argv: string[], name: string): string | undefined {
@@ -323,6 +331,56 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
     }
     await workingCommand({ project, text: words.join(' '), done: argv.includes('--done') }, io);
     return 0;
+  }
+  if (cmd === 'dialogue') {
+    const [action, project] = positionals(argv.slice(1));
+    if (!action || !project) {
+      io.err('usage: moylabs dialogue <import|sync|check> <project>');
+      return 1;
+    }
+    try {
+      if (action === 'import') {
+        const audio = flag(argv, '--audio');
+        if (!audio) {
+          io.err('usage: moylabs dialogue import <project> --audio <file> --timing <srt|json>');
+          return 1;
+        }
+        await dialogueImport(
+          {
+            project,
+            audio,
+            timing: flag(argv, '--timing'),
+            storyboard: flag(argv, '--storyboard')
+          },
+          io
+        );
+        return 0;
+      }
+      if (action === 'sync') {
+        const padding = flag(argv, '--padding');
+        await dialogueSync(
+          {
+            project,
+            storyboard: flag(argv, '--storyboard'),
+            apply: argv.includes('--apply'),
+            padding: padding === undefined ? undefined : Number(padding)
+          },
+          io
+        );
+        return 0;
+      }
+      if (action === 'check') {
+        const result = dialogueCheck({ project, storyboard: flag(argv, '--storyboard') });
+        for (const issue of result.issues) io.err(issue);
+        if (result.ok) io.out('dialogue ok');
+        return result.ok ? 0 : 1;
+      }
+      io.err(`unknown dialogue action: ${action}`);
+      return 1;
+    } catch (error) {
+      io.err(`moylabs dialogue: ${error instanceof Error ? error.message : String(error)}`);
+      return 1;
+    }
   }
   if (cmd === 'studio') {
     const [projectArg] = positionals(argv.slice(1));
