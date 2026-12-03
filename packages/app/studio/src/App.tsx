@@ -5,6 +5,9 @@ import { fetchModel, fetchProject, type ProjectInfo } from './api';
 import { SceneList } from './components/SceneList';
 import { LayerTree } from './components/LayerTree';
 import { Stage } from './components/Stage';
+import { Toolbar } from './components/Toolbar';
+import { Inspector } from './components/Inspector';
+import { saveStudio } from './save';
 import { StudioProvider, useStudio } from './store-context';
 
 interface Loaded {
@@ -59,13 +62,34 @@ function Studio({ project, initial }: { project: ProjectInfo; initial: StudioIni
     };
   }, [store]);
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      const key = event.key.toLowerCase();
+      if (key === 'z') {
+        event.preventDefault();
+        if (event.shiftKey) store.getState().redo();
+        else store.getState().undo();
+      }
+      if (key === 's') {
+        event.preventDefault();
+        void saveStudio(store);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [store]);
+
   return (
     <StudioProvider store={store}>
       <div className="studio" data-testid="studio">
         <StudioHeader scenePath={initial.scenePath} />
         <SceneList scenes={project.scenes} current={initial.scenePath} />
         <Stage />
-        <LayerTree />
+        <div className="sidebar">
+          <LayerTree />
+          <Inspector />
+        </div>
       </div>
     </StudioProvider>
   );
@@ -77,6 +101,7 @@ function StudioHeader({ scenePath }: { scenePath: string }) {
     <header className="studio-header">
       <strong>moylabs studio</strong>
       <span className="studio-scene">{scenePath}</span>
+      <Toolbar />
       <span className="studio-status" data-testid="status">
         {status}
       </span>

@@ -129,6 +129,7 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 4: complete (`feat(sdk): add layer geometry and hit testing`; `geometry.test.ts` → 4 passed; `npm test` → 72 passed; typecheck clean). `layerBox` handles scale, keyframed x/y, text estimation, and group unions; `hitTest` respects timing and rotation; `resizeBox` clamps to >= 1.
 - Task 5: complete (`feat(studio): load models and preview through the shared runtime`; `studio-load.int.test.ts` → 1 passed; `npm test` → 72 passed; typecheck clean). App fetches `/api/project` + `/api/model`, creates the store once, exposes `window.__moylabsStudio`, and the preview iframe renders through `MODEL_RUNTIME_SCRIPT`; sampled rect pixel matches `#2C6FE0`.
 - Task 5: Ruling: `model-ops` imports helpers from `@moylabs/sdk/browser`, not the root, so Vite does not pull `page.ts` (`node:fs`) into the browser bundle. Cost if wrong: none — the browser entry re-exports the same helpers.
+- Task 6: complete (`feat(studio): add inspector, save, and undo redo`; `studio-inspector.int.test.ts` → 1 passed; `npm test` → 72 passed; typecheck clean). Store-controlled inspector fields commit per input event; `markSaved` clears only the dirty flag; Save/Undo/Redo, `Ctrl/Cmd+Z`/`Shift+Z`/`S` wired.
 
 ## Execution Ledger (Plan 02 — M2a)
 

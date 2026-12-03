@@ -13,3 +13,9 @@ export function useStudio<T>(selector: (state: StudioState) => T): T {
   if (!store) throw new Error('useStudio must be used inside StudioProvider');
   return useStore(store, selector);
 }
+
+export function useStudioStore(): StudioStore {
+  const store = useContext(StudioContext);
+  if (!store) throw new Error('useStudioStore must be used inside StudioProvider');
+  return store;
+}

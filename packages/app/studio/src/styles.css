@@ -30,10 +30,81 @@ button {
 .studio-header {
   grid-column: 1 / -1;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid #d8d4cc;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.toolbar button {
+  padding: 6px 12px;
+  border: 1px solid #cfcac1;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dirty {
+  color: #2c6fe0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inspector h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.field input {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #cfcac1;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.6;
 }
 
 .studio-header strong {
