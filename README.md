@@ -11,36 +11,39 @@
 
 </div>
 
-moylabs turns a project of scene pages into an MP4. Every scene is code; the engine renders it frame by frame in headless Chrome with **WebCodecs** and muxes the result with **ffmpeg**. A visual studio on top of the same scene model is the next milestone.
+moylabs turns a project of scene pages into an MP4. Every scene is code; the engine renders it frame by frame in headless Chrome with **WebCodecs** and muxes the result with **ffmpeg**. Agents write the scenes, a local viewer collects review notes, and a visual studio lets a human polish the result without leaving the "scene is code" model.
 
-**Works with:** Claude Code · Codex · Cursor · OpenCode · GitHub Copilot · Gemini CLI · Amp · Windsurf · Muse Code · Antigravity · Hermes Agent. Any agent can write scenes and drive the CLI; the packaged `moylabs` skill is in `skills/moylabs`.
+**Works with:** Claude Code · Codex · Cursor · OpenCode · GitHub Copilot · Gemini CLI · Amp · Windsurf · Muse Code · Antigravity · Hermes Agent. Any agent can author scenes and drive the CLI; the packaged skill lives in [`skills/moylabs`](skills/moylabs).
 
-> **Status: M0–M7** — the render engine, the scene page contract, the CLI, a review viewer, the model-first scene SDK, a visual studio, an agent skill, motlab import, sprites, comp effects, a camera, and footage decode (mediabunny) are working. npm publishing lands in M10.
+> **Status: M0–M7 shipped.** Rendering, the review viewer, model scenes, the visual studio, the agent skill, motlab import, sprites, comp effects, a camera, and footage decoding all work. Next: M8 media tools. npm publishing lands in M10.
 
 ![moylabs review viewer: a scene preview with a boxed note in the sidebar](assets/viewer.png)
 
 ## Why
 
-Most video tools either give you a timeline you have to drive by hand, or a code API you can't see. moylabs is built the other way around: an agent writes scenes from your references, the engine renders the real pages, and a human reviews and (soon) edits visually. The scene is always code, so nothing is trapped in a proprietary project file.
+Most video tools give you either a timeline you drive by hand or a code API you cannot see. moylabs is built the other way around: an agent writes scenes from your references, the engine renders the real pages, and a human reviews and edits the result visually. The scene is always code, so nothing is trapped in a proprietary project file.
 
 ## Features
 
+**Rendering**
 - **Scenes are HTML pages** with `window.renderAt(t)` — preview, stills, and render all draw the same frames.
 - **Fast in-page encoding**: frames are encoded with WebCodecs inside Chrome and never leave the page as images.
-- **MP4 with audio**: ffmpeg muxes H.264 video and AAC audio, with BT.709 color tags.
-- **Multi-scene projects**: scenes are encoded in order and concatenated.
-- **Parallel rendering**: scenes render concurrently with bounded workers while output order follows `project.json`.
-- **H.264 or HEVC**: the codec and level are chosen from resolution and frame rate; unsupported codecs fail with a typed error.
-- **Incremental renders**: a content-addressed cache reuses unchanged scene parts; `--only` re-renders just the scenes you name.
-- **Review viewer**: play the real scene pages, step frames, and leave notes on the frame; notes save to `selection.json` with a snapshot.
-- **Model scenes**: author structured layers and keyframes; the SDK compiles them to the same `renderAt(t)` page.
-- **Footage layers**: a `video` layer decodes a local clip in the page with mediabunny and draws the frame at `start + t`.
-- **Visual studio**: preview a model, edit properties and text, drag/resize/rotate on canvas, move clips and keyframes on a timeline, and undo/redo. Save writes `scene.model.json`.
-- **Agent skill**: `skills/moylabs` builds scenes from a references folder and reads numbered `selection.json` notes.
-- **motlab interop**: `moylabs import` validates an existing motlab project; its freeform pages render unchanged.
+- **MP4 with audio**: ffmpeg muxes H.264 or HEVC video and AAC audio, with BT.709 color tags.
+- **Parallel rendering** with bounded workers, output order still following `project.json`.
+- **Incremental renders**: a content-addressed scene cache and `--only` re-renders.
 - **1080p ready**: level selection covers 720p, 1080p30, 1080p60, and 4K30.
+
+**Authoring**
+- **Model scenes**: structured layers and keyframes compile to the same `renderAt(t)` page.
+- **Media layers**: images, sprite sheets, and footage (decoded in-page with mediabunny).
+- **Camera and comp**: pan/zoom/rotate camera with keyframes; deterministic grain and radial light.
+- **Visual studio**: inspect, edit, drag/resize/rotate, move clips and keyframes, undo/redo, save.
+
+**Review and interop**
+- **Review viewer**: play the real pages, step frames, and leave notes on the frame; notes save to `selection.json` with a snapshot.
+- **Agent skill**: builds scenes from a references folder and reads numbered `selection.json` notes.
+- **motlab interop**: `moylabs import` validates an existing motlab project; freeform pages render unchanged.
 - **Honest failures**: odd canvas sizes, missing audio, page errors, missing binaries, and timeouts each get a typed error.
-- **Cross-platform**: Windows, macOS, and Linux in CI.
 
 ## Quick start
 
@@ -68,35 +71,10 @@ Review a project:
 npm run moylabs -- edit demo
 ```
 
-The viewer plays the real pages, steps frames, and saves notes to `demo/selection.json`.
-
 Edit a model scene visually:
 
 ```bash
 npm run moylabs -- studio demo
-```
-
-The studio opens at `/studio`. It previews through the same runtime as the renderer and writes edits back to `scene.model.json`. Hand-written `.html` scenes open read-only.
-
-## Agent skill
-
-```bash
-node skills/moylabs/scripts/install.mjs .claude/skills
-```
-
-The skill tells an agent how to build scenes from a references folder, render, and iterate on review notes. The package ships `references/` (page contract, model, CLI, review notes) and `scripts/selection.mjs`, which prints `selection.json` notes by number:
-
-```bash
-node skills/moylabs/scripts/selection.mjs demo
-```
-
-## motlab interop
-
-A motlab project is already a moylabs project — same `project.json`, same frozen scene page contract. `moylabs import` validates it and, with a destination, copies it:
-
-```bash
-npm run moylabs -- import path/to/motlab-project
-npm run moylabs -- import path/to/motlab-project demo
 ```
 
 ## CLI
@@ -107,16 +85,16 @@ npm run moylabs -- import path/to/motlab-project demo
 | `moylabs video <page.html> <out.mp4>` | Render one page to an MP4 |
 | `moylabs stills <page.html> <outDir> <t...>` | Write PNG/JPEG frames at the given times |
 | `moylabs events <page.html> <out.json>` | Dump the page's `window.EVENTS` |
-| `moylabs start [project]` | Run the review viewer |
+| `moylabs start [project] [--port 4173]` | Run the review viewer |
 | `moylabs edit [project]` | Open a project in the viewer |
 | `moylabs studio [project]` | Edit model scenes in the visual studio |
 | `moylabs import <project> [dest]` | Validate/copy a motlab project |
 | `moylabs new <folder>` | Create a sample project |
 | `moylabs doctor` | Check Node, Chrome, ffmpeg, and ffprobe |
 
-Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel`, `--codec`, `--bitrate`, `--only`.
+Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel`, `--codec` (`h264`|`hevc`), `--bitrate`, `--only`.
 
-## Page contract
+## The scene contract
 
 A scene is a plain HTML page with:
 
@@ -124,10 +102,8 @@ A scene is a plain HTML page with:
 - `window.renderAt(t)` — draws the frame at `t` seconds (may be async)
 - `window.TOTAL` — length in seconds
 - `window.ready` — a promise that resolves when assets are loaded
-- optional `window.EVENTS` — `[{ name, t }]`
+- optional `window.EVENTS` — `[{ "name": "intro", "t": 0.5 }]`
 - optional `?t=` and `?scale=`
-
-Real example (see [`example/scenes/01-title.html`](example/scenes/01-title.html)):
 
 ```html
 <canvas id="c" width="1920" height="1080"></canvas>
@@ -156,9 +132,11 @@ Real example (see [`example/scenes/01-title.html`](example/scenes/01-title.html)
 }
 ```
 
+A scene entry ending in `.model.json` is a model scene; anything else is a freeform page. Both render through the same engine.
+
 ## Model scenes
 
-A scene can also be a structured model instead of a hand-written page. Put a `scene.model.json` in `project.json` and the engine compiles it to the same `renderAt(t)` contract.
+A model scene is structured JSON that the SDK compiles to the `renderAt(t)` contract. The studio edits it, agents edit it, and both produce identical frames.
 
 ```json
 {
@@ -174,43 +152,76 @@ A scene can also be a structured model instead of a hand-written page. Put a `sc
 }
 ```
 
-Layers support transforms (`x`, `y`, `scale`, `rotation`, `opacity`), timing (`in`/`out`), numeric keyframes, images, sprites, and groups. See [`example/model/hello.model.json`](example/model/hello.model.json).
+Layers support transforms (`x`, `y`, `scale`, `rotation`, `opacity`), timing (`in`/`out`), and numeric keyframes. Layer types are `rect`, `ellipse`, `text`, `image`, `sprite`, `video`, and `group`. See [`example/model/hello.model.json`](example/model/hello.model.json).
 
-A `sprite` layer plays a frame from a sheet over time:
+**Sprite** — play a frame from a sheet:
 
 ```json
 { "id": "walk", "type": "sprite", "x": 40, "y": 120, "src": "walk.png",
   "frameWidth": 32, "frameHeight": 32, "frames": 4, "frameRate": 12, "columns": 4 }
 ```
 
-A model can add comp effects. Grain is deterministic for a given time:
-
-```json
-"comp": { "grain": 0.3, "light": { "x": 320, "y": 180, "radius": 260, "color": "#ffffff", "strength": 0.4 } }
-```
-
-A `video` layer draws the footage frame at `start + t`. Footage is decoded in-page by mediabunny (served locally, no CDN):
+**Footage** — draw the decoded frame at `start + t` (in-page, via mediabunny):
 
 ```json
 { "id": "clip", "type": "video", "x": 0, "y": 0, "width": 1280, "height": 720, "src": "footage/clip.mp4", "start": 0 }
 ```
 
-A model camera looks at a point (default: the canvas center) with zoom and rotation; its numeric props can be keyframed like layer props:
+**Camera** — look at a point (default: the canvas center) with zoom and rotation; keyframes work like layer props:
 
 ```json
 "camera": { "x": 320, "y": 180, "zoom": 1.4, "rotation": 0,
   "keyframes": { "zoom": [ { "t": 0, "value": 1 }, { "t": 2, "value": 1.6, "ease": "easeInOut" }, { "t": 4, "value": 1 } ] } }
 ```
 
+**Comp** — deterministic grain and a radial light:
+
+```json
+"comp": { "grain": 0.3, "light": { "x": 320, "y": 180, "radius": 260, "color": "#ffffff", "strength": 0.4 } }
+```
+
+## Visual studio
+
+`moylabs studio demo` opens `/studio`, a React app served by the same local server.
+
+- Preview a model through the **same runtime** the renderer uses.
+- Edit properties and text in the inspector; edit the camera; edit sprite/footage settings.
+- Drag, resize, and rotate on the canvas (camera-aware handles).
+- Move clips and keyframes on the timeline.
+- Add, delete, and reorder layers; undo/redo; save writes `scene.model.json`.
+- Hand-written `.html` scenes open read-only, and an SSE reload never overwrites unsaved edits.
+
+## Agent skill
+
+```bash
+node skills/moylabs/scripts/install.mjs .claude/skills
+```
+
+The skill teaches an agent how to build scenes from a references folder, render, and iterate on review notes. It ships `references/` (page contract, model, CLI, review notes) and `scripts/selection.mjs`, which prints notes by number:
+
+```bash
+node skills/moylabs/scripts/selection.mjs demo
+```
+
+## motlab interop
+
+A motlab project is already a moylabs project — same `project.json`, same frozen scene page contract. `moylabs import` validates it and, with a destination, copies it:
+
+```bash
+npm run moylabs -- import path/to/motlab-project
+npm run moylabs -- import path/to/motlab-project demo
+```
+
 ## How it works
 
 ```
 project.json
-  └─ scenes[] ──► static server ──► headless Chrome
-                                     └─ runtime drives renderAt(t)
-                                     └─ VideoEncoder (WebCodecs) → H.264 parts
-  └─ audio[] ────────────────────────► ffmpeg concat + AAC mux + BT.709 tags
-                                        └─ out/<name>.mp4
+  └─ scenes[] ──► local static server ──► headless Chrome
+                                            └─ renderAt(t)  (model scenes compiled by the SDK)
+                                            └─ WebCodecs VideoEncoder → H.264/HEVC parts
+                                            └─ mediabunny decodes footage frames in-page
+  └─ audio[] ─────────────────────────────► ffmpeg concat + AAC + BT.709 tags
+                                              └─ out/<name>.mp4
 ```
 
 The engine serves the project directory, opens each scene, waits for `window.ready`, and steps frames with the injected runtime. The page encodes its own frames; Node only collects the compressed chunks. ffmpeg joins the scene parts and muxes audio.
@@ -223,7 +234,7 @@ packages/
   engine/   static server, Playwright driver, page runtime, WebCodecs, ffmpeg, cache
   cli/      command parsing and commands
   app/      review viewer (server + UI) and the visual studio (studio/)
-  sdk/      model-first scenes: layers, keyframes, page runtime
+  sdk/      model-first scenes: layers, keyframes, camera, media, page runtime
 skills/     agent skill (SKILL.md, references, scripts)
 example/    runnable sample project
 test/       fixtures for integration tests
@@ -243,20 +254,21 @@ TDD is the default: write the failing test, watch it fail, implement, watch it p
 
 ## Roadmap
 
-| Milestone | Scope |
-|---|---|
-| **M0–M1** | Foundation + render MVP (done) |
-| **M2a** | Parallel workers + H.264/HEVC (done) |
-| **M2b** | Frame cache + `--only` (done) |
-| M2c | Transitions, ProRes 4444 |
-| **M3** | Review viewer: frame notes, live reload, export (done) |
-| **M4** | Model-first scene SDK (`defineScene`) (done) |
-| **M5** | Visual studio — inspector, timeline, canvas handles (done) |
-| **M6** | Agent skill + motlab import (done) |
-| M7–M8 | Footage, camera, sprites, depth, beats, matte, tracking |
-| M9 | Asset and style skills |
-| M10 | Distribution, docs, benchmark |
-| M11 | `moylabs.dev` marketing site |
+| Milestone | Scope | Status |
+|---|---|---|
+| M0–M1 | Foundation + render MVP | done |
+| M2a | Parallel workers + H.264/HEVC | done |
+| M2b | Frame cache + `--only` | done |
+| M2c | Transitions, ProRes 4444 | planned |
+| M3 | Review viewer: notes, live reload, export | done |
+| M4 | Model-first scene SDK | done |
+| M5 | Visual studio: inspector, timeline, canvas | done |
+| M6 | Agent skill + motlab import | done |
+| M7 | Footage, camera, comp, sprites | done |
+| M8 | Depth, beats, cut/captions, matte, tracking, Blender solve | next |
+| M9 | Asset and style skills | planned |
+| M10 | Distribution, docs, benchmark | planned |
+| M11 | `moylabs.dev` marketing site | planned |
 
 Full detail: [`ROADMAP.md`](ROADMAP.md) · [`docs/superpowers/plans/`](docs/superpowers/plans/).
 
@@ -264,7 +276,7 @@ Full detail: [`ROADMAP.md`](ROADMAP.md) · [`docs/superpowers/plans/`](docs/supe
 
 - [Design spec](docs/superpowers/specs/2026-12-03-moylabs-design.md) — the authority for behavior.
 - [Roadmap plan](docs/superpowers/plans/2026-12-03-moylabs-00-roadmap.md) — milestones and acceptance.
-- [M0–M1 plan](docs/superpowers/plans/2026-12-03-moylabs-01-foundation-engine.md) — task-by-task TDD.
+- [Milestone plans](docs/superpowers/plans/) — task-by-task TDD.
 - [Planning notes](docs/planning/) — task plan, findings, progress.
 
 ## Contributing
