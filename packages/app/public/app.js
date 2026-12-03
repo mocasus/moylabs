@@ -19,7 +19,8 @@ const state = {
   sceneH: 1080,
   audio: [],
   saving: false,
-  tool: 'point'
+  tool: 'point',
+  loadingScene: false
 };
 
 async function json(url, options) {
@@ -89,6 +90,11 @@ function sceneSrc(scene, atTime) {
 
 async function loadScene(index, atTime = 0) {
   state.index = index;
+  state.loadingScene = true;
+  document.body.dataset.sceneLoading = 'true';
+  state.marks = [];
+  renderMarks();
+  renderNotes();
   const scene = state.scenes[index];
   $('scene-title').textContent = scene;
   [...$('scenes').children].forEach((button, i) => button.classList.toggle('active', i === index));
@@ -121,6 +127,9 @@ async function loadScene(index, atTime = 0) {
   await fetchSelection(scene);
   renderAt(Math.min(atTime, state.total));
   renderNotes();
+  state.loadingScene = false;
+  document.body.dataset.sceneLoading = 'false';
+  document.body.dataset.scene = scene;
 }
 
 async function fetchSelection(scene) {
@@ -296,6 +305,7 @@ function setupMarks() {
 
   overlay.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
+    if (state.loadingScene) return;
     if (state.tool === 'range') return;
     pause();
     const rect = overlay.getBoundingClientRect();

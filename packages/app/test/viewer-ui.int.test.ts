@@ -50,12 +50,21 @@ afterAll(async () => {
   await viewer?.close();
 });
 
+async function waitForScene(title: string) {
+  await page.waitForFunction(
+    (name) =>
+      document.getElementById('scene-title')?.textContent?.includes(name) &&
+      (document.body as HTMLElement).dataset.sceneLoading === 'false',
+    title
+  );
+}
+
 describe('viewer ui', () => {
   it('loads a scene and saves a mark through the UI', async () => {
     await page.goto(viewer.url);
     await page.waitForFunction(() => document.querySelectorAll('#scenes button').length > 0);
-    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('01-title'));
-    await page.waitForTimeout(500);
+    await waitForScene('01-title');
+    await page.waitForTimeout(300);
 
     const box = await page.locator('#marks').boundingBox();
     expect(box).not.toBeNull();
@@ -70,8 +79,8 @@ describe('viewer ui', () => {
 
   it('records a pencil stroke and a time range', async () => {
     await page.goto(viewer.url);
-    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('01-title'));
-    await page.waitForTimeout(400);
+    await waitForScene('01-title');
+    await page.waitForTimeout(300);
     dialogNote = 'pencil and range';
 
     const frame = await page.locator('#marks').boundingBox();
@@ -108,7 +117,7 @@ describe('viewer ui', () => {
   it('loads a model scene as a canvas', async () => {
     await page.goto(viewer.url);
     await page.getByRole('button', { name: '03-model.model.json' }).click();
-    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('03-model'));
+    await waitForScene('03-model');
     await page.waitForFunction(() => document.getElementById('time')?.textContent?.includes('/ 1.00s'));
     const frame = page.frameLocator('#scene');
     expect(await frame.locator('canvas#c').getAttribute('width')).toBe('320');
@@ -117,14 +126,14 @@ describe('viewer ui', () => {
 
   it('opens the requested scene from the query', async () => {
     await page.goto(`${viewer.url}?scene=1`);
-    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('02-outro'));
+    await waitForScene('02-outro');
     expect(await page.locator('#scene-title').innerText()).toContain('02-outro');
   }, 60000);
 
   it('keeps notes separate when switching scenes', async () => {
     await page.goto(viewer.url);
-    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('01-title'));
-    await page.waitForTimeout(400);
+    await waitForScene('01-title');
+    await page.waitForTimeout(300);
 
     dialogNote = 'scene one keep';
     let box = await page.locator('#marks').boundingBox();
@@ -132,15 +141,15 @@ describe('viewer ui', () => {
     await page.waitForTimeout(700);
 
     await page.getByRole('button', { name: '02-outro.html' }).click();
-    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('02-outro'));
+    await waitForScene('02-outro');
     dialogNote = 'scene two keep';
     box = await page.locator('#marks').boundingBox();
     await page.mouse.click(box!.x + box!.width * 0.3, box!.y + box!.height * 0.3);
     await page.waitForTimeout(700);
 
     await page.getByRole('button', { name: '01-title.html' }).click();
-    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('01-title'));
-    await page.waitForTimeout(400);
+    await waitForScene('01-title');
+    await page.waitForTimeout(300);
 
     const list = await page.locator('#note-list').innerText();
     expect(list).toContain('scene one keep');
