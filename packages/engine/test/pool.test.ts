@@ -26,4 +26,17 @@ describe('mapConcurrent', () => {
   it('clamps a non-positive limit to 1', async () => {
     await expect(mapConcurrent([1, 2], 0, async (x) => x)).resolves.toEqual([1, 2]);
   });
+
+  it('waits for in-flight tasks before rejecting', async () => {
+    let finished = 0;
+    await expect(
+      mapConcurrent([1, 2, 3], 2, async (x) => {
+        if (x === 1) throw new Error('boom');
+        await new Promise((r) => setTimeout(r, 10));
+        finished++;
+        return x;
+      })
+    ).rejects.toThrow('boom');
+    expect(finished).toBeGreaterThan(0);
+  });
 });
