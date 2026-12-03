@@ -88,6 +88,7 @@ Phases 4, M2a–M6 complete. Next: M7.
 | Raw Annex-B H.264 + ffmpeg mux for MVP | Lower risk than an in-page MP4 muxer; in-page muxer is an optional later path. |
 | Studio local-first, no backend | Cloud was explicitly not chosen; keeps v1 feasible. |
 | One detailed plan per milestone | Writing-plans scope check; each plan ships working, testable software. |
+| Work directly on `main`; no feature branches | User direction (2026-12-03): keep only `main`. Commit milestone work straight to `main` after the full suite is green. |
 
 ## Errors Encountered
 
