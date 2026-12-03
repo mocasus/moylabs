@@ -15,7 +15,7 @@ moylabs turns a project of scene pages into an MP4. Every scene is code; the eng
 
 **Works with:** Claude Code · Codex · Cursor · OpenCode · GitHub Copilot · Gemini CLI · Amp · Windsurf · Muse Code · Antigravity · Hermes Agent. Any agent can author scenes and drive the CLI; the packaged skill lives in [`skills/moylabs`](skills/moylabs).
 
-> **Status: M0–M7 shipped.** Rendering, the review viewer, model scenes, the visual studio, the agent skill, motlab import, sprites, comp effects, a camera, and footage decoding all work. Next: M8 media tools. npm publishing lands in M10.
+> **Status: M0–M9 shipped, M11 shipped.** Rendering, the review viewer, model scenes, the visual studio, agent skills, motlab import, sprites, comp effects, a camera, footage, beats, captions, media-tool adapters, and a landing site all work. M10 distribution is in progress (setup/build/pack; npm publish pending).
 
 ![moylabs review viewer: a scene preview with a boxed note in the sidebar](assets/viewer.png)
 
@@ -42,7 +42,8 @@ Most video tools give you either a timeline you drive by hand or a code API you 
 **Review and interop**
 - **Beat detection**: `moylabs beats` writes beat times and BPM from an audio file so scenes can sync to music.
 - **Review viewer**: play the real pages, step frames, and leave notes on the frame; notes save to `selection.json` with a snapshot.
-- **Agent skill**: builds scenes from a references folder and reads numbered `selection.json` notes.
+- **Media tool adapters**: `moylabs depth`/`matte`/`track` run a local command with `{in}`/`{out}` placeholders.
+- **Agent skills**: `moylabs setup` installs `moylabs` (build + review notes), `moylabs-assets` (2D/3D/Blender), and `moylabs-styles` (named looks).
 - **motlab interop**: `moylabs import` validates an existing motlab project; freeform pages render unchanged.
 - **Honest failures**: odd canvas sizes, missing audio, page errors, missing binaries, and timeouts each get a typed error.
 
@@ -89,6 +90,9 @@ npm run moylabs -- studio demo
 | `moylabs beats <audio> <out.json>` | Detect beats and BPM in an audio file |
 | `moylabs captions <srt> <out.model.json>` | Build a timed caption scene from an SRT |
 | `moylabs cut <srt> <out.json>` | Remove pauses between cues; `--retimed` writes a compacted SRT |
+| `moylabs depth <in> <out.png> [--cmd]` | Run a local depth tool (`{in}`/`{out}` placeholders) |
+| `moylabs matte <in> <out.png> [--cmd]` | Run a local matte tool |
+| `moylabs track <in> <out.json> [--cmd]` | Run a local tracking tool |
 | `moylabs start [project] [--port 4173]` | Run the review viewer |
 | `moylabs edit [project]` | Open a project in the viewer |
 | `moylabs studio [project]` | Edit model scenes in the visual studio |
@@ -224,7 +228,7 @@ npm run moylabs -- setup
 node skills/moylabs/scripts/install.mjs .claude/skills
 ```
 
-`moylabs setup` installs the skill into `.claude/skills` by default; pass `--dir` for another agent. The skill teaches an agent how to build scenes from a references folder, render, and iterate on review notes. It ships `references/` (page contract, model, CLI, review notes) and `scripts/selection.mjs`, which prints notes by number:
+`moylabs setup` installs all three skills into `.claude/skills` by default; pass `--dir` for another agent. `moylabs` covers the scene contract, rendering, and review notes; `moylabs-assets` covers 2D/3D/Blender assets; `moylabs-styles` covers palettes, type, motion, and finishing recipes. It ships `references/` (page contract, model, CLI, review notes) and `scripts/selection.mjs`, which prints notes by number:
 
 ```bash
 node skills/moylabs/scripts/selection.mjs demo
@@ -276,6 +280,8 @@ npm test              # unit tests (Vitest)
 npm run build         # tsup every package + bundle the studio
 npm run build:studio  # bundle the studio to packages/app/studio-dist/
 npm run test:int      # build the studio, then browser + render integration tests
+npm run publish:check # npm pack --dry-run for every package, in publish order
+npm run site          # serve site/ (moylabs.dev) at http://127.0.0.1:4174
 ```
 
 Development resolves the workspace packages to their TypeScript source through `tsconfig` paths, so `tsx` runs without a build. Published packages point at `dist/`, and `npm pack` includes the viewer assets and the agent skill.
@@ -297,12 +303,20 @@ TDD is the default: write the failing test, watch it fail, implement, watch it p
 | M5 | Visual studio: inspector, timeline, canvas | done |
 | M6 | Agent skill + motlab import | done |
 | M7 | Footage, camera, comp, sprites | done |
-| M8 | Depth, beats, cut/captions, matte, tracking, Blender solve | in progress (beats done) |
-| M9 | Asset and style skills | planned |
-| M10 | Distribution, docs, benchmark | planned |
-| M11 | `moylabs.dev` marketing site | planned |
+| M8 | Depth, beats, cut/captions, matte, tracking, Blender solve | in progress (beats, captions, tool adapters) |
+| M9 | Asset and style skills | done |
+| M10 | Distribution, docs, benchmark | in progress (setup/build/pack; publish pending) |
+| M11 | `moylabs.dev` marketing site | done (`site/`) |
 
 Full detail: [`ROADMAP.md`](ROADMAP.md) · [`docs/superpowers/plans/`](docs/superpowers/plans/).
+
+## Website
+
+[`site/`](site/) is the `moylabs.dev` landing page — a dependency-free static site. Preview it with:
+
+```bash
+npm run site
+```
 
 ## Documentation
 

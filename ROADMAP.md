@@ -24,7 +24,11 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 
 **M8 in progress**: M8a shipped — beat detection (`moylabs beats`). M8b shipped — SRT captions (`moylabs captions`) and pause removal (`moylabs cut`). The depth/matte/tracking/Blender adapters (M8c) remain.
 
-**M10 in progress**: `setup`, `update`, `uninstall`, `bench`, and the `tsup` package builds shipped. Actual npm publishing, the full benchmark, and docs polish remain.
+**M9 shipped**: `moylabs-assets` (2D/3D/Blender) and `moylabs-styles` (named looks); `setup` installs all three skills.
+
+**M10 in progress**: `setup`, `update`, `uninstall`, `bench` (with size/frames), `publish:check`, and the `tsup` package builds shipped. Actual npm publishing remains.
+
+**M11 shipped**: a dependency-free `moylabs.dev` landing site in `site/` (`npm run site`).
 
 ## Milestones
 
@@ -40,10 +44,10 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 | M5 | Visual studio | Inspector, timeline editing, canvas drag/resize/rotate, keyframes, undo/redo (done) | 05 |
 | M6 | Skill + interop | `moylabs` agent skill, motlab project import (done) | 06 |
 | M7 | Media core | Footage, camera, comp, sprites | 07 |
-| M8 | Media advanced | Depth, beats, cut/captions, matte, tracking, Blender solve | 08 |
-| M9 | Asset/style skills | `moylabs-assets` (2D/3D/Blender), `moylabs-styles` | 09 |
-| M10 | Distribution | `setup`/`update`/`uninstall`/`doctor`, npm publish, docs, benchmark | 10 |
-| M11 | Website | `moylabs.dev` | 11 |
+| M8 | Media advanced | Beats, cut/captions, depth/matte/tracking adapters (in progress) | 08 |
+| M9 | Asset/style skills | `moylabs-assets` (2D/3D/Blender), `moylabs-styles` (done) | 09 |
+| M10 | Distribution | setup/update/uninstall/bench, tsup builds, publish check; npm publish pending | 10 |
+| M11 | Website | `moylabs.dev` landing site (done) | 11 |
 
 **Parity target = end of M10.** The visual studio (M4–M5) is intentionally front-loaded because it is the part motlab does not have.
 

@@ -106,6 +106,13 @@
 - `setup` finds the skill from both source (`src/commands` → repo `skills/`) and a built package (`dist/index.js` → `packages/cli/skills/`).
 - Publish order is core → sdk → engine → app → cli; actual `npm publish` is not run from the agent.
 
+### M8c/M9/M10c/M11 decisions
+
+- **M8c** ships tool-agnostic adapters (`depth`, `matte`, `track`) that run a user-provided command with `{in}`/`{out}` placeholders (or `MOYLABS_*_TOOL`). No AI models are bundled; the spec's external tools (Depth Anything, SAM, Blender) plug into the same contract. `track` output is JSON; Blender camera solve is another `--cmd` tool.
+- **M9** ships `moylabs-assets` (2D/3D/Blender references) and `moylabs-styles` (named palettes/type/motion recipes); `moylabs setup` installs all three skills and `uninstall` removes them.
+- **M10c** extends `bench` with `--width/--height/--frames` and adds `npm run publish:check` (`npm pack --dry-run` in publish order); it never uploads.
+- **M11** is a dependency-free static landing page in `site/` served by `npm run site`; reveal animations are gated behind a `js` class and content is visible without JavaScript.
+
 ## Issues Encountered
 
 | Issue | Resolution |

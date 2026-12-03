@@ -37,7 +37,9 @@
     "test:int": "vitest run --config vitest.integration.config.ts",
     "build:studio": "npm -w @moylabs/app run build:studio",
     "dev:studio": "npm -w @moylabs/app run dev:studio",
-    "build": "npm -w @moylabs/core run build && npm -w @moylabs/sdk run build && npm -w @moylabs/engine run build && npm -w @moylabs/app run build && npm -w @moylabs/cli run build && npm run build:studio"
+    "build": "npm -w @moylabs/core run build && npm -w @moylabs/sdk run build && npm -w @moylabs/engine run build && npm -w @moylabs/app run build && npm -w @moylabs/cli run build && npm run build:studio",
+    "publish:check": "node scripts/publish.mjs",
+    "site": "node scripts/serve-site.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -189,6 +189,14 @@ Not started. Awaiting plan review + execution-method choice.
 - Verified: `npm run build` succeeds; `node packages/cli/dist/bin.js --version` and packaged `setup`/`uninstall` work; `npm pack --dry-run` includes `dist`/`public`/`studio-dist`/`skills`; `npm run typecheck` clean; `npm test` → 126 passed; `npm run test:int` → 61 passed.
 - Remaining: actual `npm publish` (credentials), full benchmark, docs polish.
 
+## Execution Ledger (M8c, M9, M10c, M11)
+
+- **M8c adapters**: `packages/cli/src/commands/tool.ts` (`depth`/`matte`/`track` via a local `--cmd` with `{in}`/`{out}`); `tool-adapters.test.ts` → 2 passed.
+- **M9 skills**: `skills/moylabs-assets` and `skills/moylabs-styles` with references/install scripts; `setup` installs all three skills and `uninstall` removes them; `setup-uninstall.test.ts` → 3 passed.
+- **M10c**: `bench` accepts `--width/--height/--frames` (`bench.int.test.ts` → 2 passed); `npm run publish:check` validated all five tarballs with `npm pack --dry-run`.
+- **M11**: `site/` landing page (`index.html`, `styles.css`, `main.js`) + `scripts/serve-site.mjs` + `npm run site`; `site.test.ts` → 3 passed. Screenshots verified desktop (1280) and mobile (390); reveal is JS-gated so content is visible without JS.
+- Suite: `npm run typecheck` clean; `npm test` → 132 passed; `npm run test:int` → 62 passed.
+
 ## Final Review (Plan 08 — M8a)
 
 - **Critical — the detector emitted a beat every `minGap` for any sustained/steady/noisy audio.** On the bundled steady tone it reported 5 beats / 500 BPM. Rewrote `detectBeats` as onset flux (per-frame rise over a 50 ms local mean) and fixed the even-count BPM median. `example/audio/click.wav` now yields 1 beat / `bpm: null`. Added a steady-tone regression test (RED→GREEN).

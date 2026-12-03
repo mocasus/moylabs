@@ -33,6 +33,10 @@ All notable changes to moylabs are recorded here.
 - `moylabs setup` / `uninstall` install and remove the agent skill; `moylabs update` prints the upgrade path.
 - `moylabs bench` renders a small model scene and reports frames, milliseconds, and FPS.
 - Publishable packages: `tsup` builds each workspace package to `dist/` (ESM + types); package `exports`/`bin` point at `dist/`, `npm pack` includes the viewer assets and the `moylabs` skill. Development still resolves source via `tsconfig` paths (`tsx` needs no build).
+- `moylabs depth` / `matte` / `track`: run a local external tool with `{in}`/`{out}` placeholders (or `MOYLABS_DEPTH_TOOL`, `MOYLABS_MATTE_TOOL`, `MOYLABS_TRACK_TOOL`).
+- `moylabs-assets` and `moylabs-styles` skills; `moylabs setup` now installs all three skills.
+- `moylabs bench` accepts `--width`, `--height`, and `--frames`; `npm run publish:check` validates every package tarball in publish order.
+- `site/`: a dependency-free `moylabs.dev` landing page, served by `npm run site`.
 
 ## [0.1.0] — 2026-12-03
 

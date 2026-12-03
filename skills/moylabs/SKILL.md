@@ -26,6 +26,11 @@ node skills/moylabs/scripts/install.mjs .claude/skills
 
 Other agents use their own folder (`.codex/skills`, `.cursor/skills`, `.opencode/skills`).
 
+## Companion skills
+
+- `moylabs-assets` — create 2D/3D/Blender assets (icons, sprite sheets, textures, rendered stills).
+- `moylabs-styles` — apply a coherent palette, type, motion, grain, and camera recipe.
+
 ## Rules
 
 - Do not change the frozen page contract (see `references/page-contract.md`).

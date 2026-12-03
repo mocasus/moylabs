@@ -24,6 +24,8 @@ npm test
 npm run build
 npm run build:studio
 npm run test:int
+npm run publish:check
+npm run site
 npm run moylabs -- render example
 npm run moylabs -- studio example
 npm run moylabs -- import example
@@ -39,7 +41,8 @@ Development runs TypeScript through `tsx`; no build step yet. `tsup` and npm pub
 - `packages/engine` — static server, Playwright driver, page runtime, WebCodecs encoder, ffmpeg muxer
 - `packages/app` — review viewer server/UI and the visual studio (`studio/`, built to `studio-dist/`)
 - `packages/cli` — commands and CLI parsing
-- `skills/moylabs` — agent skill (SKILL.md, references, install/selection scripts)
+- `skills/moylabs` — scene/review skill; `skills/moylabs-assets` and `skills/moylabs-styles` are companion skills
+- `site/` — the static `moylabs.dev` landing page (`npm run site`)
 - `example/` — runnable sample project
 - `test/fixtures/` — scene fixtures for integration tests
 - `docs/superpowers/specs/` — design spec (the authority)

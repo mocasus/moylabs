@@ -6,11 +6,11 @@ Build `moylabs`, a local-first video engine achieving full motlab feature parity
 
 ## Next Step
 
-M7 media core is shipped on `main` (sprites + comp, camera, footage). Next: write Plan 08 (M8: depth, beats, cut/captions, matte, tracking, Blender solve), then implement it.
+M8 (beats, captions, cut, media-tool adapters), M9 (asset/style skills), M10a/b (setup, builds, pack), and M11 (site) are shipped. The only remaining M10 item is the actual npm publish, which needs registry credentials.
 
 ## Current Phase
 
-Phases 4, M2a–M7 complete. Next: M8.
+Phases 4 and M2a–M9 complete; M10 in progress (publish pending); M11 complete.
 
 ## Phases
 
@@ -58,16 +58,16 @@ Phases 4, M2a–M7 complete. Next: M8.
 
 - [x] M6 `moylabs` agent skill + motlab project import
 - [x] M7 media core: sprites + comp effects, camera, and footage via mediabunny
-- [ ] M8 media advanced: beats (M8a) and cut/captions (M8b) shipped; depth/matte/tracking/Blender adapters (M8c) pending
-- [ ] M9 `moylabs-assets` and `moylabs-styles`
-- **Status:** pending
+- [x] M8 media advanced: beats, cut/captions, and depth/matte/tracking adapters (M8c). The adapters call user-provided local tools; no models are bundled.
+- [x] M9 `moylabs-assets` and `moylabs-styles`
+- **Status:** complete
 
 ### Phase 7: Distribution, Docs, Website (M10–M11)
 
-- [ ] M10 distribution: setup/update/uninstall/bench + tsup builds shipped; npm publish, the full benchmark, and docs polish pending
-- [ ] M11 `moylabs.dev` marketing site
+- [ ] M10 distribution: setup/update/uninstall/bench, tsup builds, and publish:check shipped; npm publish (credentials) and the full benchmark pending
+- [x] M11 `moylabs.dev` marketing site (`site/`, `npm run site`)
 - [ ] Verify parity matrix is fully green
-- **Status:** pending
+- **Status:** pending (M10 publish remains)
 
 ## Key Questions
 

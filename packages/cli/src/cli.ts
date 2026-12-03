@@ -68,7 +68,8 @@ const VALUE_FLAGS = new Set([
   '--height',
   '--font-size',
   '--dir',
-  '--cmd'
+  '--cmd',
+  '--frames'
 ]);
 
 function flag(argv: string[], name: string): string | undefined {
@@ -260,8 +261,18 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
     return 0;
   }
   if (cmd === 'bench') {
+    const width = flag(argv, '--width');
+    const height = flag(argv, '--height');
+    const frames = flag(argv, '--frames');
     try {
-      await benchCommand({}, io);
+      await benchCommand(
+        {
+          width: width ? Number(width) : undefined,
+          height: height ? Number(height) : undefined,
+          frames: frames ? Number(frames) : undefined
+        },
+        io
+      );
       return 0;
     } catch (error) {
       io.err(`moylabs bench: ${error instanceof Error ? error.message : String(error)}`);
