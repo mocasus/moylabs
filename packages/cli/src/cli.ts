@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { videoCommand } from './commands/video';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json') as { version: string };
@@ -19,6 +20,11 @@ Commands:
   new    <folder>              create a sample project
   doctor                       check Node, Chrome, ffmpeg and ffprobe`;
 
+function flag(argv: string[], name: string): string | undefined {
+  const index = argv.indexOf(name);
+  return index >= 0 ? argv[index + 1] : undefined;
+}
+
 export async function runCli(argv: string[], io: CliIO): Promise<number> {
   const [cmd] = argv;
   if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') {
@@ -27,6 +33,18 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
   }
   if (cmd === '--version' || cmd === '-v') {
     io.out(pkg.version);
+    return 0;
+  }
+  if (cmd === 'video') {
+    const [page, out] = argv.slice(1);
+    if (!page || !out) {
+      io.err('usage: moylabs video <page.html> <out.mp4>');
+      return 1;
+    }
+    await videoCommand(
+      { page, out, fps: Number(flag(argv, '--fps') ?? 24), scale: Number(flag(argv, '--scale') ?? 2) },
+      io
+    );
     return 0;
   }
   io.err(`Unknown command: ${cmd}`);
