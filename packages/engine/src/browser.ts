@@ -23,8 +23,16 @@ export interface BrowserSession {
 
 export async function launchChrome(opts: { chromePath?: string } = {}): Promise<BrowserSession> {
   try {
+    let executablePath = opts.chromePath;
+    if (!executablePath) {
+      try {
+        if (!existsSync(chromium.executablePath())) executablePath = findChromePath();
+      } catch {
+        executablePath = findChromePath();
+      }
+    }
     const browser: Browser = await chromium.launch({
-      executablePath: opts.chromePath,
+      executablePath,
       args: ['--enable-gpu', '--enable-unsafe-swiftshader']
     });
     const page = await browser.newPage();
@@ -39,8 +47,15 @@ export async function launchChrome(opts: { chromePath?: string } = {}): Promise<
 }
 
 export function findChromePath(): string | undefined {
-  const candidates = [
-    process.env.CHROME,
+  const candidates: string[] = [];
+  if (process.env.CHROME) candidates.push(process.env.CHROME);
+  try {
+    const bundled = chromium.executablePath();
+    if (bundled) candidates.push(bundled);
+  } catch {
+    // Playwright may not have a downloaded browser yet; system Chrome is enough.
+  }
+  const system = [
     process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : undefined,
     process.platform === 'win32' ? 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe' : undefined,
     process.platform === 'win32' && process.env.LOCALAPPDATA
@@ -51,6 +66,7 @@ export function findChromePath(): string | undefined {
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser'
   ].filter((candidate): candidate is string => Boolean(candidate));
+  candidates.push(...system);
   return candidates.find((candidate) => existsSync(candidate));
 }
 

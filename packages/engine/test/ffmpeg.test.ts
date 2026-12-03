@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildMuxArgs } from '../src/ffmpeg';
+import { buildMuxArgs, probe } from '../src/ffmpeg';
+import { MissingBinaryError } from '../src/errors';
 
 describe('buildMuxArgs', () => {
   it('reads raw h264 from stdin and tags bt709', () => {
@@ -22,5 +23,17 @@ describe('buildMuxArgs', () => {
     const args = buildMuxArgs({ width: 320, height: 180, fps: 30 }, [], 'out.mp4');
     expect(args).toContain('0:v');
     expect(args).not.toContain('-filter_complex');
+  });
+});
+
+describe('probe', () => {
+  it('reports a missing ffprobe binary with guidance', async () => {
+    const previous = process.env.PATH;
+    process.env.PATH = '';
+    try {
+      await expect(probe('nonexistent.mp4')).rejects.toBeInstanceOf(MissingBinaryError);
+    } finally {
+      process.env.PATH = previous;
+    }
   });
 });

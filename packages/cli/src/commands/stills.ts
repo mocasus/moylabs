@@ -18,9 +18,10 @@ export async function stillsCommand(args: StillsArgs, io: CliIO): Promise<string
   const format = args.format ?? 'png';
   mkdirSync(outDir, { recursive: true });
   const server = await startStaticServer(dirname(page), { port: 0 });
-  const session = await launchChrome({ chromePath: args.chromePath });
+  let session: Awaited<ReturnType<typeof launchChrome>> | undefined;
   const files: string[] = [];
   try {
+    session = await launchChrome({ chromePath: args.chromePath });
     const scene = await openScene(session, `${server.url}/${basename(page)}`, { scale: args.scale });
     for (const t of args.times) {
       await scene.page.evaluate(async (time) => {
@@ -38,7 +39,7 @@ export async function stillsCommand(args: StillsArgs, io: CliIO): Promise<string
     }
     return files;
   } finally {
-    await session.close();
+    await session?.close();
     await server.close();
   }
 }

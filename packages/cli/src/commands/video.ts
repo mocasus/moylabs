@@ -16,8 +16,9 @@ export async function videoCommand(args: VideoArgs, io: CliIO): Promise<string> 
   const out = resolve(args.out);
   const fps = args.fps ?? 24;
   const server = await startStaticServer(dirname(page), { port: 0 });
-  const session = await launchChrome({ chromePath: args.chromePath });
+  let session: Awaited<ReturnType<typeof launchChrome>> | undefined;
   try {
+    session = await launchChrome({ chromePath: args.chromePath });
     const scene = await openScene(session, `${server.url}/${basename(page)}`, { scale: args.scale });
     io.out(`Rendering ${page} (${scene.width}x${scene.height}, ${fps} fps)`);
     const video = await encodeSceneToH264(scene, { fps });
@@ -26,7 +27,7 @@ export async function videoCommand(args: VideoArgs, io: CliIO): Promise<string> 
     io.out(`Wrote ${out}`);
     return out;
   } finally {
-    await session.close();
+    await session?.close();
     await server.close();
   }
 }

@@ -31,12 +31,20 @@ export async function renderCommand(args: RenderArgs, io: CliIO): Promise<string
 
   const parts: string[] = [];
   const server = await startStaticServer(projectDir, { port: 0 });
-  const session = await launchChrome({ chromePath: args.chromePath });
+  let session: Awaited<ReturnType<typeof launchChrome>> | undefined;
   try {
+    session = await launchChrome({ chromePath: args.chromePath });
+    let dimensions: { width: number; height: number } | undefined;
     for (const scene of scenes) {
       const rel = relative(projectDir, scene.path).split(/[\\/]/).map(encodeURIComponent).join('/');
       io.out(`Scene ${scene.index + 1}/${scenes.length}: ${scene.path}`);
       const handle = await openScene(session, `${server.url}/${rel}`, { scale: args.scale });
+      if (dimensions && (handle.width !== dimensions.width || handle.height !== dimensions.height)) {
+        throw new Error(
+          `All scenes must have the same width and height: scene 1 is ${dimensions.width}x${dimensions.height}, scene ${scene.index + 1} is ${handle.width}x${handle.height}`
+        );
+      }
+      dimensions ??= { width: handle.width, height: handle.height };
       const video = await encodeSceneToH264(handle, { fps: project.fps });
       const part = join(projectDir, '.moylabs', 'parts', `scene-${scene.index + 1}.mp4`);
       mkdirSync(dirname(part), { recursive: true });
@@ -44,7 +52,7 @@ export async function renderCommand(args: RenderArgs, io: CliIO): Promise<string
       parts.push(part);
     }
   } finally {
-    await session.close();
+    await session?.close();
     await server.close();
   }
 

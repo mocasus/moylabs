@@ -62,7 +62,14 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       return 1;
     }
     await videoCommand(
-      { page, out, fps: Number(flag(argv, '--fps') ?? 24), scale: Number(flag(argv, '--scale') ?? 2) },
+      {
+        page,
+        out,
+        fps: Number(flag(argv, '--fps') ?? 24),
+        scale: Number(flag(argv, '--scale') ?? 2),
+        audio: flag(argv, '--audio'),
+        chromePath: flag(argv, '--chrome')
+      },
       io
     );
     return 0;
@@ -79,7 +86,8 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
         outDir,
         times: times.map(Number),
         format: (flag(argv, '--format') as 'png' | 'jpg') ?? 'png',
-        scale: Number(flag(argv, '--scale') ?? 1)
+        scale: Number(flag(argv, '--scale') ?? 1),
+        chromePath: flag(argv, '--chrome')
       },
       io
     );
@@ -91,7 +99,7 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       io.err('usage: moylabs events <page.html> <out.json>');
       return 1;
     }
-    await eventsCommand({ page, out }, io);
+    await eventsCommand({ page, out, chromePath: flag(argv, '--chrome') }, io);
     return 0;
   }
   if (cmd === 'render') {
@@ -100,7 +108,7 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       io.err('usage: moylabs render <project> [out.mp4]');
       return 1;
     }
-    await renderCommand({ project, out, scale: Number(flag(argv, '--scale') ?? 2) }, io);
+    await renderCommand({ project, out, scale: Number(flag(argv, '--scale') ?? 2), chromePath: flag(argv, '--chrome') }, io);
     return 0;
   }
   if (cmd === 'new') {

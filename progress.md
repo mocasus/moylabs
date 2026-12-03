@@ -26,9 +26,38 @@
 |------|----------|--------|--------|
 | Planning file format | Valid 7 phases | Valid (7 phases) | pass |
 | Typecheck | No errors | No errors | pass |
-| Unit tests | All pass | 20 passed | pass |
-| Integration tests | All pass | 15 passed | pass |
+| Unit tests | All pass | 26 passed | pass |
+| Integration tests | All pass | 17 passed | pass |
 | Example render | 320x180, 30 frames, audio | matched | pass |
+
+## Final Review (M0–M1)
+
+Reviewer: fresh subagent over `d642659..HEAD` (spec + plan + Review Focus + ledger rulings).
+
+### Fixed (Critical/Important)
+
+- **Critical** — `render`/`video` dropped the frame number when `renderAt` threw. `packages/engine/test/encode-error.int.test.ts` RED→GREEN; the encoder now returns `{ frame, detail }` and throws `FrameRenderError`.
+- **Important** — `doctor` and `launchChrome` disagreed about Chrome. `launchChrome` now goes through `findChromePath()` (CHROME → Playwright bundled → system), `doctor` uses the same, and `--chrome` is forwarded. `chrome-path.test.ts` added; integration suite green.
+- **Important** — server leaked when browser launch failed. Server startup now sits inside `try/finally` in `render`/`video`/`stills`/`events`.
+- **Important** — mismatched scene geometry silently corrupted concat. `render` now fails fast; `packages/cli/test/render-mismatch.int.test.ts` RED→GREEN.
+- **Important** — missing-ffmpeg path was untested. `probe` missing-binary test added (behavior already correct).
+- **Important** — H.264 level ignored fps. `avcCodec(width, height, fps)` picks 3.1/4.0/4.2/5.1/5.2; `avc-level.test.ts` RED→GREEN.
+
+### Rulings
+
+- Review #5 (encode memory) re-graded **Minor**, deferred to M2 streaming. M1 retains only encoded H.264 chunks (no decoded frames), so memory scales with output size, not resolution × frames. Cost if wrong: long 1080p renders hold encoded chunks in RAM.
+- Review #2/#3 fixes are verified by the integration suite (consistent Chrome, no hanging handles) and code inspection; there is no direct failing test because the behavior depends on the machine's browsers and on observable socket cleanup.
+
+### Deferred minors
+
+- `project.json` accepts `codec`/`qp`/`width`/`height` but `render` ignores them.
+- `openScene` maps every navigation/ready failure to `SceneLoadTimeoutError`.
+- `server` can throw on malformed percent-encoding.
+- `video`/`stills`/`events` interpolate raw basenames (URL-special characters break).
+- `--root` is parsed but unused.
+- README references `examples/scene.html` and `?t=` that the engine never sends.
+- Concat temp dir and `.moylabs/parts` are not cleaned.
+- Determinism test compares same-page re-renders, not encoded bytes across processes.
 
 ### Errors
 | Error | Resolution |
@@ -48,7 +77,7 @@ Not started. Awaiting plan review + execution-method choice.
 | Where am I going? | M2–M5, M6–M9, M10–M11 |
 | What's the goal? | Full motlab parity + model-first visual studio in `moylabs` |
 | What have I learned? | See `findings.md`; H.264 needs level 4.0 at 1080p, and WebCodecs requires a secure localhost context |
-| What have I done? | Engine + CLI for M0–M1, 35 tests green, 3-OS CI |
+| What have I done? | Engine + CLI for M0–M1, review fixes, 43 tests green, 3-OS CI |
 
 ## Execution Ledger (Plan 01)
 
