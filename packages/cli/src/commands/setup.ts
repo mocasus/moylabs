@@ -1,48 +1,67 @@
-import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CliIO } from '../cli';
 
-const candidates = [
-  new URL('../../../../skills/moylabs', import.meta.url),
-  new URL('../skills/moylabs', import.meta.url),
-  new URL('../../skills/moylabs', import.meta.url)
-];
+const sourceCandidates = [new URL('../../../../skills', import.meta.url), new URL('../skills', import.meta.url)];
 
-function findSkillDir(): string {
-  for (const candidate of candidates) {
+const KNOWN = ['moylabs', 'moylabs-assets', 'moylabs-styles'];
+
+function findSkillsRoot(): string {
+  for (const candidate of sourceCandidates) {
     const dir = fileURLToPath(candidate);
-    if (existsSync(join(dir, 'SKILL.md'))) return dir;
+    if (existsSync(dir) && readdirSync(dir).some((entry) => existsSync(join(dir, entry, 'SKILL.md')))) {
+      return dir;
+    }
   }
-  throw new Error(`skill package not found near ${fileURLToPath(import.meta.url)}`);
+  throw new Error(`skills/ not found near ${fileURLToPath(import.meta.url)}`);
+}
+
+function skillNames(root: string): string[] {
+  return readdirSync(root).filter((entry) => existsSync(join(root, entry, 'SKILL.md')));
 }
 
 export interface DirArgs {
   dir?: string;
 }
 
-export async function setupCommand(args: DirArgs, io: CliIO): Promise<string> {
-  const skillDir = findSkillDir();
+export async function setupCommand(args: DirArgs, io: CliIO): Promise<string[]> {
+  const root = findSkillsRoot();
+  const names = skillNames(root);
   const targetRoot = resolve(args.dir ?? '.claude/skills');
-  const target = join(targetRoot, 'moylabs');
-  if (target === skillDir || target.startsWith(skillDir + sep)) {
-    throw new Error('refusing to install the skill inside itself');
-  }
   mkdirSync(targetRoot, { recursive: true });
-  cpSync(skillDir, target, { recursive: true });
-  io.out(`Installed moylabs skill to ${target}`);
+
+  const installed: string[] = [];
+  for (const name of names) {
+    const source = join(root, name);
+    const target = join(targetRoot, name);
+    if (target === source || target.startsWith(source + sep)) {
+      throw new Error('refusing to install the skill inside itself');
+    }
+    cpSync(source, target, { recursive: true });
+    installed.push(target);
+  }
+
+  io.out(`Installed ${names.length} skill(s) to ${targetRoot}: ${names.join(', ')}`);
   io.out('Next: moylabs doctor');
-  return target;
+  return installed;
 }
 
 export async function uninstallCommand(args: DirArgs, io: CliIO): Promise<boolean> {
-  const target = join(resolve(args.dir ?? '.claude/skills'), 'moylabs');
-  if (!existsSync(target)) {
-    io.out(`No moylabs skill at ${target}`);
+  const targetRoot = resolve(args.dir ?? '.claude/skills');
+  const removed: string[] = [];
+  for (const name of KNOWN) {
+    const target = join(targetRoot, name);
+    if (existsSync(target)) {
+      rmSync(target, { recursive: true, force: true });
+      removed.push(name);
+    }
+  }
+  if (removed.length === 0) {
+    io.out(`No moylabs skills in ${targetRoot}`);
     return false;
   }
-  rmSync(target, { recursive: true, force: true });
-  io.out(`Removed ${target}`);
+  io.out(`Removed ${removed.join(', ')} from ${targetRoot}`);
   io.out('To remove the CLI: npm uninstall -g moylabs');
   return true;
 }
