@@ -14,6 +14,26 @@ export function snapTime(t: number, fps: number): number {
   return Math.round(t * fps) / fps;
 }
 
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    return (
+      '{' +
+      Object.keys(record)
+        .sort()
+        .map((key) => JSON.stringify(key) + ':' + canonical(record[key]))
+        .join(',') +
+      '}'
+    );
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+export function sameModel(a: SceneModel, b: SceneModel): boolean {
+  return canonical(a) === canonical(b);
+}
+
 function defaultLayer(type: LayerType, canvas: { width: number; height: number }): Omit<Layer, 'id' | 'type'> {
   const cx = canvas.width / 2;
   const cy = canvas.height / 2;

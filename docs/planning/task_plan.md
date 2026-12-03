@@ -6,11 +6,11 @@ Build `moylabs`, a local-first video engine achieving full motlab feature parity
 
 ## Next Step
 
-Plan 05 (M5 visual studio) is written at `docs/superpowers/plans/2026-12-03-moylabs-05-studio.md`. Awaiting plan review and an execution-method choice, then implement task-by-task.
+M5 visual studio is shipped on branch `feat/m5-studio`. Next: write Plan 06 (M6 agent skill + motlab import), then implement it.
 
 ## Current Phase
 
-Phases 4, M2a–M4 complete. M5 plan written; implementation not started.
+Phases 4, M2a–M5 complete. Next: M6.
 
 ## Phases
 

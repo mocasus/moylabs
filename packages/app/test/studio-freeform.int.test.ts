@@ -51,6 +51,9 @@ describe('studio freeform and reload', () => {
     await page.goto(`${viewer.url}/studio?scene=scenes/raw.html`);
     await page.getByTestId('readonly').waitFor({ state: 'visible' });
     expect(await page.getByTestId('save').isDisabled()).toBe(true);
+    const frame = page.locator('[data-testid="readonly-stage"] iframe');
+    await frame.waitFor({ state: 'visible' });
+    expect(await frame.getAttribute('src')).toContain('raw.html');
     expect(readFileSync(join(dir, 'scenes', 'raw.html'), 'utf8')).toContain('canvas');
   });
 

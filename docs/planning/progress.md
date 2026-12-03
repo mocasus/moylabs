@@ -137,7 +137,38 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 9: complete (`feat(studio): keep freeform scenes read-only and protect dirty edits`; `studio-freeform.int.test.ts` → 2 passed; `npm test` → 74 passed; typecheck clean). Freeform scenes show a read-only notice and disable Save; SSE reloads skip a dirty model and a Reload button discards local edits deliberately.
 - Task 10: complete (`feat(studio): ship visual studio v1`; `studio-parity.int.test.ts` → 1 passed, SSIM ≥ 0.98; full suite: `npm run typecheck` clean, `npm test` → 74 passed, `npm run test:int` → 42 passed across 28 files). Docs updated: README studio section + CLI table, ROADMAP M5 shipped, CHANGELOG, AGENTS commands/layout, task plan ticked.
 - Task 10: Ruling (bug found by the full suite, not the isolated run): our own `PUT /api/model` broadcasts an SSE reload that was clearing undo history. The SSE handler now skips `replaceModel` when the refetched model JSON equals the in-memory model. Verified by `studio-inspector.int.test.ts` (save → undo → redo) under the full serialized suite. Cost if wrong: an external edit that produces byte-identical JSON is treated as a no-op (correct).
-- Deferred minors: keyframe *value* editing is done by moving the playhead and re-adding (no numeric keyframe-value field); inspector has no color picker (text hex field); timeline clip body drag clamps edges independently (Task 8 ruling); layer reorder has a store action but no drag UI yet.
+- Deferred minors: keyframe *value* editing is done by moving the playhead and re-adding (no numeric keyframe-value field); inspector has no color picker (text hex field); timeline clip body drag clamps edges independently (Task 8 ruling).
+
+## Final Review (Plan 05 — M5)
+
+Fresh reviewer over `d51da5c..8aeb904` (plan + spec + Review Focus + ledger rulings).
+
+### Fixed (Critical/Important), each RED→GREEN
+
+- **Critical — every canvas/timeline drag wiped the undo history.** Live drags called `replaceModel`, which clears `past`/`future` and `dirty`. Added `previewModel(next)` (model only) for drags and kept `replaceModel` for disk loads. `studio-store.test.ts` "keeps earlier history across a drag preview and commit" RED→GREEN; canvas/timeline suites green.
+- **Important — the self-save SSE guard compared `JSON.stringify`, which is key-order sensitive.** A save that added a new layer property (`scale`, `timing`, …) made the refetched (zod-ordered) model differ from the in-memory object, so the own-PUT broadcast cleared undo. Added `sameModel` (canonical, key-sorted) in `model-ops`; `model-ops.test.ts` "treats key order as irrelevant when comparing models" RED→GREEN.
+- **Important — `markSaved` was unconditional during an async save.** Edits made during the PUT were marked clean and could be lost. `saveStudio` now marks saved only when the in-memory model is still the snapshot; otherwise it keeps dirty and says so. `save.test.ts` (2 tests) RED→GREEN.
+- **Important — layer CRUD was unreachable in the UI.** `LayerTree` now has Add Rect/Text, Delete, and Up/Down wired to the existing store actions. `studio-inspector.int.test.ts` "adds and deletes layers" RED→GREEN.
+- **Important — freeform scenes were not rendered in a read-only iframe.** `Readonly` now embeds the real page read-only; `studio-freeform.int.test.ts` asserts the iframe `src` RED→GREEN.
+- **Important — redo back to the saved model left the dirty dot on.** Dirty is now derived from a `savedModel` reference. `studio-store.test.ts` "clears dirty when redo returns to the saved model" RED→GREEN.
+- **Important — Ctrl/Cmd+Z fired while an input was focused.** The shortcut now bails out on inputs/selects/textareas/contenteditable; the inspector e2e asserts a focused `prop-x` is unchanged by `Ctrl+Z` RED→GREEN.
+- Suite after the fix pass: `npm run typecheck` clean; `npm test` → 79 passed; `npm run test:int` → 43 passed across 28 files.
+
+### Deferred minors
+
+- No `onPointerCancel`/`onLostPointerCapture`; a cancelled drag can leave a preview uncommitted. Add a restore path and `touch-action: none`.
+- Inspector accepts negative sizes / `out < in`; clamp in the UI or `model-ops`.
+- Some studio controls lack labels/`aria-label` and handles are not keyboard-focusable (Global Constraint).
+- `remove-keyframe` picks the nearest dot overall, not "at or before" the playhead.
+- Test gaps: canvas drag past the edge is not asserted; parity uses a fixed 150 ms sleep and does not self-build `studio-dist`; `setKeyframe`/`removeKeyframe` are only covered through `model-ops`.
+- `safeRel` is lexical (no `realpath`); a symlink inside the project could escape. Low risk for a local tool.
+
+### Rulings on the reviewer's declined items
+
+- Unsaved-changes prompt on scene switch/close — not in plan/spec; product decision — cost if wrong: closing the tab can lose a dirty edit (save/reload are explicit).
+- `video`/`svg`/`custom` layer types and `SceneModel.fps` — spec §7.3 lists them, but M4 scoped type v1 to rect/ellipse/text/image/group; M5 mirrors M4 — cost if wrong: those layer types stay unsupported until M7.
+- Per-keystroke history entries in the inspector — plan explicitly accepts one input event = one history entry — cost if wrong: undo steps are finer than a user may expect.
+- CSRF on the local HTTP API — pre-existing M3 surface, local-only, not introduced here — cost if wrong: a malicious local page could POST to `127.0.0.1` (unchanged behavior).
 
 ## Execution Ledger (Plan 02 — M2a)
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { SceneModel } from '@moylabs/sdk/browser';
+import { sameModel } from '../../src/model-ops';
 import { createStudioStore, type StudioInit } from '../../src/studio-store';
 import { fetchModel, fetchProject, type ProjectInfo } from './api';
 import { SceneList } from './components/SceneList';
@@ -75,7 +76,7 @@ function Studio({ project, initial }: { project: ProjectInfo; initial: StudioIni
       try {
         const model = await fetchModel(state.scenePath);
         const current = store.getState().model;
-        if (current && JSON.stringify(current) === JSON.stringify(model)) return;
+        if (current && sameModel(current, model)) return;
         store.getState().replaceModel(model);
         store.getState().setStatus('Reloaded from disk');
       } catch (error) {
@@ -90,6 +91,14 @@ function Studio({ project, initial }: { project: ProjectInfo; initial: StudioIni
       if (!(event.ctrlKey || event.metaKey)) return;
       const key = event.key.toLowerCase();
       if (key === 'z') {
+        const target = event.target as HTMLElement | null;
+        const editing =
+          !!target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable);
+        if (editing) return;
         event.preventDefault();
         if (event.shiftKey) store.getState().redo();
         else store.getState().undo();
@@ -127,6 +136,9 @@ function Readonly({ scenePath }: { scenePath: string }) {
         <a href={`/${scenePath}`} target="_blank" rel="noreferrer">
           Open {scenePath}
         </a>
+      </div>
+      <div className="readonly-frame">
+        <iframe title="freeform scene" src={`/${scenePath}`} />
       </div>
     </section>
   );

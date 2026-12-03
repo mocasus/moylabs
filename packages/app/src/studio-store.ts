@@ -30,6 +30,7 @@ export interface StudioState {
   playing: boolean;
   dirty: boolean;
   status: string;
+  savedModel: SceneModel | null;
   past: SceneModel[];
   future: SceneModel[];
   select(id: string | null): void;
@@ -38,6 +39,7 @@ export interface StudioState {
   setStatus(status: string): void;
   commit(next: SceneModel): void;
   commitFrom(previous: SceneModel, next: SceneModel): void;
+  previewModel(next: SceneModel): void;
   undo(): void;
   redo(): void;
   addLayer(type: LayerType): string | undefined;
@@ -62,7 +64,7 @@ export function createStudioStore(init: StudioInit): StudioStore {
         past: [...state.past, state.model].slice(-HISTORY_LIMIT),
         future: [],
         model: next,
-        dirty: true
+        dirty: next !== state.savedModel
       });
     };
 
@@ -84,6 +86,7 @@ export function createStudioStore(init: StudioInit): StudioStore {
       playing: false,
       dirty: false,
       status: '',
+      savedModel: init.model,
       past: [],
       future: [],
       select: (id) => set({ selectedId: id }),
@@ -101,9 +104,10 @@ export function createStudioStore(init: StudioInit): StudioStore {
           past: [...state.past, previous].slice(-HISTORY_LIMIT),
           future: [],
           model: next,
-          dirty: true
+          dirty: next !== state.savedModel
         });
       },
+      previewModel: (next) => set({ model: next }),
       undo: () => {
         const state = get();
         if (!state.model || state.past.length === 0) return;
@@ -112,7 +116,7 @@ export function createStudioStore(init: StudioInit): StudioStore {
           model: previous,
           past: state.past.slice(0, -1),
           future: [state.model, ...state.future].slice(0, HISTORY_LIMIT),
-          dirty: true
+          dirty: previous !== state.savedModel
         });
       },
       redo: () => {
@@ -123,7 +127,7 @@ export function createStudioStore(init: StudioInit): StudioStore {
           model: next,
           past: [...state.past, state.model].slice(-HISTORY_LIMIT),
           future: rest,
-          dirty: true
+          dirty: next !== state.savedModel
         });
       },
       addLayer: (type) => {
@@ -147,8 +151,8 @@ export function createStudioStore(init: StudioInit): StudioStore {
       setTiming: (id, timing) => mutate((model) => setTimingIn(model, id, timing)),
       setKeyframe: (id, prop, t, value) => mutate((model) => setKeyframeIn(model, id, prop, t, value)),
       removeKeyframe: (id, prop, t) => mutate((model) => removeKeyframeIn(model, id, prop, t)),
-      markSaved: () => set({ dirty: false }),
-      replaceModel: (model) => set({ model, dirty: false, past: [], future: [] })
+      markSaved: () => set({ savedModel: get().model, dirty: false }),
+      replaceModel: (model) => set({ model, savedModel: model, dirty: false, past: [], future: [] })
     };
   });
 }

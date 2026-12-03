@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SceneModel } from '@moylabs/sdk';
+import { updateLayerIn } from '../src/model-ops';
 import { createStudioStore, HISTORY_LIMIT } from '../src/studio-store';
 
 const model: SceneModel = {
@@ -45,11 +46,35 @@ describe('studio store', () => {
     expect(store.getState().selectedId).toBeNull();
   });
 
+  it('keeps earlier history across a drag preview and commit', () => {
+    const store = make();
+    store.getState().updateLayer('a', { x: 10 });
+    const beforeDrag = store.getState().model!;
+    store.getState().previewModel(updateLayerIn(beforeDrag, 'a', { x: 50 }));
+    const afterDrag = store.getState().model!;
+    store.getState().commitFrom(beforeDrag, afterDrag);
+    expect(store.getState().past).toHaveLength(2);
+    store.getState().undo();
+    store.getState().undo();
+    expect(store.getState().model!.layers[0].x).toBe(0);
+  });
+
+  it('clears dirty when redo returns to the saved model', () => {
+    const store = make();
+    store.getState().updateLayer('a', { x: 10 });
+    store.getState().markSaved();
+    expect(store.getState().dirty).toBe(false);
+    store.getState().undo();
+    expect(store.getState().dirty).toBe(true);
+    store.getState().redo();
+    expect(store.getState().dirty).toBe(false);
+  });
+
   it('commits a drag from its original snapshot', () => {
     const store = make();
     const original = store.getState().model!;
     const next = { ...original, layers: [{ ...original.layers[0], x: 42 }] };
-    store.getState().replaceModel(next);
+    store.getState().previewModel(next);
     store.getState().commitFrom(original, next);
     expect(store.getState().past).toHaveLength(1);
     expect(store.getState().dirty).toBe(true);

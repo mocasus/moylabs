@@ -132,7 +132,7 @@ export function CanvasOverlay() {
       const angle = (Math.atan2(point.x - drag.centerX, drag.centerY - point.y) * 180) / Math.PI;
       next = updateLayerIn(drag.original, drag.id, { rotation: Math.round(angle) });
     }
-    store.getState().replaceModel(next);
+    store.getState().previewModel(next);
   };
 
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {

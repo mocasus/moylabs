@@ -138,7 +138,7 @@ export function Timeline() {
       updated = setKeyframeIn(updated, drag.id, drag.prop, nextT, drag.value);
       next = updated;
     }
-    store.getState().replaceModel(next);
+    store.getState().previewModel(next);
   };
 
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {

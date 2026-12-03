@@ -67,5 +67,28 @@ describe('studio inspector', () => {
       { timeout: 5000 }
     );
     expect(await page.getByTestId('prop-x').inputValue()).toBe('100');
+
+    await page.getByTestId('prop-x').focus();
+    await page.keyboard.press('Control+z');
+    await page.waitForTimeout(150);
+    expect(await page.getByTestId('prop-x').inputValue()).toBe('100');
+  });
+
+  it('adds and deletes layers', async () => {
+    await page.goto(`${viewer.url}/studio?scene=scenes/intro.model.json`);
+    await page.getByTestId('layer-box').waitFor({ state: 'visible' });
+    const before = await page.evaluate(() => window.__moylabsStudio!.getState().model!.layers.length);
+    await page.getByTestId('add-rect').click();
+    await page.waitForFunction(
+      (count) => window.__moylabsStudio!.getState().model!.layers.length === count + 1,
+      before,
+      { timeout: 5000 }
+    );
+    await page.getByTestId('delete-layer').click();
+    await page.waitForFunction(
+      (count) => window.__moylabsStudio!.getState().model!.layers.length === count,
+      before,
+      { timeout: 5000 }
+    );
   });
 });
