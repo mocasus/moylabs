@@ -131,6 +131,24 @@ button {
   opacity: 0.6;
 }
 
+.readonly {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  background: #fff;
+  border: 1px dashed #cfcac1;
+  border-radius: 10px;
+}
+
+.readonly p {
+  margin: 0;
+}
+
+.readonly a {
+  color: #2c6fe0;
+}
+
 .timeline-tools {
   display: flex;
   align-items: center;

@@ -64,6 +64,26 @@ function Studio({ project, initial }: { project: ProjectInfo; initial: StudioIni
   }, [store]);
 
   useEffect(() => {
+    const source = new EventSource('/api/events');
+    source.onmessage = async () => {
+      const state = store.getState();
+      if (state.kind !== 'model' || !state.model) return;
+      if (state.dirty) {
+        state.setStatus('File changed on disk — save or reload');
+        return;
+      }
+      try {
+        const model = await fetchModel(state.scenePath);
+        store.getState().replaceModel(model);
+        store.getState().setStatus('Reloaded from disk');
+      } catch (error) {
+        store.getState().setStatus('Reload failed: ' + (error instanceof Error ? error.message : String(error)));
+      }
+    };
+    return () => source.close();
+  }, [store]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey)) return;
       const key = event.key.toLowerCase();
@@ -86,7 +106,7 @@ function Studio({ project, initial }: { project: ProjectInfo; initial: StudioIni
       <div className="studio" data-testid="studio">
         <StudioHeader scenePath={initial.scenePath} />
         <SceneList scenes={project.scenes} current={initial.scenePath} />
-        <Stage />
+        {initial.kind === 'freeform' ? <Readonly scenePath={initial.scenePath} /> : <Stage />}
         <Timeline />
         <div className="sidebar">
           <LayerTree />
@@ -94,6 +114,19 @@ function Studio({ project, initial }: { project: ProjectInfo; initial: StudioIni
         </div>
       </div>
     </StudioProvider>
+  );
+}
+
+function Readonly({ scenePath }: { scenePath: string }) {
+  return (
+    <section className="stage" data-testid="readonly-stage">
+      <div className="readonly" data-testid="readonly">
+        <p>This scene is a hand-written page. Review it in the viewer.</p>
+        <a href={`/${scenePath}`} target="_blank" rel="noreferrer">
+          Open {scenePath}
+        </a>
+      </div>
+    </section>
   );
 }
 

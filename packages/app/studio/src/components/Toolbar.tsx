@@ -1,3 +1,4 @@
+import { fetchModel } from '../api';
 import { saveStudio } from '../save';
 import { useStudio, useStudioStore } from '../store-context';
 
@@ -10,6 +11,18 @@ export function Toolbar() {
   const undo = useStudio((state) => state.undo);
   const redo = useStudio((state) => state.redo);
 
+  const reload = async () => {
+    const state = store.getState();
+    if (!state.model || state.kind !== 'model') return;
+    try {
+      const model = await fetchModel(state.scenePath);
+      store.getState().replaceModel(model);
+      store.getState().setStatus('Reloaded from disk');
+    } catch (error) {
+      store.getState().setStatus('Reload failed: ' + (error instanceof Error ? error.message : String(error)));
+    }
+  };
+
   return (
     <div className="toolbar">
       <button data-testid="save" disabled={!hasModel} onClick={() => void saveStudio(store)}>
@@ -20,6 +33,9 @@ export function Toolbar() {
       </button>
       <button data-testid="redo" disabled={!canRedo} onClick={redo}>
         Redo
+      </button>
+      <button data-testid="reload" disabled={!hasModel} onClick={() => void reload()}>
+        Reload
       </button>
       {dirty && (
         <span className="dirty" data-testid="dirty" aria-label="unsaved changes">

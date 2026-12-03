@@ -134,6 +134,7 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 7: Ruling: canvas resize/size edits write the layer's `width`/`height` from the scaled box, so an exact resize assumes `scale: 1`; a scaled layer resize will normalize scale into width/height on the first resize. Cost if wrong: a scaled layer may jump once when resized, then behave normally.
 - Task 8: complete (`feat(studio): add timeline clips and keyframe editing`; `studio-timeline.int.test.ts` → 1 passed; `model-ops.test.ts` → 6 passed; `npm test` → 74 passed; typecheck clean). Clip move/resize and keyframe dot drag use `replaceModel` + one `commitFrom`; add/remove keyframe at the playhead snap to frames via `snapTime`.
 - Task 8: Ruling: clip body drag clamps `in`/`out` independently, so a clip that already ends at `duration` shortens when shifted right instead of staying the same length. Cost if wrong: shifting a full-length clip right trims its tail.
+- Task 9: complete (`feat(studio): keep freeform scenes read-only and protect dirty edits`; `studio-freeform.int.test.ts` → 2 passed; `npm test` → 74 passed; typecheck clean). Freeform scenes show a read-only notice and disable Save; SSE reloads skip a dirty model and a Reload button discards local edits deliberately.
 
 ## Execution Ledger (Plan 02 — M2a)
 
