@@ -126,6 +126,11 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: Ruling: the sidebar now gives the layer tree its own scroll (`max-height: 45%`) and the inspector its own scroll, because the taller sprite inspector covered the layer controls. Cost if wrong: on very short viewports the layer list scrolls sooner.
 - Task 4: complete (`docs: document sprites and comp effects`; `npm run typecheck` clean; `npm test` → 93 passed; `npm run test:int` → 46 passed across 30 files). README/skill/changelog document sprite + comp; ROADMAP marks M7 in progress (M7a shipped).
 
+## Execution Ledger (Plan 07b — M7b: camera)
+
+- Plan: `docs/superpowers/plans/2026-12-03-moylabs-07b-camera.md`.
+- Task 1: complete (`feat(sdk): add camera math and schema`; `camera.test.ts` → 5 passed; `npm test` → 99 passed; typecheck clean). Added `cameraAt`/`projectPoint`/`unprojectPoint`/`screenDeltaToModel`, `SceneModel.camera` (x, y, zoom, rotation, keyframes).
+
 ## Final Review (Plan 07 — M7a)
 
 Fresh reviewer over `dc9985f..d3178ae` (plan + spec + Review Focus + ledger rulings). No Critical findings.

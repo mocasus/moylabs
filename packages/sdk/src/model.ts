@@ -59,12 +59,21 @@ export interface Comp {
   light?: Light;
 }
 
+export interface Camera {
+  x?: number;
+  y?: number;
+  zoom?: number;
+  rotation?: number;
+  keyframes?: Record<string, Keyframe[]>;
+}
+
 export interface SceneModel {
   version: 1;
   canvas: { width: number; height: number };
   duration: number;
   background?: string;
   comp?: Comp;
+  camera?: Camera;
   layers: Layer[];
 }
 
@@ -129,12 +138,21 @@ const CompSchema = z.object({
   light: LightSchema.optional()
 });
 
+const CameraSchema = z.object({
+  x: z.number().optional(),
+  y: z.number().optional(),
+  zoom: z.number().positive().optional(),
+  rotation: z.number().optional(),
+  keyframes: z.record(z.string(), z.array(KeyframeSchema)).optional()
+});
+
 export const SceneModelSchema = z.object({
   version: z.literal(1).default(1),
   canvas: z.object({ width: z.number().int().positive(), height: z.number().int().positive() }),
   duration: z.number().positive(),
   background: z.string().optional(),
   comp: CompSchema.optional(),
+  camera: CameraSchema.optional(),
   layers: z.array(LayerSchema).default([])
 });
 
