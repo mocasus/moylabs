@@ -24,6 +24,22 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number, x: number):
   return bezier(y1, y2, t);
 }
 
+export function setKeyframe(
+  frames: Keyframe[] | undefined,
+  t: number,
+  value: number,
+  ease?: Ease
+): Keyframe[] {
+  const next = (frames ?? []).filter((frame) => Math.abs(frame.t - t) > 1e-6);
+  next.push({ t, value, ...(ease ? { ease } : {}) });
+  next.sort((a, b) => a.t - b.t);
+  return next;
+}
+
+export function removeKeyframe(frames: Keyframe[], t: number): Keyframe[] {
+  return frames.filter((frame) => Math.abs(frame.t - t) > 1e-6);
+}
+
 export function valueAt(frames: Keyframe[] | undefined, t: number, fallback: number): number {
   if (!frames || frames.length === 0) return fallback;
   if (t <= frames[0].t) return frames[0].value;

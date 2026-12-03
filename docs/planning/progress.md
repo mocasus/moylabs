@@ -125,6 +125,7 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 1: Ruling: `studioDir` must not keep a trailing separator (a trailing `\` broke `safeJoin`'s prefix check and 404'd every asset). Cost if wrong: none.
 - Task 2: complete (`feat(app): add project and model api plus studio command`; `studio-api.int.test.ts` → 4 passed; `studio-args.test.ts` → 1 passed; `npm test` → 58 passed; typecheck clean). `--port` is now a value flag, fixing `start`/`edit` positionals too.
 - Task 2: Ruling: `modelFile` checks traversal before the `.model.json` extension, so `../package.json` returns 404 and a freeform scene under the project returns 400. Cost if wrong: a traversal attempt is a 404 either way (still rejected).
+- Task 3: complete (`feat(studio): add model operations and undoable store`; `model-ops.test.ts` → 5 passed, `studio-store.test.ts` → 5 passed; `npm test` → 68 passed; typecheck clean). Added `setKeyframe`/`removeKeyframe` to `@moylabs/sdk`; the vanilla Zustand store keeps a 100-entry undo/redo stack and commits only real changes.
 
 ## Execution Ledger (Plan 02 — M2a)
 
