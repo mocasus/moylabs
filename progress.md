@@ -27,7 +27,7 @@
 | Planning file format | Valid 7 phases | Valid (7 phases) | pass |
 | Typecheck | No errors | No errors | pass |
 | Unit tests | All pass | 26 passed | pass |
-| Integration tests | All pass | 17 passed | pass |
+| Integration tests | All pass | 18 passed | pass |
 | Example render | 320x180, 30 frames, audio | matched | pass |
 
 ## Final Review (M0–M1)
@@ -42,6 +42,7 @@ Reviewer: fresh subagent over `d642659..HEAD` (spec + plan + Review Focus + ledg
 - **Important** — mismatched scene geometry silently corrupted concat. `render` now fails fast; `packages/cli/test/render-mismatch.int.test.ts` RED→GREEN.
 - **Important** — missing-ffmpeg path was untested. `probe` missing-binary test added (behavior already correct).
 - **Important** — H.264 level ignored fps. `avcCodec(width, height, fps)` picks 3.1/4.0/4.2/5.1/5.2; `avc-level.test.ts` RED→GREEN.
+- **Critical (found by CLI smoke)** — the shipped `tsx` entrypoint injected esbuild's `__name` helper inside `page.evaluate`, so `render` failed outside Vitest. The encoder now lives in an injected page script (`ENCODER_SCRIPT`) and is invoked by a string expression; `packages/cli/test/cli-render.int.test.ts` RED→GREEN. The real CLI now writes a valid MP4 (H.264 320x180, 30 frames, AAC).
 
 ### Rulings
 
@@ -77,7 +78,7 @@ Not started. Awaiting plan review + execution-method choice.
 | Where am I going? | M2–M5, M6–M9, M10–M11 |
 | What's the goal? | Full motlab parity + model-first visual studio in `moylabs` |
 | What have I learned? | See `findings.md`; H.264 needs level 4.0 at 1080p, and WebCodecs requires a secure localhost context |
-| What have I done? | Engine + CLI for M0–M1, review fixes, 43 tests green, 3-OS CI |
+| What have I done? | Engine + CLI for M0–M1, review fixes, 44 tests green, 3-OS CI |
 
 ## Execution Ledger (Plan 01)
 

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { chromium, type Browser, type Page } from 'playwright';
 import { MissingBinaryError, OddCanvasError, SceneLoadTimeoutError } from './errors';
-import { RUNTIME_SCRIPT } from './runtime';
+import { ENCODER_SCRIPT, RUNTIME_SCRIPT } from './runtime';
 
 export interface SceneEvent {
   name: string;
@@ -79,6 +79,7 @@ export async function openScene(
   const page = session.page;
   page.setDefaultTimeout(timeoutMs);
   await page.addInitScript(RUNTIME_SCRIPT);
+  await page.addInitScript(ENCODER_SCRIPT);
   const full = opts.scale ? `${url}${url.includes('?') ? '&' : '?'}scale=${opts.scale}` : url;
   try {
     await page.goto(full, { waitUntil: 'domcontentloaded' });

@@ -9,10 +9,65 @@ window.__moylabs = {
   }
 };`;
 
-export async function renderFrame(page: Page, t: number, frame = Math.round(t * 30)): Promise<void> {
-  const result = (await page.evaluate((time) => (window as any).__moylabs.renderFrame(time), t)) as {
-    ok: boolean;
-    error?: string;
+export const ENCODER_SCRIPT = `
+window.__moylabsEncode = async function (options) {
+  var frames = options.frames;
+  var fps = options.fps;
+  var bitrate = options.bitrate;
+  var codec = options.codec;
+  var EncoderCtor = window.VideoEncoder;
+  var FrameCtor = window.VideoFrame;
+  if (!EncoderCtor || !FrameCtor) {
+    return { chunks: [], error: { frame: 0, detail: 'WebCodecs is not available on this page' } };
+  }
+  var canvas = document.getElementById('c');
+  var toBase64 = function (buf) {
+    var binary = '';
+    for (var i = 0; i < buf.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
   };
+  var chunks = [];
+  var encodeError = null;
+  var encoder = new EncoderCtor({
+    output: function (chunk) {
+      var buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      chunks.push(toBase64(buf));
+    },
+    error: function (e) { encodeError = e; }
+  });
+  encoder.configure({
+    codec: codec,
+    width: canvas.width,
+    height: canvas.height,
+    bitrate: bitrate || 6000000,
+    framerate: fps,
+    avc: { format: 'annexb' }
+  });
+  for (var i = 0; i < frames; i++) {
+    var rendered = await window.__moylabs.renderFrame(i / fps);
+    if (!rendered.ok) return { chunks: chunks, error: { frame: i, detail: String(rendered.error) } };
+    var frame = new FrameCtor(canvas, {
+      timestamp: Math.round((i / fps) * 1000000),
+      duration: Math.round(1000000 / fps)
+    });
+    encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+    frame.close();
+    if (encoder.encodeQueueSize > 8) {
+      await new Promise(function (resolve) { setTimeout(resolve, 0); });
+    }
+  }
+  await encoder.flush();
+  encoder.close();
+  if (encodeError) return { chunks: chunks, error: { frame: -1, detail: String(encodeError) } };
+  return { chunks: chunks, error: null };
+};`;
+
+export async function renderFrame(page: Page, t: number, frame = Math.round(t * 30)): Promise<void> {
+  const result = (await page.evaluate(
+    `window.__moylabs.renderFrame(${JSON.stringify(t)})`
+  )) as { ok: boolean; error?: string };
   if (!result.ok) throw new FrameRenderError(frame, result.error ?? 'unknown error');
 }
