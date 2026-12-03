@@ -1,10 +1,15 @@
 import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import {
+  cameraAt,
   hitTest,
   layerBox,
+  projectPoint,
   resizeBox,
+  screenDeltaToModel,
+  unprojectPoint,
   valueAt,
   type Box,
+  type CameraState,
   type ResizeHandle,
   type SceneModel
 } from '@moylabs/sdk/browser';
@@ -16,8 +21,9 @@ const HANDLES: ResizeHandle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 interface DragBase {
   original: SceneModel;
   id: string;
-  scaleX: number;
-  scaleY: number;
+  camera: CameraState;
+  screenScaleX: number;
+  screenScaleY: number;
   startClientX: number;
   startClientY: number;
 }
@@ -37,31 +43,39 @@ export function CanvasOverlay() {
 
   if (!model) return null;
   const layer = selectedId ? layerById(model, selectedId) : undefined;
+  const camera = cameraAt(model.camera, time, model.canvas);
 
-  const toModel = (clientX: number, clientY: number, rect: DOMRect) => ({
+  const toScreen = (clientX: number, clientY: number, rect: DOMRect) => ({
     x: ((clientX - rect.left) / rect.width) * model.canvas.width,
     y: ((clientY - rect.top) / rect.height) * model.canvas.height
   });
+
+  const toModel = (clientX: number, clientY: number, rect: DOMRect, cam: CameraState = camera) =>
+    unprojectPoint(toScreen(clientX, clientY, rect), cam, model.canvas);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const overlay = event.currentTarget;
     const target = event.target as HTMLElement;
     const rect = overlay.getBoundingClientRect();
     const handle = target.dataset.handle as ResizeHandle | 'rotate' | undefined;
-    const scaleX = model.canvas.width / rect.width;
-    const scaleY = model.canvas.height / rect.height;
+    const screenScaleX = model.canvas.width / rect.width;
+    const screenScaleY = model.canvas.height / rect.height;
+    const base: DragBase = {
+      original: model,
+      id: layer?.id ?? '',
+      camera,
+      screenScaleX,
+      screenScaleY,
+      startClientX: event.clientX,
+      startClientY: event.clientY
+    };
 
     if (layer && handle === 'rotate') {
       const box = layerBox(layer, time);
       overlay.setPointerCapture(event.pointerId);
       dragRef.current = {
+        ...base,
         mode: 'rotate',
-        original: model,
-        id: layer.id,
-        scaleX,
-        scaleY,
-        startClientX: event.clientX,
-        startClientY: event.clientY,
         centerX: box.x + box.width / 2,
         centerY: box.y + box.height / 2
       };
@@ -70,34 +84,14 @@ export function CanvasOverlay() {
 
     if (layer && handle && handle !== 'rotate') {
       overlay.setPointerCapture(event.pointerId);
-      dragRef.current = {
-        mode: 'resize',
-        original: model,
-        id: layer.id,
-        handle,
-        box: layerBox(layer, time),
-        scaleX,
-        scaleY,
-        startClientX: event.clientX,
-        startClientY: event.clientY
-      };
+      dragRef.current = { ...base, mode: 'resize', handle, box: layerBox(layer, time) };
       return;
     }
 
     if (layer && target.dataset.role === 'bbox') {
       const box = layerBox(layer, time);
       overlay.setPointerCapture(event.pointerId);
-      dragRef.current = {
-        mode: 'move',
-        original: model,
-        id: layer.id,
-        scaleX,
-        scaleY,
-        startClientX: event.clientX,
-        startClientY: event.clientY,
-        startX: box.x,
-        startY: box.y
-      };
+      dragRef.current = { ...base, mode: 'move', startX: box.x, startY: box.y };
       return;
     }
 
@@ -109,17 +103,18 @@ export function CanvasOverlay() {
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    const dx = (event.clientX - drag.startClientX) * drag.scaleX;
-    const dy = (event.clientY - drag.startClientY) * drag.scaleY;
+    const screenDx = (event.clientX - drag.startClientX) * drag.screenScaleX;
+    const screenDy = (event.clientY - drag.startClientY) * drag.screenScaleY;
+    const delta = screenDeltaToModel({ x: screenDx, y: screenDy }, drag.camera);
 
     let next: SceneModel;
     if (drag.mode === 'move') {
       next = updateLayerIn(drag.original, drag.id, {
-        x: Math.round(drag.startX + dx),
-        y: Math.round(drag.startY + dy)
+        x: Math.round(drag.startX + delta.x),
+        y: Math.round(drag.startY + delta.y)
       });
     } else if (drag.mode === 'resize') {
-      const box = resizeBox(drag.box, drag.handle, dx, dy);
+      const box = resizeBox(drag.box, drag.handle, delta.x, delta.y);
       next = updateLayerIn(drag.original, drag.id, {
         x: Math.round(box.x),
         y: Math.round(box.y),
@@ -128,7 +123,7 @@ export function CanvasOverlay() {
       });
     } else {
       const rect = event.currentTarget.getBoundingClientRect();
-      const point = toModel(event.clientX, event.clientY, rect);
+      const point = toModel(event.clientX, event.clientY, rect, drag.camera);
       const angle = (Math.atan2(point.x - drag.centerX, drag.centerY - point.y) * 180) / Math.PI;
       next = updateLayerIn(drag.original, drag.id, { rotation: Math.round(angle) });
     }
@@ -150,6 +145,11 @@ export function CanvasOverlay() {
 
   const rotation = layer ? valueAt(layer.keyframes?.rotation, time, layer.rotation ?? 0) : 0;
   const box = layer ? layerBox(layer, time) : null;
+  const projected = box
+    ? projectPoint({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, camera, model.canvas)
+    : null;
+  const width = box ? box.width * camera.zoom : 0;
+  const height = box ? box.height * camera.zoom : 0;
 
   return (
     <div
@@ -159,17 +159,17 @@ export function CanvasOverlay() {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
     >
-      {layer && box && (
+      {layer && box && projected && (
         <div
           className="bbox"
           data-role="bbox"
           data-testid="bbox"
           style={{
-            left: `${(box.x / model.canvas.width) * 100}%`,
-            top: `${(box.y / model.canvas.height) * 100}%`,
-            width: `${(box.width / model.canvas.width) * 100}%`,
-            height: `${(box.height / model.canvas.height) * 100}%`,
-            transform: `rotate(${rotation}deg)`
+            left: `${((projected.x - width / 2) / model.canvas.width) * 100}%`,
+            top: `${((projected.y - height / 2) / model.canvas.height) * 100}%`,
+            width: `${(width / model.canvas.width) * 100}%`,
+            height: `${(height / model.canvas.height) * 100}%`,
+            transform: `rotate(${rotation - camera.rotation}deg)`
           }}
         >
           {HANDLES.map((handle) => (

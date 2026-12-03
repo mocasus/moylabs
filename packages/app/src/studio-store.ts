@@ -1,5 +1,5 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import type { Layer, LayerType, SceneModel, Timing } from '@moylabs/sdk/browser';
+import type { Camera, Layer, LayerType, SceneModel, Timing } from '@moylabs/sdk/browser';
 import {
   addLayerTo,
   removeKeyframeIn,
@@ -7,6 +7,7 @@ import {
   reorderLayerIn,
   setKeyframeIn,
   setTimingIn,
+  updateCameraIn,
   updateLayerIn,
   type KeyframeProp
 } from './model-ops';
@@ -47,6 +48,7 @@ export interface StudioState {
   updateLayer(id: string, patch: Partial<Layer>): void;
   reorderLayer(id: string, toIndex: number): void;
   setTiming(id: string, timing: Timing): void;
+  updateCamera(patch: Partial<Camera>): void;
   setKeyframe(id: string, prop: KeyframeProp, t: number, value: number): void;
   removeKeyframe(id: string, prop: KeyframeProp, t: number): void;
   markSaved(): void;
@@ -149,6 +151,7 @@ export function createStudioStore(init: StudioInit): StudioStore {
       updateLayer: (id, patch) => mutate((model) => updateLayerIn(model, id, patch)),
       reorderLayer: (id, toIndex) => mutate((model) => reorderLayerIn(model, id, toIndex)),
       setTiming: (id, timing) => mutate((model) => setTimingIn(model, id, timing)),
+      updateCamera: (patch) => mutate((model) => updateCameraIn(model, patch)),
       setKeyframe: (id, prop, t, value) => mutate((model) => setKeyframeIn(model, id, prop, t, value)),
       removeKeyframe: (id, prop, t) => mutate((model) => removeKeyframeIn(model, id, prop, t)),
       markSaved: () => set({ savedModel: get().model, dirty: false }),

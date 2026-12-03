@@ -7,6 +7,7 @@ import {
   setKeyframeIn,
   reorderLayerIn,
   snapTime,
+  updateCameraIn,
   updateLayerIn
 } from '../src/model-ops';
 
@@ -64,6 +65,12 @@ describe('model ops', () => {
   it('snaps a time to the nearest frame', () => {
     expect(snapTime(0.51, 30)).toBeCloseTo(0.5, 5);
     expect(snapTime(0.99, 30)).toBeCloseTo(1, 5);
+  });
+
+  it('updates the camera without touching layers', () => {
+    const next = updateCameraIn(base, { x: 5, zoom: 2 });
+    expect(next.camera).toEqual({ x: 5, zoom: 2 });
+    expect(next.layers).toBe(base.layers);
   });
 
   it('ignores updates to an unknown layer', () => {

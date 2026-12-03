@@ -1,6 +1,7 @@
 import {
   removeKeyframe,
   setKeyframe,
+  type Camera,
   type Layer,
   type LayerType,
   type SceneModel,
@@ -72,6 +73,10 @@ function nextId(model: SceneModel, type: LayerType): string {
 
 export function layerById(model: SceneModel, id: string): Layer | undefined {
   return model.layers.find((layer) => layer.id === id);
+}
+
+export function updateCameraIn(model: SceneModel, patch: Partial<Camera>): SceneModel {
+  return { ...model, camera: { ...(model.camera ?? {}), ...patch } };
 }
 
 export function addLayerTo(model: SceneModel, type: LayerType): { model: SceneModel; id: string } {

@@ -132,6 +132,8 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 1: complete (`feat(sdk): add camera math and schema`; `camera.test.ts` → 5 passed; `npm test` → 99 passed; typecheck clean). Added `cameraAt`/`projectPoint`/`unprojectPoint`/`screenDeltaToModel`, `SceneModel.camera` (x, y, zoom, rotation, keyframes).
 - Task 2: complete (`feat(sdk): render through a camera`; `render-camera.int.test.ts` → 2 passed; `camera.test.ts` → 5 passed; typecheck clean). Runtime wraps the layer loop in the camera transform; background stays in screen space and comp effects draw after.
 - Task 2: Ruling: the camera target defaults to the canvas center, so `cameraAt(camera, t, canvas)` returns the identity view `{ center, zoom 1, rotation 0 }` and an uncamera'd model is pixel-identical to before. Supersedes Task 1's initial `cameraAt(camera, t)` signature. Cost if wrong: none for existing models; camera keyframes still override the default.
+- Task 3: complete (`feat(studio): edit camera and drag on the projected canvas`; `model-ops.test.ts` → 9 passed, `studio-camera.int.test.ts` → 1 passed, inspector/canvas → 3 passed; `npm test` → 100 passed; typecheck clean). Camera inspector fields, `updateCamera` store action, and a camera-aware overlay (projected bbox, unprojected pointer, zoom/rotation-scaled drag deltas).
+- Task 3: Ruling: camera keyframe *editing UI* (a camera timeline row) is deferred; the schema/runtime support camera keyframes and `cameraAt` unit tests cover them, while the studio edits the static camera. Cost if wrong: keyframed camera moves are authored in JSON for now.
 
 ## Final Review (Plan 07 — M7a)
 
