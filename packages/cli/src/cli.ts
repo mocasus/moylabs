@@ -25,7 +25,17 @@ Commands:
   new    <folder>              create a sample project
   doctor                       check Node, Chrome, ffmpeg and ffprobe`;
 
-const VALUE_FLAGS = new Set(['--fps', '--scale', '--format', '--audio', '--chrome', '--root']);
+const VALUE_FLAGS = new Set([
+  '--fps',
+  '--scale',
+  '--format',
+  '--audio',
+  '--chrome',
+  '--root',
+  '--parallel',
+  '--codec',
+  '--bitrate'
+]);
 
 function flag(argv: string[], name: string): string | undefined {
   const index = argv.indexOf(name);
@@ -108,7 +118,18 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       io.err('usage: moylabs render <project> [out.mp4]');
       return 1;
     }
-    await renderCommand({ project, out, scale: Number(flag(argv, '--scale') ?? 2), chromePath: flag(argv, '--chrome') }, io);
+    await renderCommand(
+      {
+        project,
+        out,
+        scale: Number(flag(argv, '--scale') ?? 2),
+        chromePath: flag(argv, '--chrome'),
+        parallel: flag(argv, '--parallel') ? Number(flag(argv, '--parallel')) : undefined,
+        codec: flag(argv, '--codec') as 'h264' | 'hevc' | 'prores4444' | 'auto' | undefined,
+        bitrate: flag(argv, '--bitrate') ? Number(flag(argv, '--bitrate')) : undefined
+      },
+      io
+    );
     return 0;
   }
   if (cmd === 'new') {
