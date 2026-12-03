@@ -1,0 +1,35 @@
+---
+name: moylabs
+description: Build and revise moylabs videos from a folder of references. Use when the user asks to create a video, motion graphic, or scene set with moylabs, or wants to iterate on numbered review notes in selection.json.
+---
+
+# moylabs
+
+moylabs renders video from scene pages. A project is `project.json` plus scene pages that draw every frame with `window.renderAt(t)`. Prefer model scenes (`scene.model.json`) so the human can polish them in the studio; use a freeform `.html` page when the scene needs arbitrary canvas logic.
+
+## Workflow
+
+1. **Find the project.** Ask for the project folder, or create one with `moylabs new <folder>`. Read `project.json`.
+2. **Read the references.** Read `references/page-contract.md` before writing any scene. Read `references/cli.md` for flags.
+3. **Build from the references.** Inspect the user's reference folder (images, copy, brand colors, pacing). Write scenes that match it. Model scenes compile to the same `renderAt(t)` page, so preview and render stay identical.
+4. **Preview and render.** `moylabs render <project>` writes `out/video.mp4`. For a single page, `moylabs video <page> out.mp4 --scale 1`.
+5. **Review.** The human runs `moylabs edit <project>` and leaves numbered notes in `selection.json`. Read them with `node skills/moylabs/scripts/selection.mjs <project>`.
+6. **Iterate by note number.** Address notes in order and do not silently skip one. Re-render, then ask the human to review again.
+
+## Install
+
+Copy the skill into an agent skills folder:
+
+```bash
+node skills/moylabs/scripts/install.mjs .claude/skills
+```
+
+Other agents use their own folder (`.codex/skills`, `.cursor/skills`, `.opencode/skills`).
+
+## Rules
+
+- Do not change the frozen page contract (see `references/page-contract.md`).
+- Canvas width and height must be even integers.
+- Local-first: rendering must not need the network.
+- Prefer editing model JSON for visual changes; use freeform HTML only when the model cannot express the scene.
+- Treat a review note as a request to change the scene, not permission to guess the user's intent. If a note is ambiguous, ask.

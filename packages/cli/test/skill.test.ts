@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const root = resolve(import.meta.dirname, '../../..');
+const skill = join(root, 'skills', 'moylabs');
+
+describe('moylabs skill', () => {
+  it('has frontmatter and references', () => {
+    const text = readFileSync(join(skill, 'SKILL.md'), 'utf8');
+    expect(text.startsWith('---')).toBe(true);
+    expect(text).toContain('name: moylabs');
+    expect(text).toMatch(/description:/);
+    for (const ref of ['page-contract', 'scene-model', 'cli', 'review-notes']) {
+      expect(existsSync(join(skill, 'references', `${ref}.md`))).toBe(true);
+    }
+  });
+
+  it('installs into an agent skills folder', () => {
+    const target = mkdtempSync(join(tmpdir(), 'moylabs-skill-'));
+    execFileSync(process.execPath, [join(skill, 'scripts', 'install.mjs'), target], { cwd: root });
+    expect(existsSync(join(target, 'moylabs', 'SKILL.md'))).toBe(true);
+    expect(existsSync(join(target, 'moylabs', 'scripts', 'selection.mjs'))).toBe(true);
+  });
+
+  it('prints review notes by number', () => {
+    const project = mkdtempSync(join(tmpdir(), 'moylabs-notes-'));
+    writeFileSync(
+      join(project, 'selection.json'),
+      JSON.stringify({
+        project: 'project.json',
+        scene: 'scenes/a.html',
+        frame: 0,
+        time: 0,
+        marks: [
+          { id: '1', type: 'point', x: 1, y: 1, note: 'make it pop', frame: 12, time: 0.4 },
+          { id: '2', type: 'box', x: 1, y: 1, w: 2, h: 2, note: 'tighten', frame: 18, time: 0.6 }
+        ]
+      })
+    );
+    const out = execFileSync(process.execPath, [join(skill, 'scripts', 'selection.mjs'), project], {
+      cwd: root
+    }).toString();
+    expect(out).toContain('#1');
+    expect(out).toContain('make it pop');
+    expect(out).toContain('#2');
+    expect(out).toContain('tighten');
+  });
+});
