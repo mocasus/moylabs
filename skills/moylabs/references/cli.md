@@ -6,6 +6,8 @@ moylabs video  <page.html> <out.mp4>      # one page as an MP4
 moylabs stills <page.html> <outDir> <t...># PNG/JPEG frames at times
 moylabs events <page.html> <out.json>     # dump window.EVENTS
 moylabs beats  <audio> <out.json>         # beat times + bpm
+moylabs captions <srt> <out.model.json>   # caption scene from an SRT
+moylabs cut    <srt> <out.json>           # remove pauses (--retimed out.srt)
 moylabs start  [project] [--port 4173]    # run the review viewer
 moylabs edit   [project]                  # open a project in the viewer
 moylabs studio [project]                  # visual studio for model scenes

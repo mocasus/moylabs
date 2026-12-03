@@ -88,6 +88,11 @@
 - Beat detection is local and deterministic: a PCM WAV codec (`encodeWav`/`parseWav`) plus short-time energy onsets (10 ms frames, a peak-relative threshold, 120 ms refractory gap) and a median-gap BPM. Non-WAV inputs are converted to mono 22.05 kHz WAV with ffmpeg first.
 - The DSP lives in `@moylabs/engine` (pure, unit-tested); the CLI only handles I/O and conversion.
 
+### M8b captions and cut decisions
+
+- SRT parsing lives in `@moylabs/sdk` (`srt.ts`), captions build an ordinary `SceneModel` of centered text layers with `timing.in/out` (so the engine and studio render them unchanged), and `cut.ts` merges cues within `maxGap`, records the removed ranges, and retimes cues into the compacted timeline.
+- The CLI refuses an empty transcript rather than producing a 0-duration model.
+
 ## Issues Encountered
 
 | Issue | Resolution |

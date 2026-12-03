@@ -7,6 +7,8 @@ import { videoCommand } from './commands/video';
 import { stillsCommand } from './commands/stills';
 import { eventsCommand } from './commands/events';
 import { beatsCommand } from './commands/beats';
+import { captionsCommand } from './commands/captions';
+import { cutCommand } from './commands/cut';
 import { renderCommand } from './commands/render';
 import { newCommand } from './commands/new';
 import { doctorCommand } from './commands/doctor';
@@ -29,6 +31,8 @@ Commands:
   stills <page.html> <outDir> <t...>  single frames as PNG or JPEG
   events <page.html> <out.json>       the page's window.EVENTS
   beats  <audio> <out.json>    detect beats and bpm in an audio file
+  captions <srt> <out.model.json>  build a caption scene from an SRT
+  cut    <srt> <out.json>      remove pauses between cues
   start  [project] [--port 4173]      run the review viewer
   edit   [project]                    open a project in the viewer
   studio [project] [--port 4173]      edit model scenes in the visual studio
@@ -47,7 +51,12 @@ const VALUE_FLAGS = new Set([
   '--codec',
   '--bitrate',
   '--only',
-  '--port'
+  '--port',
+  '--max-gap',
+  '--retimed',
+  '--width',
+  '--height',
+  '--font-size'
 ]);
 
 function flag(argv: string[], name: string): string | undefined {
@@ -165,6 +174,47 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       io
     );
     return 0;
+  }
+  if (cmd === 'captions') {
+    const [srt, out] = positionals(argv.slice(1));
+    if (!srt || !out) {
+      io.err('usage: moylabs captions <srt> <out.model.json> [--width n] [--height n] [--font-size n]');
+      return 1;
+    }
+    const width = flag(argv, '--width');
+    const height = flag(argv, '--height');
+    const fontSize = flag(argv, '--font-size');
+    try {
+      await captionsCommand(
+        {
+          srt,
+          out,
+          width: width ? Number(width) : undefined,
+          height: height ? Number(height) : undefined,
+          fontSize: fontSize ? Number(fontSize) : undefined
+        },
+        io
+      );
+      return 0;
+    } catch (error) {
+      io.err(`moylabs captions: ${error instanceof Error ? error.message : String(error)}`);
+      return 1;
+    }
+  }
+  if (cmd === 'cut') {
+    const [srt, out] = positionals(argv.slice(1));
+    if (!srt || !out) {
+      io.err('usage: moylabs cut <srt> <out.json> [--max-gap n] [--retimed out.srt]');
+      return 1;
+    }
+    const gap = flag(argv, '--max-gap');
+    try {
+      await cutCommand({ srt, out, maxGap: gap ? Number(gap) : undefined, retimed: flag(argv, '--retimed') }, io);
+      return 0;
+    } catch (error) {
+      io.err(`moylabs cut: ${error instanceof Error ? error.message : String(error)}`);
+      return 1;
+    }
   }
   if (cmd === 'import') {
     const [source, dest] = positionals(argv.slice(1));

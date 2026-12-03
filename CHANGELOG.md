@@ -28,6 +28,8 @@ All notable changes to moylabs are recorded here.
 - Model camera (`SceneModel.camera`): target, zoom, rotation, and keyframes, rendered by the shared runtime. The studio has camera fields and a camera-aware canvas overlay (projected bbox, zoom/rotation-scaled drags).
 - Footage layers (`type: "video"`): decode a local clip in-page with mediabunny and draw the frame at `start + t`. The servers expose the mediabunny ESM bundle at `/moylabs-media.mjs`; clips are read via `BlobSource` (no HTTP Range dependency). `renderAt` is now async (the engine already awaits it; the studio preview awaits and ignores stale frames).
 - `moylabs beats <audio> <out.json>`: short-time energy onset detection with BPM, plus a PCM WAV codec in `@moylabs/engine`. Non-WAV inputs are converted with ffmpeg.
+- `moylabs captions <srt> <out.model.json>`: SRT parsing and a timed caption model (centered text layers, editable in the studio).
+- `moylabs cut <srt> <out.json>`: pause removal (`keep`/`removed`/`duration`) plus a retimed SRT with `--retimed`.
 
 ## [0.1.0] — 2026-12-03
 

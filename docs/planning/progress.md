@@ -154,7 +154,15 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: complete — `moylabs beats` (`beats.test.ts` → 1 passed, `beats.int.test.ts` → 1 passed; ffmpeg conversion covered).
 - Task 4: complete (`docs: document beats`). `npm run typecheck` clean; `npm test` → 110 passed; `npm run test:int` → 59 passed. README/skill/changelog document beats; ROADMAP marks M8 in progress.
 
-### Final Review (Plan 08 — M8a)
+### Execution Ledger (Plan 08b — M8b: captions + cut)
+
+- Plan: `docs/superpowers/plans/2026-12-03-moylabs-08b-captions.md`.
+- Task 1: complete — SRT parse/format (`srt.test.ts` → 2 passed).
+- Task 2: complete — caption model (`captions.test.ts` → 1 passed).
+- Task 3: complete — cut/retime (`cut.test.ts` → 2 passed).
+- Task 4: complete — `moylabs captions`/`moylabs cut` (`captions-cut.test.ts` → 1 passed, `captions-render.int.test.ts` → 1 passed). `npm run typecheck` clean; `npm test` → 118 passed; `npm run test:int` → 60 passed. README/skill/changelog updated.
+
+## Final Review (Plan 08 — M8a)
 
 - **Critical — the detector emitted a beat every `minGap` for any sustained/steady/noisy audio.** On the bundled steady tone it reported 5 beats / 500 BPM. Rewrote `detectBeats` as onset flux (per-frame rise over a 50 ms local mean) and fixed the even-count BPM median. `example/audio/click.wav` now yields 1 beat / `bpm: null`. Added a steady-tone regression test (RED→GREEN).
 - **Important — conversion and I/O hardening.** The ffmpeg conversion now runs inside `try/finally` so the temp WAV is always removed; a non-PCM WAV is parsed first and converted on failure; the output directory is created; ffmpeg errors surface as `MissingBinaryError`/a decode message; `runCli` catches `beats` errors and returns 1, and `bin.ts` has a top-level catch. Tests cover a nested output path and a missing input.

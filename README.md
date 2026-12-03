@@ -87,6 +87,8 @@ npm run moylabs -- studio demo
 | `moylabs stills <page.html> <outDir> <t...>` | Write PNG/JPEG frames at the given times |
 | `moylabs events <page.html> <out.json>` | Dump the page's `window.EVENTS` |
 | `moylabs beats <audio> <out.json>` | Detect beats and BPM in an audio file |
+| `moylabs captions <srt> <out.model.json>` | Build a timed caption scene from an SRT |
+| `moylabs cut <srt> <out.json>` | Remove pauses between cues; `--retimed` writes a compacted SRT |
 | `moylabs start [project] [--port 4173]` | Run the review viewer |
 | `moylabs edit [project]` | Open a project in the viewer |
 | `moylabs studio [project]` | Edit model scenes in the visual studio |
@@ -103,6 +105,15 @@ npm run moylabs -- beats music.mp3 out/beats.json
 ```
 
 `beats.json` is `{ "audio": "music.mp3", "bpm": 128, "beats": [0.47, 0.94, 1.41] }`. Non-WAV inputs are converted with ffmpeg first, and a steady track with no clear onsets reports `"bpm": null`.
+
+Turn a transcript into captions or a pause-removal plan:
+
+```bash
+npm run moylabs -- captions talk.srt scenes/captions.model.json
+npm run moylabs -- cut talk.srt out/cut.json --retimed out/retimed.srt
+```
+
+`captions` writes a model scene with one centered text layer per cue (editable in the studio). `cut` writes `{ keep, removed, duration }` after dropping gaps larger than `--max-gap` (default 0.5s).
 
 ## The scene contract
 

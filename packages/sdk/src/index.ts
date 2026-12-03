@@ -3,5 +3,8 @@ export * from './camera';
 export * from './easing';
 export * from './geometry';
 export * from './media';
+export * from './srt';
+export * from './captions';
+export * from './cut';
 export * from './page';
 export { MODEL_RUNTIME_SCRIPT } from './runtime';
