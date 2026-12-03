@@ -108,6 +108,12 @@
 - **M10c** extends `bench` with `--width/--height/--frames` and adds `npm run publish:check` (`npm pack --dry-run` in publish order); it never uploads.
 - **M11** is a dependency-free static landing page in `site/` served by `npm run site`; reveal animations are gated behind a `js` class and content is visible without JavaScript.
 
+### Review viewer extras
+
+- **Pencil marks** store scene-space `points` and render as an SVG polyline above the iframe; pointer events stay on the note overlay. **Range marks** store `time` and `endTime`, render on a thin track under the timeline, and seek to the range start when selected.
+- **Working status** is a read-only side channel: the CLI writes `.moylabs/working.json`, `GET /api/working` returns it, and the viewer polls every 2s. It is not part of `selection.json`, so reviews and agent status do not overwrite each other.
+- **Viewer screenshots** should use a freeform 1280x720 scene, not a `.model.json` path: the reviewer serves scene files directly, while model JSON is compiled only by the render/studio runtimes.
+
 ### M2c / Pages decisions
 
 - **ProRes 4444** cannot be encoded by WebCodecs in Chrome, so it uses a second path: capture each frame as PNG from the page (`canvas.toDataURL`) and let ffmpeg encode `prores_ks` profile 4444 with `yuva444p10le` (alpha). The default output is `.mov`; ProRes bypasses the H.264 scene cache.

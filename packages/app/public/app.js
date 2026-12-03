@@ -1,4 +1,6 @@
 const $ = (id) => document.getElementById(id);
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const TOOL_KEYS = { '1': 'point', '2': 'box', '3': 'pencil', '4': 'range' };
 
 const state = {
   project: null,
@@ -16,7 +18,8 @@ const state = {
   sceneW: 1920,
   sceneH: 1080,
   audio: [],
-  saving: false
+  saving: false,
+  tool: 'point'
 };
 
 async function json(url, options) {
@@ -30,14 +33,25 @@ function setStatus(text) {
   $('status').textContent = text;
 }
 
+function setWorking(text) {
+  const el = $('working');
+  if (!el) return;
+  el.textContent = text ? 'working · ' + text : '';
+  el.title = text || '';
+}
+
 async function init() {
   state.project = await json('/project.json');
   state.fps = state.project.fps || 24;
   state.scenes = state.project.scenes || [];
   buildScenes();
   buildAudio();
+  setupTools();
   setupMarks();
+  setupRange();
   connectEvents();
+  pollWorking();
+  setInterval(pollWorking, 2000);
   await loadScene(0);
 }
 
@@ -91,6 +105,7 @@ async function loadScene(index, atTime = 0) {
   state.sceneW = canvas ? canvas.width : 1920;
   state.sceneH = canvas ? canvas.height : 1080;
   $('frame-wrap').style.aspectRatio = state.sceneW + ' / ' + state.sceneH;
+  $('ink').setAttribute('viewBox', '0 0 ' + state.sceneW + ' ' + state.sceneH);
   state.total = Number(win.TOTAL) || 0;
   $('scrub').max = String(state.total);
   $('scrub').step = String(1 / state.fps);
@@ -170,7 +185,21 @@ function syncAudio(t, playing) {
 function renderMarks() {
   const container = $('marks');
   container.innerHTML = '';
+  $('ink').innerHTML = '';
   for (const mark of state.marks) {
+    if (mark.type === 'range') continue;
+    if (mark.type === 'pencil') {
+      const points = mark.points || [];
+      if (points.length < 2) continue;
+      const line = document.createElementNS(SVG_NS, 'polyline');
+      line.setAttribute('class', 'ink-line');
+      line.setAttribute('points', points.map((point) => point.join(',')).join(' '));
+      const title = document.createElementNS(SVG_NS, 'title');
+      title.textContent = mark.note || 'pencil mark';
+      line.appendChild(title);
+      $('ink').appendChild(line);
+      continue;
+    }
     const el = document.createElement('div');
     el.className = 'mark ' + mark.type;
     el.title = mark.note;
@@ -182,6 +211,29 @@ function renderMarks() {
     }
     container.appendChild(el);
   }
+  renderRanges();
+}
+
+function renderRanges() {
+  const box = $('range-marks');
+  box.innerHTML = '';
+  if (!state.total) return;
+  for (const mark of state.marks) {
+    if (mark.type !== 'range') continue;
+    const start = Math.min(mark.time, mark.endTime ?? mark.time);
+    const end = Math.max(mark.time, mark.endTime ?? mark.time);
+    const el = document.createElement('div');
+    el.className = 'range-span';
+    el.style.left = (start / state.total) * 100 + '%';
+    el.style.width = ((end - start) / state.total) * 100 + '%';
+    el.title = (mark.note || 'range') + ' · ' + start.toFixed(2) + '–' + end.toFixed(2) + 's';
+    el.onclick = (event) => {
+      event.stopPropagation();
+      pause();
+      renderAt(start);
+    };
+    box.appendChild(el);
+  }
 }
 
 function renderNotes() {
@@ -192,7 +244,11 @@ function renderNotes() {
     row.className = 'note';
     const meta = document.createElement('div');
     meta.className = 'note-meta';
-    meta.textContent = '#' + (index + 1) + ' · ' + mark.time.toFixed(2) + 's · frame ' + mark.frame;
+    const when =
+      mark.type === 'range'
+        ? mark.time.toFixed(2) + '–' + (mark.endTime ?? mark.time).toFixed(2) + 's'
+        : mark.time.toFixed(2) + 's';
+    meta.textContent = '#' + (index + 1) + ' · ' + mark.type + ' · ' + when + ' · frame ' + mark.frame;
     const body = document.createElement('div');
     body.className = 'note-body';
     body.textContent = mark.note || '(no note)';
@@ -215,51 +271,120 @@ function renderNotes() {
   });
 }
 
+function scenePoint(event, rect) {
+  return {
+    x: ((event.clientX - rect.left) / rect.width) * state.sceneW,
+    y: ((event.clientY - rect.top) / rect.height) * state.sceneH
+  };
+}
+
 function setupMarks() {
   const overlay = $('marks');
   let start = null;
   let temp = null;
+  let pencilPoints = null;
+  let pencilLine = null;
+
   overlay.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
+    if (state.tool === 'range') return;
     pause();
     const rect = overlay.getBoundingClientRect();
-    start = {
-      x: ((event.clientX - rect.left) / rect.width) * state.sceneW,
-      y: ((event.clientY - rect.top) / rect.height) * state.sceneH
-    };
+    const point = scenePoint(event, rect);
+    start = point;
+    overlay.setPointerCapture(event.pointerId);
+
+    if (state.tool === 'pencil') {
+      pencilPoints = [point];
+      pencilLine = document.createElementNS(SVG_NS, 'polyline');
+      pencilLine.setAttribute('class', 'ink-line temp');
+      pencilLine.setAttribute('points', point.x + ',' + point.y);
+      $('ink').appendChild(pencilLine);
+      return;
+    }
+
     temp = document.createElement('div');
     temp.className = 'mark box temp';
     overlay.appendChild(temp);
-    overlay.setPointerCapture(event.pointerId);
   });
+
   overlay.addEventListener('pointermove', (event) => {
-    if (!start || !temp) return;
+    if (!start) return;
     const rect = overlay.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * state.sceneW;
-    const y = ((event.clientY - rect.top) / rect.height) * state.sceneH;
-    const box = { x: Math.min(start.x, x), y: Math.min(start.y, y), w: Math.abs(x - start.x), h: Math.abs(y - start.y) };
+    const point = scenePoint(event, rect);
+
+    if (state.tool === 'pencil') {
+      if (!pencilLine || !pencilPoints) return;
+      const last = pencilPoints[pencilPoints.length - 1];
+      if (Math.hypot(point.x - last.x, point.y - last.y) < 2) return;
+      pencilPoints.push(point);
+      pencilLine.setAttribute('points', pencilPoints.map((p) => p.x + ',' + p.y).join(' '));
+      return;
+    }
+
+    if (!temp) return;
+    const box = {
+      x: Math.min(start.x, point.x),
+      y: Math.min(start.y, point.y),
+      w: Math.abs(point.x - start.x),
+      h: Math.abs(point.y - start.y)
+    };
     temp.style.left = (box.x / state.sceneW) * 100 + '%';
     temp.style.top = (box.y / state.sceneH) * 100 + '%';
     temp.style.width = (box.w / state.sceneW) * 100 + '%';
     temp.style.height = (box.h / state.sceneH) * 100 + '%';
   });
+
   overlay.addEventListener('pointerup', (event) => {
-    if (!start || !temp) return;
+    if (!start) return;
     const rect = overlay.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * state.sceneW;
-    const y = ((event.clientY - rect.top) / rect.height) * state.sceneH;
-    const box = { x: Math.min(start.x, x), y: Math.min(start.y, y), w: Math.abs(x - start.x), h: Math.abs(y - start.y) };
+    const point = scenePoint(event, rect);
+
+    if (state.tool === 'pencil') {
+      if (!pencilLine || !pencilPoints) return;
+      pencilPoints.push(point);
+      pencilLine.remove();
+      const points = pencilPoints.map((p) => [Math.round(p.x), Math.round(p.y)]).slice(0, 2000);
+      start = null;
+      pencilLine = null;
+      pencilPoints = null;
+      if (points.length < 2) return;
+      const note = prompt('Note for this mark:');
+      if (!note) return;
+      state.marks.push({
+        id: crypto.randomUUID(),
+        type: 'pencil',
+        x: 0,
+        y: 0,
+        points,
+        note,
+        frame: Math.round(state.time * state.fps),
+        time: state.time
+      });
+      renderMarks();
+      renderNotes();
+      save();
+      return;
+    }
+
+    if (!temp) return;
+    const box = {
+      x: Math.min(start.x, point.x),
+      y: Math.min(start.y, point.y),
+      w: Math.abs(point.x - start.x),
+      h: Math.abs(point.y - start.y)
+    };
     temp.remove();
-    const isPoint = box.w < 6 && box.h < 6;
-    const note = prompt('Note for this mark:');
-    start = null;
     temp = null;
+    start = null;
+    const isPoint = state.tool === 'point' || (box.w < 6 && box.h < 6);
+    const note = prompt('Note for this mark:');
     if (!note) return;
     state.marks.push({
       id: crypto.randomUUID(),
       type: isPoint ? 'point' : 'box',
-      x: isPoint ? x : box.x,
-      y: isPoint ? y : box.y,
+      x: isPoint ? point.x : box.x,
+      y: isPoint ? point.y : box.y,
       ...(isPoint ? {} : { w: box.w, h: box.h }),
       note,
       frame: Math.round(state.time * state.fps),
@@ -269,6 +394,89 @@ function setupMarks() {
     renderNotes();
     save();
   });
+}
+
+function setupRange() {
+  const track = $('range');
+  const fill = $('range-fill');
+  let startTime = null;
+
+  const timeAt = (event) => {
+    const rect = track.getBoundingClientRect();
+    const t = ((event.clientX - rect.left) / rect.width) * state.total;
+    return Math.max(0, Math.min(t, state.total));
+  };
+
+  track.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    pause();
+    startTime = timeAt(event);
+    fill.style.left = (startTime / state.total) * 100 + '%';
+    fill.style.width = '0%';
+    track.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  track.addEventListener('pointermove', (event) => {
+    if (startTime === null) return;
+    const end = timeAt(event);
+    const start = Math.min(startTime, end);
+    const stop = Math.max(startTime, end);
+    fill.style.left = (start / state.total) * 100 + '%';
+    fill.style.width = ((stop - start) / state.total) * 100 + '%';
+  });
+
+  track.addEventListener('pointerup', (event) => {
+    if (startTime === null) return;
+    const end = timeAt(event);
+    const start = Math.min(startTime, end);
+    const stop = Math.max(startTime, end);
+    startTime = null;
+    fill.style.left = '0%';
+    fill.style.width = '0%';
+    if (stop - start < 1 / state.fps) return;
+    const note = prompt('Note for this range:');
+    if (!note) return;
+    state.marks.push({
+      id: crypto.randomUUID(),
+      type: 'range',
+      x: 0,
+      y: 0,
+      time: start,
+      endTime: stop,
+      note,
+      frame: Math.round(start * state.fps)
+    });
+    renderMarks();
+    renderNotes();
+    save();
+  });
+}
+
+function setTool(tool) {
+  state.tool = tool;
+  document.querySelectorAll('[data-tool]').forEach((button) => {
+    const active = button.dataset.tool === tool;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  $('marks').style.cursor = tool === 'range' ? 'default' : 'crosshair';
+}
+
+function setupTools() {
+  document.querySelectorAll('[data-tool]').forEach((button) => {
+    button.onclick = () => setTool(button.dataset.tool);
+  });
+  setTool(state.tool);
+}
+
+async function pollWorking() {
+  try {
+    const working = await json('/api/working');
+    setWorking(working && working.text ? working.text : '');
+  } catch {
+    setWorking('');
+  }
 }
 
 async function save() {
@@ -348,6 +556,13 @@ $('clear').onclick = () => {
 };
 window.addEventListener('keydown', (event) => {
   if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;
+  const key = event.key.toLowerCase();
+  if (TOOL_KEYS[key]) {
+    event.preventDefault();
+    setTool(TOOL_KEYS[key]);
+  }
+  if (key === 'p') setTool('pencil');
+  if (key === 'r') setTool('range');
   if (event.code === 'Space') {
     event.preventDefault();
     toggle();

@@ -64,10 +64,10 @@ Phases 4 and M2a–M9 complete; M10 in progress (publish pending); M11 complete.
 
 ### Phase 7: Distribution, Docs, Website (M10–M11)
 
-- [ ] M10 distribution: setup/update/uninstall/bench, tsup builds, and publish:check shipped; npm publish (credentials) and the full benchmark pending
+- [x] M10 distribution: setup/update/uninstall/bench, tsup builds, publish:check, and GitHub Release tarball shipped; npm publish blocked by registry credentials (`E401`)
 - [x] M11 `moylabs.dev` marketing site (`site/`, `npm run site`)
 - [ ] Verify parity matrix is fully green
-- **Status:** pending (M10 publish remains)
+- **Status:** tarball released on GitHub; npm publish blocked (`E401 Unauthorized`)
 
 ## Key Questions
 

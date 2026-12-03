@@ -61,8 +61,9 @@ moylabs studio demo     # visual studio
 | `video <page> <out>` | Render one page to an MP4 |
 | `stills <page> <dir> <t...>` | Write PNG/JPEG frames |
 | `events <page> <out>` | Dump `window.EVENTS` |
-| `edit` / `start` | Review viewer |
+| `edit` / `start` | Review viewer: point, box, pencil, and range notes |
 | `studio` | Visual studio |
+| `working [project] [text]` | Publish a live status; `--done` clears it |
 | `beats <audio> <out>` | Beat times and BPM |
 | `captions <srt> <out>` | Caption scene from an SRT |
 | `cut <srt> <out>` | Remove pauses; `--retimed` writes an SRT |

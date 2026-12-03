@@ -40,6 +40,16 @@ describe('viewer server', () => {
     expect(await (await fetch(`${viewer.url}/api/selection`)).json()).toMatchObject(selection);
   });
 
+  it('serves the optional working status', async () => {
+    const dir = project();
+    viewer = await startViewer({ projectDir: dir, port: 0 });
+    expect(await (await fetch(`${viewer.url}/api/working`)).json()).toEqual({});
+
+    mkdirSync(join(dir, '.moylabs'), { recursive: true });
+    writeFileSync(join(dir, '.moylabs', 'working.json'), JSON.stringify({ text: 'redrawing the intro', at: 1 }));
+    expect(await (await fetch(`${viewer.url}/api/working`)).json()).toMatchObject({ text: 'redrawing the intro' });
+  });
+
   it('blocks path traversal', async () => {
     const dir = project();
     viewer = await startViewer({ projectDir: dir, port: 0 });

@@ -21,7 +21,7 @@ describe('site', () => {
     const html = readFileSync(join(site, 'index.html'), 'utf8');
     expect(html).toContain('<html lang="en">');
     expect(html).toContain('<title>moylabs');
-    for (const id of ['what', 'demo', 'loop', 'how', 'studio', 'install', 'roadmap']) {
+    for (const id of ['what', 'demo', 'loop', 'how', 'studio', 'install', 'faq', 'roadmap']) {
       expect(html).toContain(`id="${id}"`);
     }
     expect(html).toContain('assets/demo.mp4');

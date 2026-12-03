@@ -914,6 +914,52 @@ h1 {
   background: #f0f4ff;
 }
 
+/* FAQ */
+.faq-list {
+  border-top: 2px solid var(--ink);
+}
+
+.faq-list details {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq-list summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 17px 0;
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  list-style: none;
+}
+
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-list summary::after {
+  content: '+';
+  flex: none;
+  color: var(--signal);
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.faq-list details[open] summary::after {
+  content: '\2212';
+}
+
+.faq-list p {
+  max-width: 82ch;
+  padding: 0 40px 20px 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  text-wrap: pretty;
+}
+
 /* Roadmap */
 .roadmap-list {
   border-top: 2px solid var(--ink);
@@ -1138,5 +1184,9 @@ h1 {
 
   .footer nav {
     margin-left: 0;
+  }
+
+  .faq-list p {
+    padding-right: 0;
   }
 }

@@ -142,6 +142,14 @@ export function startViewer(opts: ViewerOptions): Promise<Viewer> {
         sendJson(res, 200, { ok: true });
         return;
       }
+      if (req.method === 'GET' && pathname === '/api/working') {
+        try {
+          sendJson(res, 200, JSON.parse(readFileSync(join(projectDir, '.moylabs', 'working.json'), 'utf8')));
+        } catch {
+          sendJson(res, 200, {});
+        }
+        return;
+      }
       if (req.method === 'GET' && pathname === '/api/selection') {
         sendJson(res, 200, readSelection(projectDir) ?? { project: 'project.json', scene: '', frame: 0, time: 0, marks: [] });
         return;

@@ -1,5 +1,29 @@
 # Progress Log
 
+## Session: 2026-12-04
+
+### Current Status
+- **Phase:** post-M11 polish: review-viewer parity and site clarity
+- **Shipped:** pencil/range marks, live `working` status, FAQ, fresh viewer screenshot
+- **Blocked:** npm publish only (`E401 Unauthorized`); the GitHub Release tarball is the distribution path
+
+### Actions Taken
+- Extended `selection.json` marks with `pencil` (`points`) and `range` (`endTime`); viewer draws strokes in an SVG layer and ranges on a track.
+- Added toolbar and `1`–`4` shortcuts; point, box, pencil, and range all save notes through the same API.
+- Added `moylabs working [project] [text] [--done]`, `.moylabs/working.json`, `GET /api/working`, and a viewer header status.
+- Reworked the viewer palette to the silver/graphite/signal direction and regenerated `site/assets/viewer.png` with all four mark types.
+- Updated the landing page: review/working copy, FAQ (including whether the model changes output), m10 marked done, no stale “next” row.
+- Updated README, guide, and site tests for the new commands and notes.
+
+### Test Results
+| Test | Expected | Actual | Status |
+|------|----------|--------|--------|
+| Typecheck | No errors | No errors | pass |
+| Unit tests | All pass | 134 passed | pass |
+| Integration tests | All pass | 67 passed | pass |
+| Build | Packages, studio, release bundle | completed | pass |
+| Site screenshots | Desktop, FAQ, mobile | no overflow; FAQ readable | pass |
+
 ## Session: 2026-12-03
 
 ### Current Status

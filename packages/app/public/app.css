@@ -1,17 +1,20 @@
 :root {
-  --bg: #f6f4ef;
-  --ink: #1d1d1f;
-  --muted: #666561;
-  --line: #e2ddd2;
-  --blue: #2c6fe0;
-  --paper: #fff;
+  --bg: #e7e9ec;
+  --ink: #15171b;
+  --muted: #5f646d;
+  --line: #d4d8de;
+  --blue: #1f5bff;
+  --paper: #f7f8fa;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 14px/1.4 ui-sans-serif, system-ui, sans-serif; background: var(--bg); color: var(--ink); }
-header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--paper); }
+header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--paper); overflow: hidden; }
 .brand { font-weight: 700; letter-spacing: -0.02em; }
-.scene-title { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
-.controls { margin-left: auto; display: flex; gap: 6px; }
+.scene-title { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tools, .controls { display: flex; gap: 6px; flex-shrink: 0; }
+.controls { margin-left: 4px; }
+.tools button { padding: 6px 8px; font-size: 12px; }
+.working { max-width: 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--blue); font-size: 12px; }
 button { font: inherit; padding: 6px 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; cursor: pointer; }
 button:hover { border-color: #bbb; }
 button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -27,21 +30,33 @@ aside { overflow: auto; padding: 12px; }
 .frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .marks { position: absolute; inset: 0; cursor: crosshair; }
 .mark.point { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--blue); border: 2px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3); }
-.mark.box { position: absolute; border: 2px solid var(--blue); background: rgb(44 111 224 / 0.12); border-radius: 4px; }
+.mark.box { position: absolute; border: 2px solid var(--blue); background: rgb(31 91 255 / 0.12); border-radius: 4px; }
 .mark.temp { pointer-events: none; }
+.ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ink-line { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35)); }
+.ink-line.temp { opacity: 0.75; }
 .timeline { width: 100%; display: flex; align-items: center; gap: 10px; }
 .timeline input { flex: 1; accent-color: var(--blue); }
 #time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 110px; text-align: right; }
+.range { position: relative; width: 100%; height: 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); cursor: crosshair; overflow: hidden; }
+.range-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: rgb(31 91 255 / 0.22); pointer-events: none; }
+.range-marks { position: absolute; inset: 0; pointer-events: none; }
+.range-span { position: absolute; top: 0; bottom: 0; background: rgb(31 91 255 / 0.38); border-left: 2px solid var(--blue); border-right: 2px solid var(--blue); cursor: pointer; pointer-events: auto; }
 .notes { border-left: 1px solid var(--line); background: var(--paper); }
 .notes h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
 .hint { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
 .note { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-bottom: 8px; cursor: pointer; }
 .note-meta { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
 .note-body { margin-bottom: 6px; white-space: pre-wrap; }
+@media (max-width: 1150px) {
+  .working, .status { display: none; }
+}
 @media (max-width: 900px) {
   main { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; height: auto; }
   .scenes { flex-direction: row; overflow: auto; border-right: 0; border-bottom: 1px solid var(--line); }
   .notes { border-left: 0; border-top: 1px solid var(--line); }
   .frame-wrap { max-height: 50vh; }
-  .status { display: none; }
+  header { flex-wrap: wrap; }
+  .scene-title { flex-basis: 100%; order: 3; }
+  .tools { margin-left: auto; }
 }

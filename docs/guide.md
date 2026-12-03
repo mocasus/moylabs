@@ -160,7 +160,16 @@ Common props: `x`, `y`, `width`, `height`, `scale`, `rotation`, `opacity`, `fill
 moylabs edit demo
 ```
 
-The viewer plays the real pages. Click for a point or drag for a box, write a note, and save. Notes go to `demo/selection.json` with a snapshot under `demo/selection/`. While the viewer is open, editing a scene file reloads it.
+The viewer plays the real pages. Use the toolbar or keys `1`–`4` for point, box, pencil, and range. Draw on the frame, or drag the thin track under the timeline to mark a time range, then write a note. Notes go to `demo/selection.json` with a snapshot under `demo/selection/`. While the viewer is open, editing a scene file reloads it.
+
+Show what an agent is changing while it works:
+
+```bash
+moylabs working demo "redrawing the intro"
+moylabs working demo --done
+```
+
+The viewer polls `/api/working` and shows the text in its header. The status lives in `demo/.moylabs/working.json`.
 
 Read notes by number from a script or an agent:
 
@@ -253,8 +262,9 @@ A freeform project that follows the scene contract renders unchanged. Import val
 | `video <page> <out>` | Render one page to an MP4 |
 | `stills <page> <dir> <t...>` | Write PNG/JPEG frames |
 | `events <page> <out>` | Dump `window.EVENTS` |
-| `start` / `edit` | Review viewer |
+| `start` / `edit` | Review viewer: point, box, pencil, and range notes |
 | `studio` | Visual studio |
+| `working [project] [text]` | Publish a live status; `--done` clears it |
 | `beats <audio> <out>` | Beat times and BPM |
 | `captions <srt> <out>` | Caption scene from an SRT |
 | `cut <srt> <out>` | Remove pauses; `--retimed` writes an SRT |

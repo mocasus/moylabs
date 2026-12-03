@@ -4,11 +4,13 @@ import { z } from 'zod';
 
 export const MarkSchema = z.object({
   id: z.string().min(1),
-  type: z.enum(['point', 'box']),
+  type: z.enum(['point', 'box', 'pencil', 'range']),
   x: z.number(),
   y: z.number(),
   w: z.number().optional(),
   h: z.number().optional(),
+  points: z.array(z.tuple([z.number(), z.number()])).optional(),
+  endTime: z.number().min(0).optional(),
   note: z.string().default(''),
   frame: z.number().int().min(0),
   time: z.number().min(0)

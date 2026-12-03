@@ -28,6 +28,7 @@
         <a href="#how">How</a>
         <a href="#studio">Studio</a>
         <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
         <a class="nav-github" href="https://github.com/mocasus/moylabs">GitHub</a>
       </nav>
       <a class="btn ghost small" href="https://github.com/mocasus/moylabs">GitHub</a>
@@ -108,7 +109,7 @@
           </div>
           <div>
             <h3>Reviewed and polished</h3>
-            <p>Leave numbered notes in the viewer, then shape layers, keyframes, and the camera in the studio.</p>
+            <p>Leave point, box, pencil, or time-range notes in the viewer, then shape layers, keyframes, and the camera in the studio.</p>
           </div>
         </div>
       </section>
@@ -131,8 +132,8 @@
           <li>
             <span class="tc mono">00:00:04</span>
             <h3>Review</h3>
-            <figure class="thumb"><img src="assets/viewer.png" width="1440" height="900" loading="lazy" alt="moylabs review viewer with a boxed note and a notes list" /></figure>
-            <p>Play the real pages, step frames, and leave numbered notes in <code>selection.json</code>.</p>
+            <figure class="thumb"><img src="assets/viewer.png" width="1440" height="900" loading="lazy" alt="moylabs review viewer with point, box, pencil, and time-range notes" /></figure>
+            <p>Play the real pages, step frames, and leave numbered point, box, pencil, or range notes in <code>selection.json</code>. A live <code>working</code> status shows what an agent is changing.</p>
           </li>
           <li>
             <span class="tc mono">00:00:08</span>
@@ -183,6 +184,7 @@
         <div class="console">
           <div class="console-head"><span class="mono">capabilities</span><span class="mono">local</span></div>
           <ul>
+            <li><span class="tag mono">review</span><p>point, box, pencil, and range notes; live working status</p></li>
             <li><span class="tag mono">footage</span><p>decode clips in-page with mediabunny</p></li>
             <li><span class="tag mono">beats</span><p>beat times and BPM from an audio file</p></li>
             <li><span class="tag mono">captions</span><p>SRT to a timed caption scene; cut pauses</p></li>
@@ -263,10 +265,61 @@ npm run moylabs -- new demo</code></pre>
         </aside>
       </section>
 
+      <section class="faq" id="faq">
+        <div class="section-head">
+          <h2>Questions</h2>
+          <p>What the engine does, what it leaves to you, and why the demo is small on purpose.</p>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary>Does the AI model change the output?</summary>
+            <p>
+              No. The output is deterministic: the same project files and engine produce the same frames. The model
+              changes how quickly the scene code is written and how well it follows the contract. The renderer, tests,
+              and your review decide what actually ships.
+            </p>
+          </details>
+          <details>
+            <summary>Why does the demo look simple?</summary>
+            <p>
+              The demo is one small, deterministic scene: text, keyframes, a camera push, fades, grain, and a progress
+              bar. The renderer is not the limit; scene code and assets are. A longer piece needs more scenes, not a
+              different model.
+            </p>
+          </details>
+          <details>
+            <summary>Do I need an npm account?</summary>
+            <p>No. Clone the repo, or install the tarball from the latest GitHub Release. Publishing to npm is optional.</p>
+          </details>
+          <details>
+            <summary>Is anything uploaded?</summary>
+            <p>
+              No. Chrome renders locally, WebCodecs encodes in the page, and ffmpeg muxes on your machine. The CLI and
+              viewer do not call a cloud service.
+            </p>
+          </details>
+          <details>
+            <summary>Can I use my own scene page?</summary>
+            <p>
+              Yes. Any page that exposes <code>&lt;canvas id="c"&gt;</code>, <code>renderAt(t)</code>,
+              <code>TOTAL</code>, and <code>ready</code> works. Model scenes are optional and round-trip through the
+              studio.
+            </p>
+          </details>
+          <details>
+            <summary>Does it replace a video editor?</summary>
+            <p>
+              No. It replaces the timeline file and the export dialog. The studio is for model scenes; a full NLE is
+              still the better tool for cutting footage, mixing, and finishing.
+            </p>
+          </details>
+        </div>
+      </section>
+
       <section class="roadmap" id="roadmap">
         <div class="section-head">
           <h2>Where it is</h2>
-          <p>The engine, studio, skills, and media tools are working. Publishing is optional.</p>
+          <p>The engine, studio, skills, media tools, and release are working. Publishing to npm is optional.</p>
         </div>
         <div class="roadmap-list">
           <div class="row"><span class="tag done mono">done</span><span class="mono ms">m0–m2</span><p>render engine, parallel codecs, cache</p></div>
@@ -276,7 +329,7 @@ npm run moylabs -- new demo</code></pre>
           <div class="row"><span class="tag done mono">done</span><span class="mono ms">m8</span><p>beats, captions, cut, media-tool adapters</p></div>
           <div class="row"><span class="tag done mono">done</span><span class="mono ms">m2c</span><p>layer fades and ProRes 4444</p></div>
           <div class="row"><span class="tag done mono">done</span><span class="mono ms">m9</span><p>asset and style skills</p></div>
-          <div class="row"><span class="tag next mono">next</span><span class="mono ms">m10</span><p>distribution: setup, builds, release tarball</p></div>
+          <div class="row"><span class="tag done mono">done</span><span class="mono ms">m10</span><p>distribution: setup, builds, release tarball</p></div>
           <div class="row"><span class="tag done mono">done</span><span class="mono ms">m11</span><p>this site</p></div>
         </div>
       </section>

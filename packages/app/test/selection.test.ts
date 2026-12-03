@@ -21,6 +21,18 @@ describe('selection', () => {
     ).toThrow();
   });
 
+  it('parses pencil and range marks', () => {
+    const selection = parseSelection({
+      scene: 'scenes/a.html',
+      marks: [
+        { id: 'p', type: 'pencil', x: 0, y: 0, points: [[1, 2], [3, 4]], note: 'draw', frame: 0, time: 0 },
+        { id: 'r', type: 'range', x: 0, y: 0, note: 'trim', frame: 3, time: 0.1, endTime: 0.4 }
+      ]
+    });
+    expect(selection.marks[0].points).toEqual([[1, 2], [3, 4]]);
+    expect(selection.marks[1].endTime).toBe(0.4);
+  });
+
   it('reads a missing file as null and round-trips', () => {
     const dir = mkdtempSync(join(tmpdir(), 'moylabs-sel-'));
     expect(readSelection(dir)).toBeNull();

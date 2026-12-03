@@ -10,12 +10,19 @@
     <header>
       <div class="brand">moylabs</div>
       <div class="scene-title" id="scene-title">loading…</div>
+      <div class="tools" role="group" aria-label="Mark tool">
+        <button data-tool="point" class="active" title="Point (1)">Point</button>
+        <button data-tool="box" title="Box (2)">Box</button>
+        <button data-tool="pencil" title="Pencil (3)">Pencil</button>
+        <button data-tool="range" title="Range (4)">Range</button>
+      </div>
       <div class="controls">
         <button id="prev" title="Previous frame">◀</button>
         <button id="play">Play</button>
         <button id="next" title="Next frame">▶</button>
         <button id="export">Export</button>
       </div>
+      <div class="working" id="working"></div>
       <div class="status" id="status"></div>
     </header>
     <main>
@@ -24,15 +31,20 @@
         <div class="frame-wrap" id="frame-wrap">
           <iframe id="scene" title="scene"></iframe>
           <div class="marks" id="marks"></div>
+          <svg class="ink" id="ink" aria-hidden="true" preserveAspectRatio="none"></svg>
         </div>
         <div class="timeline">
           <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" />
           <span id="time">0.00s</span>
         </div>
+        <div class="range" id="range" title="Drag to mark a time range">
+          <div class="range-fill" id="range-fill"></div>
+          <div class="range-marks" id="range-marks"></div>
+        </div>
       </section>
       <aside class="notes">
         <h2>Notes</h2>
-        <p class="hint">Click the frame for a point, drag for a box.</p>
+        <p class="hint">1 point · 2 box · 3 pencil · 4 range. Drag the track to mark time.</p>
         <div id="note-list"></div>
         <button id="clear" class="ghost">Clear notes</button>
       </aside>

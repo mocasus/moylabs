@@ -16,6 +16,7 @@ import { renderCommand } from './commands/render';
 import { newCommand } from './commands/new';
 import { doctorCommand } from './commands/doctor';
 import { importCommand } from './commands/import';
+import { workingCommand } from './commands/working';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json') as { version: string };
@@ -38,6 +39,7 @@ Commands:
   cut    <srt> <out.json>      remove pauses between cues
   start  [project] [--port 4173]      run the review viewer
   edit   [project]                    open a project in the viewer
+  working [project] [text] [--done]   publish or clear a working status
   studio [project] [--port 4173]      edit model scenes in the visual studio
   import <project> [dest]      import a freeform project (validates, optionally copies)
   new    <folder>              create a sample project
@@ -306,6 +308,15 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
   if (cmd === 'doctor') {
     const report = await doctorCommand(io);
     return report.node.ok && report.chrome.ok && report.ffmpeg.ok && report.ffprobe.ok ? 0 : 1;
+  }
+  if (cmd === 'working') {
+    const [project, ...words] = positionals(argv.slice(1));
+    if (!project) {
+      io.err('usage: moylabs working [project] [text] [--done]');
+      return 1;
+    }
+    await workingCommand({ project, text: words.join(' '), done: argv.includes('--done') }, io);
+    return 0;
   }
   if (cmd === 'studio') {
     const [projectArg] = positionals(argv.slice(1));
