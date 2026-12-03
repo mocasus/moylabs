@@ -48,6 +48,8 @@
 | One detailed plan per milestone | Each plan ships working software; plans stay reviewable and current. |
 | MIT OR Apache-2.0 | Matches motlab; permissive and dual-friendly. |
 | Website `moylabs.dev` in M11 | Engine parity is the priority. |
+| Page helpers injected as strings (`RUNTIME_SCRIPT`, `ENCODER_SCRIPT`) | Avoids esbuild/tsx `__name` leaking into `page.evaluate`; keeps browser code identical under Vitest and the shipped CLI. |
+| H.264 level selected from macroblocks × fps | L3.1 cannot encode 1080p; L4.0 handles 1080p30, L4.2 1080p60, L5.1 4K30. |
 
 ## Issues Encountered
 
@@ -56,6 +58,9 @@
 | `pnpm` is not installed (only npm 11, corepack 0.34.6). | Use npm workspaces; removed pnpm from spec/roadmap. |
 | Working directory is a cluttered home folder and not a git repo. | Created an isolated `moylabs/` project folder and initialized git there. |
 | The original plan used `pnpm` in design/roadmap text. | Rewrote those lines to npm workspaces for consistency. |
+| WebCodecs `VideoEncoder` was `undefined` in an `about:blank` probe. | WebCodecs needs a secure context; the engine serves from `127.0.0.1`, so it works there. |
+| `avc1.42001f` (Level 3.1) could not encode 1920x1080. | Levels are chosen from macroblocks/frame and macroblocks/second; 1080p goes to L4.0. |
+| Running the shipped CLI through `tsx` failed with `ReferenceError: __name is not defined` inside `page.evaluate`. | esbuild's `keepNames` helper is not available in the browser; the encoder now lives in an injected script string. |
 
 ## Resources
 

@@ -6,7 +6,7 @@ Build `moylabs`, a local-first video engine achieving full motlab feature parity
 
 ## Next Step
 
-Run the whole-branch review for M0–M1, then write Plan 02 (M2: multi-scene transitions, parallel workers, codecs, cache) before starting it.
+Review/merge the finished `feat/m0-m1-foundation` branch, then write Plan 02 (M2: transitions, parallel workers, codecs, cache) before starting it.
 
 ## Current Phase
 
