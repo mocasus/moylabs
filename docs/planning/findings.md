@@ -51,6 +51,14 @@
 | Page helpers injected as strings (`RUNTIME_SCRIPT`, `ENCODER_SCRIPT`) | Avoids esbuild/tsx `__name` leaking into `page.evaluate`; keeps browser code identical under Vitest and the shipped CLI. |
 | H.264 level selected from macroblocks × fps | L3.1 cannot encode 1080p; L4.0 handles 1080p30, L4.2 1080p60, L5.1 4K30. |
 
+### M5 studio decisions (from Context7 research)
+
+- **App stack:** React 19 + Vite + Zustand, matching the spec. The studio is a SPA built to `packages/app/studio-dist/` and served by the existing viewer server at `/studio`; Vite `base: '/studio/'` keeps asset URLs correct under the subpath.
+- **One renderer in the browser:** the preview iframe evaluates `MODEL_RUNTIME_SCRIPT` from `@moylabs/sdk/browser`; `@moylabs/sdk`'s root entry pulls `page.ts` (`node:fs`), so a `/browser` subpath export is required to keep the bundle clean.
+- **State:** a vanilla Zustand store (`createStore` + React `useStore` selectors) holds the model, selection, time, and a bounded undo/redo stack. Pure `model-ops` functions make each edit immutable and unit-testable in Node.
+- **Persistence:** `PUT /api/model` validates with `parseSceneModel` and writes via temp file + rename; invalid payloads never touch disk.
+- **Safety:** freeform `.html` scenes are read-only; SSE reloads do not overwrite a dirty model.
+
 ## Issues Encountered
 
 | Issue | Resolution |

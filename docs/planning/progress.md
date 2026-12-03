@@ -108,6 +108,13 @@ Not started. Awaiting plan review + execution-method choice.
 - Fix: the viewer e2e copied `selection.json` from the example into its temp project (the screenshot left one behind); its copy filter now excludes `selection*`, and the screenshot script uses a temp project.
 - Ruling: model scenes are rendered by generating a page and using the existing engine, not by teaching the engine a second renderer. Cost if wrong: a generated file per model scene under `.moylabs/generated`.
 
+## Plan 05 (M5) — written
+
+- Wrote `docs/superpowers/plans/2026-12-03-moylabs-05-studio.md`: 10 tasks covering the built React/Vite/Zustand shell served at `/studio`, project/model API + `studio` CLI, undoable store and model ops, geometry/hit testing, inspector/save/undo, canvas handles, timeline + keyframes, freeform read-only + reload safety, and SSIM parity + docs.
+- Consulted Context7 for React 19 (`useSyncExternalStore`, `flushSync`, pointer capture), Zustand (`createStore` + `useStore`), and Vite (`base`, `build.outDir`, multi-page inputs, dev proxy).
+- Key decisions: studio builds to `packages/app/studio-dist/` (gitignored) and is served at `/studio`; browser code imports `@moylabs/sdk/browser` so `page.ts`/`node:fs` never enters the bundle; `markSaved` clears only the dirty flag; all model writes validate with `parseSceneModel` then atomic replace.
+- Not started: awaiting plan review + execution method.
+
 ## Execution Ledger (Plan 02 — M2a)
 
 - Task 1: complete — `resolveConfig` with fps/scale/codec/bitrate/parallel (`config.test.ts` 4 passed).
