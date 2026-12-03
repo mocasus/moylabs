@@ -14,7 +14,7 @@ export interface Timing {
   out?: number;
 }
 
-export type LayerType = 'rect' | 'ellipse' | 'text' | 'image' | 'sprite' | 'group';
+export type LayerType = 'rect' | 'ellipse' | 'text' | 'image' | 'sprite' | 'video' | 'group';
 
 export interface Layer {
   id: string;
@@ -98,7 +98,7 @@ const TimingSchema = z.object({
 const LayerSchema: z.ZodType<Layer> = z.lazy(() =>
   z.object({
     id: z.string().min(1),
-    type: z.enum(['rect', 'ellipse', 'text', 'image', 'sprite', 'group']),
+    type: z.enum(['rect', 'ellipse', 'text', 'image', 'sprite', 'video', 'group']),
     x: z.number().optional(),
     y: z.number().optional(),
     width: z.number().optional(),

@@ -1,6 +1,17 @@
 import { createServer } from 'node:http';
-import { createReadStream, statSync } from 'node:fs';
-import { extname, resolve, sep } from 'node:path';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, extname, join, resolve, sep } from 'node:path';
+
+const require = createRequire(import.meta.url);
+
+function mediaBundle(): string | undefined {
+  try {
+    return join(dirname(require.resolve('mediabunny')), 'mediabunny.mjs');
+  } catch {
+    return undefined;
+  }
+}
 
 export interface StaticServer {
   url: string;
@@ -30,6 +41,22 @@ export function startStaticServer(root: string, opts: { port?: number } = {}): P
   const base = resolve(root);
   const http = createServer((req, res) => {
     const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+    if (req.method === 'GET' && pathname === '/moylabs-media.mjs') {
+      const file = mediaBundle();
+      if (!file || !existsSync(file)) {
+        res.writeHead(404);
+        res.end();
+        return;
+      }
+      const stat = statSync(file);
+      res.writeHead(200, {
+        'content-type': 'text/javascript; charset=utf-8',
+        'content-length': stat.size,
+        'cache-control': 'no-store'
+      });
+      createReadStream(file).pipe(res);
+      return;
+    }
     const target = resolve(base, '.' + pathname);
     if (target !== base && !target.startsWith(base + sep)) {
       res.writeHead(404);

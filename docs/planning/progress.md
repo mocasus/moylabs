@@ -136,6 +136,13 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: Ruling: camera keyframe *editing UI* (a camera timeline row) is deferred; the schema/runtime support camera keyframes and `cameraAt` unit tests cover them, while the studio edits the static camera. Cost if wrong: keyframed camera moves are authored in JSON for now.
 - Task 4: complete (`docs: document the camera`; `npm run typecheck` clean; `npm test` → 100 passed; `npm run test:int` → 52 passed across 32 files). README/skill/changelog document the camera; ROADMAP keeps M7 in progress (footage remains).
 
+## Execution Ledger (Plan 07c — M7c: footage)
+
+- Plan: `docs/superpowers/plans/2026-12-03-moylabs-07c-footage.md`.
+- Research: Context7 mediabunny docs → `Input` + `ALL_FORMATS` + `UrlSource`/`BlobSource` + `CanvasSink.getCanvas(t)`. The package ships a self-contained ESM bundle at `dist/bundles/mediabunny.mjs`.
+- Task 1: complete (`feat(sdk): add video layers and serve mediabunny`; `media.test.ts`/`model-ops.test.ts` → 13 passed; typecheck clean). Added `videoTime`, the `video` layer type/default, and `GET /moylabs-media.mjs` on the engine and app servers (Vite dev proxies it).
+- Task 1: Ruling: the runtime will fetch a clip fully and decode via `BlobSource` instead of `UrlSource`, because the dev/static server has no HTTP Range support and mediabunny's `UrlSource` expects 206 responses. Cost if wrong: whole clips are held in memory (fine for short footage; add Range support later for large files).
+
 ## Final Review (Plan 07b — M7b)
 
 Fresh reviewer over `0547980..ea56520`. No Critical findings.

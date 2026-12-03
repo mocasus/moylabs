@@ -9,7 +9,8 @@ import {
   watch,
   writeFileSync
 } from 'node:fs';
-import { extname, join, resolve, sep } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadProject } from '@moylabs/core';
 import { parseSceneModel } from '@moylabs/sdk';
@@ -28,11 +29,24 @@ export interface Viewer {
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const studioDir = fileURLToPath(new URL('../studio-dist', import.meta.url));
+const require = createRequire(import.meta.url);
+
+function mediaBundle(): string | undefined {
+  try {
+    return join(dirname(require.resolve('mediabunny')), 'mediabunny.mjs');
+  } catch {
+    return undefined;
+  }
+}
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
   '.json': 'application/json; charset=utf-8',
   '.wav': 'audio/wav',
   '.mp3': 'audio/mpeg',
@@ -215,6 +229,16 @@ export function startViewer(opts: ViewerOptions): Promise<Viewer> {
       }
 
       if (req.method === 'GET') {
+        if (pathname === '/moylabs-media.mjs') {
+          const file = mediaBundle();
+          if (!file || !existsSync(file)) {
+            res.writeHead(404);
+            res.end();
+            return;
+          }
+          serveFile(res, file);
+          return;
+        }
         if (pathname === '/studio' || pathname === '/studio/') {
           serveFile(res, join(studioDir, 'index.html'));
           return;

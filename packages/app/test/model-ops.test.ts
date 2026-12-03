@@ -36,6 +36,13 @@ describe('model ops', () => {
     expect(layer.frameRate).toBe(12);
   });
 
+  it('creates a video layer with a default size', () => {
+    const { model, id } = addLayerTo(base, 'video');
+    const layer = model.layers.find((item) => item.id === id)!;
+    expect(layer.type).toBe('video');
+    expect(layer.width).toBe(160);
+  });
+
   it('removes a layer by id', () => {
     expect(removeLayerFrom(base, 'a').layers).toHaveLength(0);
   });

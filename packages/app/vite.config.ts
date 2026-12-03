@@ -21,6 +21,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://127.0.0.1:4173',
+      '/moylabs-media.mjs': 'http://127.0.0.1:4173',
       '/project.json': 'http://127.0.0.1:4173',
       '/scenes': 'http://127.0.0.1:4173'
     }

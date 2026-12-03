@@ -46,6 +46,7 @@ function defaultLayer(type: LayerType, canvas: { width: number; height: number }
     case 'text':
       return { x: cx - 80, y: cy, text: 'Text', font: '700 48px sans-serif', color: '#1D1D1F' };
     case 'image':
+    case 'video':
       return { x: cx - 80, y: cy - 45, width: 160, height: 90 };
     case 'sprite':
       return {

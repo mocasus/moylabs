@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseSceneModel } from '../src/model';
-import { spriteFrame } from '../src/media';
+import { spriteFrame, videoTime } from '../src/media';
 
 describe('media', () => {
   it('indexes sprite frames by time and wraps', () => {
@@ -9,6 +9,11 @@ describe('media', () => {
     expect(spriteFrame(1, 12, 4, 0)).toBe(0); // 12 % 4
     expect(spriteFrame(0.05, 12, 4, 0.1)).toBe(0); // before start
     expect(spriteFrame(0, 0, 4, 0)).toBe(0); // invalid rate
+  });
+
+  it('offsets footage by the layer start', () => {
+    expect(videoTime(0.5, 2)).toBe(2.5);
+    expect(videoTime(-1, 0)).toBe(0);
   });
 
   it('accepts a sprite layer and comp effects', () => {
