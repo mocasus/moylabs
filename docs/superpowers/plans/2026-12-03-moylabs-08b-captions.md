@@ -61,7 +61,7 @@
 **Files:** `packages/cli/src/commands/{captions,cut}.ts`, `packages/cli/src/cli.ts`, tests.
 
 - [ ] `moylabs captions <srt> <out.model.json> [--width --height --font-size]`.
-- [ ] `moylabs cut <srt> <out.json> [--max-gap 0.5] [--srt out.srt]`.
+- [ ] `moylabs cut <srt> <out.json> [--max-gap 0.5] [--retimed out.srt]`.
 - [ ] Tests: commands write the expected JSON/model; an empty transcript exits 1; a caption model renders 320×180 / 30 frames.
 - [ ] Docs (README CLI table + examples, CHANGELOG, skill CLI reference), full suite green.
 - [ ] Commit `feat(cli): add captions and cut commands` and `docs: document captions and cut`.

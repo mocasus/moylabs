@@ -39,4 +39,21 @@ describe('captions and cut commands', () => {
     expect(await runCli(['captions', srt, modelPath, '--width', '320', '--height', '180'], { out: () => {}, err: () => {} })).toBe(0);
     expect(await runCli(['cut', srt, planPath], { out: () => {}, err: () => {} })).toBe(0);
   });
+
+  it('rejects an empty transcript and an odd canvas', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'moylabs-captions-'));
+    const empty = join(dir, 'empty.srt');
+    writeFileSync(empty, '');
+    expect(await runCli(['captions', empty, join(dir, 'x.json')], { out: () => {}, err: () => {} })).toBe(1);
+    expect(await runCli(['cut', empty, join(dir, 'c.json')], { out: () => {}, err: () => {} })).toBe(1);
+
+    const srt = join(dir, 'talk.srt');
+    writeFileSync(srt, SRT);
+    expect(
+      await runCli(['captions', srt, join(dir, 'y.json'), '--width', '321'], { out: () => {}, err: () => {} })
+    ).toBe(1);
+    expect(
+      await runCli(['captions', srt, join(dir, 'z.json'), '--width', 'abc'], { out: () => {}, err: () => {} })
+    ).toBe(1);
+  });
 });

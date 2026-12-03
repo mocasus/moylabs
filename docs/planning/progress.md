@@ -154,7 +154,7 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: complete — `moylabs beats` (`beats.test.ts` → 1 passed, `beats.int.test.ts` → 1 passed; ffmpeg conversion covered).
 - Task 4: complete (`docs: document beats`). `npm run typecheck` clean; `npm test` → 110 passed; `npm run test:int` → 59 passed. README/skill/changelog document beats; ROADMAP marks M8 in progress.
 
-### Execution Ledger (Plan 08b — M8b: captions + cut)
+## Execution Ledger (Plan 08b — M8b: captions + cut)
 
 - Plan: `docs/superpowers/plans/2026-12-03-moylabs-08b-captions.md`.
 - Task 1: complete — SRT parse/format (`srt.test.ts` → 2 passed).
@@ -162,7 +162,18 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: complete — cut/retime (`cut.test.ts` → 2 passed).
 - Task 4: complete — `moylabs captions`/`moylabs cut` (`captions-cut.test.ts` → 1 passed, `captions-render.int.test.ts` → 1 passed). `npm run typecheck` clean; `npm test` → 118 passed; `npm run test:int` → 60 passed. README/skill/changelog updated.
 
-## Final Review (Plan 08 — M8a)
+### Final Review (Plan 08b — M8b)
+
+- **Critical — odd/non-finite canvas dimensions were accepted.** `captionsModel` now requires positive even integers for `width`/`height` and positive `fontSize`/margin; the CLI surfaces the error and exits 1. Tests cover `--width 321` and `--width abc`.
+- **Important — multi-line cues rendered as one line.** Cue text is split into stacked text layers (line-height spacing); a test asserts two layers with different `y`.
+- **Important — inline SRT tags were drawn literally.** The caption path strips `{\...}` and `<...>` markup; tested.
+- **Important — a gap exactly at `maxGap` failed to merge due to float error.** `cutPauses` rounds the gap before comparing; a boundary test covers 0.3/0.3.
+- **Important — missing acceptance tests.** Added empty-transcript (captions and cut), odd canvas, retimed-SRT round-trip, and end-before-start rejection.
+- Also fixed the ledger heading hierarchy and the plan's `--srt` → `--retimed` naming.
+- Suite after the fix pass: typecheck clean; `npm test` → 124 passed; `npm run test:int` → 60 passed.
+- Deferred minors: `removed` lists only internal pauses (leading/trailing silence is implicit; `keep` is authoritative); `retimeCues` is O(n²) and a zero-length cue at a segment edge can land in the previous segment.
+
+### Final Review (Plan 08 — M8a)
 
 - **Critical — the detector emitted a beat every `minGap` for any sustained/steady/noisy audio.** On the bundled steady tone it reported 5 beats / 500 BPM. Rewrote `detectBeats` as onset flux (per-frame rise over a 50 ms local mean) and fixed the even-count BPM median. `example/audio/click.wav` now yields 1 beat / `bpm: null`. Added a steady-tone regression test (RED→GREEN).
 - **Important — conversion and I/O hardening.** The ffmpeg conversion now runs inside `try/finally` so the temp WAV is always removed; a non-PCM WAV is parsed first and converted on failure; the output directory is created; ffmpeg errors surface as `MissingBinaryError`/a decode message; `runCli` catches `beats` errors and returns 1, and `bin.ts` has a top-level catch. Tests cover a nested output path and a missing input.

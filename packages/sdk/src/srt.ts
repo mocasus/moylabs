@@ -42,6 +42,7 @@ export function parseSrt(input: string): Cue[] {
     if (!match) throw new Error(`invalid SRT cue: ${lines[0] ?? ''}`);
     const start = parseTime(match[1]);
     const end = parseTime(match[2].split(/\s+/)[0]);
+    if (end < start) throw new Error(`cue end precedes start: ${lines[cursor]}`);
     cues.push({ index, start, end, text: lines.slice(cursor + 1).join('\n') });
   }
   return cues;

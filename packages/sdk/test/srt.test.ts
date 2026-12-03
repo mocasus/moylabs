@@ -11,6 +11,10 @@ describe('srt', () => {
     expect(cues[1]).toEqual({ index: 2, start: 3, end: 4, text: 'Second line' });
   });
 
+  it('rejects a cue whose end precedes its start', () => {
+    expect(() => parseSrt('1\n00:00:02,000 --> 00:00:01,000\nNo\n')).toThrow();
+  });
+
   it('round-trips through formatSrt', () => {
     const cues = parseSrt(SRT);
     expect(parseSrt(formatSrt(cues))).toEqual(cues);

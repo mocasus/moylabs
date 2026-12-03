@@ -18,7 +18,7 @@ export function cutPauses(cues: Cue[], maxGap = 0.5): CutPlan {
   const keep: Range[] = [];
   for (const cue of sorted) {
     const last = keep[keep.length - 1];
-    if (last && cue.start - last.end <= maxGap) {
+    if (last && round(cue.start - last.end) <= maxGap) {
       last.end = Math.max(last.end, cue.end);
     } else {
       keep.push({ start: cue.start, end: cue.end });
