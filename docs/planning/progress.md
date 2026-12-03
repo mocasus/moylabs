@@ -130,6 +130,8 @@ Not started. Awaiting plan review + execution-method choice.
 
 - Plan: `docs/superpowers/plans/2026-12-03-moylabs-07b-camera.md`.
 - Task 1: complete (`feat(sdk): add camera math and schema`; `camera.test.ts` → 5 passed; `npm test` → 99 passed; typecheck clean). Added `cameraAt`/`projectPoint`/`unprojectPoint`/`screenDeltaToModel`, `SceneModel.camera` (x, y, zoom, rotation, keyframes).
+- Task 2: complete (`feat(sdk): render through a camera`; `render-camera.int.test.ts` → 2 passed; `camera.test.ts` → 5 passed; typecheck clean). Runtime wraps the layer loop in the camera transform; background stays in screen space and comp effects draw after.
+- Task 2: Ruling: the camera target defaults to the canvas center, so `cameraAt(camera, t, canvas)` returns the identity view `{ center, zoom 1, rotation 0 }` and an uncamera'd model is pixel-identical to before. Supersedes Task 1's initial `cameraAt(camera, t)` signature. Cost if wrong: none for existing models; camera keyframes still override the default.
 
 ## Final Review (Plan 07 — M7a)
 

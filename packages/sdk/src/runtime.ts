@@ -173,6 +173,15 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
   }
+  function camAt(camera, t, canvas) {
+    var frames = camera && camera.keyframes;
+    return {
+      x: valueAt(frames && frames.x, t, camera && camera.x !== undefined ? camera.x : canvas.width / 2),
+      y: valueAt(frames && frames.y, t, camera && camera.y !== undefined ? camera.y : canvas.height / 2),
+      zoom: valueAt(frames && frames.zoom, t, camera && camera.zoom !== undefined ? camera.zoom : 1),
+      rotation: valueAt(frames && frames.rotation, t, camera && camera.rotation !== undefined ? camera.rotation : 0)
+    };
+  }
   function render(model, t) {
     var canvas = document.getElementById('c');
     if (!canvas) return;
@@ -185,8 +194,15 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
       ctx.fillStyle = model.background;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+    var cam = camAt(model.camera, t, canvas);
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((-cam.rotation * Math.PI) / 180);
+    ctx.scale(cam.zoom, cam.zoom);
+    ctx.translate(-cam.x, -cam.y);
     var layers = model.layers || [];
     for (var i = 0; i < layers.length; i++) draw(ctx, layers[i], t);
+    ctx.restore();
     if (model.comp) {
       drawLight(ctx, canvas, model.comp.light);
       drawGrain(ctx, canvas, model.comp.grain, t);

@@ -5,13 +5,15 @@ import { cameraAt, projectPoint, screenDeltaToModel, unprojectPoint } from '../s
 const canvas = { width: 200, height: 100 };
 
 describe('camera', () => {
-  it('defaults to identity', () => {
-    expect(cameraAt(undefined, 0)).toEqual({ x: 0, y: 0, zoom: 1, rotation: 0 });
+  it('defaults to an identity view centred on the canvas', () => {
+    const camera = cameraAt(undefined, 0, canvas);
+    expect(camera).toEqual({ x: 100, y: 50, zoom: 1, rotation: 0 });
+    expect(projectPoint({ x: 30, y: 20 }, camera, canvas)).toEqual({ x: 30, y: 20 });
   });
 
   it('reads keyframed camera values', () => {
     const camera = { x: 0, keyframes: { x: [{ t: 0, value: 0 }, { t: 1, value: 100 }] } };
-    expect(cameraAt(camera, 0.5).x).toBeCloseTo(50);
+    expect(cameraAt(camera, 0.5, canvas).x).toBeCloseTo(50);
   });
 
   it('round-trips project and unproject at zoom and rotation', () => {

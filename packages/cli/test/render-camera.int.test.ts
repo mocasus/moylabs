@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { launchChrome, openScene, startStaticServer } from '@moylabs/engine';
+import { writeModelPage, type SceneModel } from '@moylabs/sdk';
+
+async function withModel(model: SceneModel) {
+  const dir = mkdtempSync(join(tmpdir(), 'moylabs-camera-'));
+  const modelPath = join(dir, 'scene.model.json');
+  writeFileSync(modelPath, JSON.stringify(model));
+  writeModelPage(dir, modelPath, 0);
+  const server = await startStaticServer(dir, { port: 0 });
+  const session = await launchChrome();
+  const scene = await openScene(session, `${server.url}/.moylabs/generated/scene-0.html`);
+  return {
+    pixel: (t: number, x: number, y: number) =>
+      scene.page.evaluate(
+        ([time, px, py]) => {
+          (window as unknown as { renderAt(t: number): void }).renderAt(time);
+          const canvas = document.getElementById('c') as HTMLCanvasElement;
+          const data = canvas.getContext('2d')!.getImageData(px, py, 1, 1).data;
+          return [data[0], data[1], data[2]];
+        },
+        [t, x, y] as [number, number, number]
+      ),
+    close: async () => {
+      await session.close();
+      await server.close();
+    }
+  };
+}
+
+const BASE: SceneModel = {
+  version: 1,
+  canvas: { width: 200, height: 100 },
+  duration: 1,
+  background: '#000000',
+  layers: [{ id: 'box', type: 'rect', x: 0, y: 0, width: 20, height: 20, fill: '#ff0000' }]
+};
+
+describe('camera runtime', () => {
+  it('renders through the camera transform', async () => {
+    const scene = await withModel({ ...BASE, camera: { x: 10, y: 10, zoom: 2 } });
+    try {
+      expect(await scene.pixel(0, 100, 50)).toEqual([255, 0, 0]);
+      expect(await scene.pixel(0, 10, 10)).toEqual([0, 0, 0]);
+    } finally {
+      await scene.close();
+    }
+  });
+
+  it('is identity without a camera', async () => {
+    const scene = await withModel(BASE);
+    try {
+      expect(await scene.pixel(0, 10, 10)).toEqual([255, 0, 0]);
+    } finally {
+      await scene.close();
+    }
+  });
+});
