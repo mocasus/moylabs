@@ -44,17 +44,21 @@ async function withModel(model: SceneModel, sheet?: { name: string; width: numbe
     pixel: (t: number, x: number, y: number) =>
       scene.page.evaluate(
         ([time, px, py]) => {
-          (window as unknown as { renderAt(t: number): void }).renderAt(time);
-          const canvas = document.getElementById('c') as HTMLCanvasElement;
-          const data = canvas.getContext('2d')!.getImageData(px, py, 1, 1).data;
-          return [data[0], data[1], data[2]];
+          return (async () => {
+            await (window as unknown as { renderAt(t: number): Promise<void> }).renderAt(time);
+            const canvas = document.getElementById('c') as HTMLCanvasElement;
+            const data = canvas.getContext('2d')!.getImageData(px, py, 1, 1).data;
+            return [data[0], data[1], data[2]];
+          })();
         },
         [t, x, y] as [number, number, number]
       ),
     dataUrl: (t: number) =>
       scene.page.evaluate((time) => {
-        (window as unknown as { renderAt(t: number): void }).renderAt(time);
-        return (document.getElementById('c') as HTMLCanvasElement).toDataURL('image/png');
+        return (async () => {
+          await (window as unknown as { renderAt(t: number): Promise<void> }).renderAt(time);
+          return (document.getElementById('c') as HTMLCanvasElement).toDataURL('image/png');
+        })();
       }, t),
     close: async () => {
       await session.close();

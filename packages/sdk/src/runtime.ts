@@ -35,6 +35,42 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
     return last.value;
   }
   var images = {};
+  var videos = {};
+  var videoPromises = {};
+  var mediaPromise = null;
+  function media() {
+    if (window.__moylabsMedia) return Promise.resolve(window.__moylabsMedia);
+    if (!mediaPromise) mediaPromise = import('/moylabs-media.mjs');
+    return mediaPromise;
+  }
+  function loadVideo(src) {
+    if (Object.prototype.hasOwnProperty.call(videos, src)) return Promise.resolve(videos[src]);
+    if (videoPromises[src]) return videoPromises[src];
+    var url = new URL(src, document.baseURI).href;
+    var promise = fetch(url)
+      .then(function (response) {
+        if (!response.ok) throw new Error('footage not found: ' + src);
+        return response.arrayBuffer();
+      })
+      .then(function (buffer) {
+        return media().then(function (Media) {
+          var input = new Media.Input({ formats: Media.ALL_FORMATS, source: new Media.BlobSource(new Blob([buffer])) });
+          return input.getPrimaryVideoTrack().then(function (track) {
+            if (!track) return null;
+            return track.canDecode().then(function (decodable) {
+              return decodable ? { sink: new Media.CanvasSink(track), input: input } : null;
+            });
+          });
+        });
+      })
+      .catch(function () { return null; })
+      .then(function (value) {
+        videos[src] = value;
+        return value;
+      });
+    videoPromises[src] = promise;
+    return promise;
+  }
   function preload(model) {
     var pending = [];
     function walk(layers) {
@@ -50,6 +86,7 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
             };
           })(layer.src)));
         }
+        if (layer.type === 'video' && layer.src) pending.push(loadVideo(layer.src));
         if (layer.children) walk(layer.children);
       }
     }
@@ -61,7 +98,7 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
     var base = layer[name] === undefined ? fallback : layer[name];
     return frames ? valueAt(frames, t, base) : base;
   }
-  function draw(ctx, layer, t) {
+  function draw(ctx, layer, t, frames) {
     var timing = layer.timing || {};
     if (timing.in !== undefined && t < timing.in) return;
     if (timing.out !== undefined && t > timing.out) return;
@@ -122,9 +159,12 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
         var row = Math.floor(index / cols);
         ctx.drawImage(sheet, col * fw, row * fh, fw, fh, 0, 0, w || fw, h || fh);
       }
+    } else if (layer.type === 'video') {
+      var clip = frames && frames[layer.id];
+      if (clip) ctx.drawImage(clip, 0, 0, w || clip.width, h || clip.height);
     } else if (layer.type === 'group') {
       var children = layer.children || [];
-      for (var j = 0; j < children.length; j++) draw(ctx, children[j], t);
+      for (var j = 0; j < children.length; j++) draw(ctx, children[j], t, frames);
     }
     ctx.restore();
   }
@@ -183,31 +223,60 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
       rotation: valueAt(frames && frames.rotation, t, camera && camera.rotation !== undefined ? camera.rotation : 0)
     };
   }
+  function videoFrame(layer, t) {
+    var entry = videos[layer.src];
+    if (!entry || !entry.sink) return Promise.resolve(null);
+    var time = Math.max(0, (layer.start || 0) + t);
+    return entry.sink.getCanvas(time).then(function (result) {
+      return result ? result.canvas : null;
+    }).catch(function () { return null; });
+  }
+  function collectFrames(model, t) {
+    var frames = {};
+    var pending = [];
+    function walk(layers) {
+      for (var i = 0; i < layers.length; i++) {
+        var layer = layers[i];
+        if (layer.type === 'video' && layer.src) {
+          (function (target) {
+            pending.push(videoFrame(target, t).then(function (canvas) {
+              if (canvas) frames[target.id] = canvas;
+            }));
+          })(layer);
+        }
+        if (layer.children) walk(layer.children);
+      }
+    }
+    walk(model.layers || []);
+    return Promise.all(pending).then(function () { return frames; });
+  }
   function render(model, t) {
     var canvas = document.getElementById('c');
-    if (!canvas) return;
-    if (canvas.width !== model.canvas.width) canvas.width = model.canvas.width;
-    if (canvas.height !== model.canvas.height) canvas.height = model.canvas.height;
-    var ctx = canvas.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (model.background) {
-      ctx.fillStyle = model.background;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-    var cam = camAt(model.camera, t, canvas);
-    ctx.save();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.rotate((-cam.rotation * Math.PI) / 180);
-    ctx.scale(cam.zoom, cam.zoom);
-    ctx.translate(-cam.x, -cam.y);
-    var layers = model.layers || [];
-    for (var i = 0; i < layers.length; i++) draw(ctx, layers[i], t);
-    ctx.restore();
-    if (model.comp) {
-      drawLight(ctx, canvas, model.comp.light);
-      drawGrain(ctx, canvas, model.comp.grain, t);
-    }
+    if (!canvas) return Promise.resolve();
+    return collectFrames(model, t).then(function (frames) {
+      if (canvas.width !== model.canvas.width) canvas.width = model.canvas.width;
+      if (canvas.height !== model.canvas.height) canvas.height = model.canvas.height;
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (model.background) {
+        ctx.fillStyle = model.background;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      var cam = camAt(model.camera, t, canvas);
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((-cam.rotation * Math.PI) / 180);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-cam.x, -cam.y);
+      var layers = model.layers || [];
+      for (var i = 0; i < layers.length; i++) draw(ctx, layers[i], t, frames);
+      ctx.restore();
+      if (model.comp) {
+        drawLight(ctx, canvas, model.comp.light);
+        drawGrain(ctx, canvas, model.comp.grain, t);
+      }
+    });
   }
   window.__moylabsModel = { preload: preload, render: render };
 })();`;

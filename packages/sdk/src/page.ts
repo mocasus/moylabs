@@ -10,8 +10,8 @@ export function buildModelPage(model: SceneModel): string {
 <script>
 var MODEL = ${json};
 window.TOTAL = MODEL.duration;
-window.ready = window.__moylabsModel.preload(MODEL).then(function () { window.__moylabsModel.render(MODEL, 0); });
-window.renderAt = function (t) { window.__moylabsModel.render(MODEL, t); };
+window.ready = window.__moylabsModel.preload(MODEL).then(function () { return window.__moylabsModel.render(MODEL, 0); });
+window.renderAt = function (t) { return window.__moylabsModel.render(MODEL, t); };
 </script></body></html>`;
 }
 

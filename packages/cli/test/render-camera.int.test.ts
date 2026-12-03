@@ -17,10 +17,12 @@ async function withModel(model: SceneModel) {
     pixel: (t: number, x: number, y: number) =>
       scene.page.evaluate(
         ([time, px, py]) => {
-          (window as unknown as { renderAt(t: number): void }).renderAt(time);
-          const canvas = document.getElementById('c') as HTMLCanvasElement;
-          const data = canvas.getContext('2d')!.getImageData(px, py, 1, 1).data;
-          return [data[0], data[1], data[2]];
+          return (async () => {
+            await (window as unknown as { renderAt(t: number): Promise<void> }).renderAt(time);
+            const canvas = document.getElementById('c') as HTMLCanvasElement;
+            const data = canvas.getContext('2d')!.getImageData(px, py, 1, 1).data;
+            return [data[0], data[1], data[2]];
+          })();
         },
         [t, x, y] as [number, number, number]
       ),
