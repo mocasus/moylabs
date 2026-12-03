@@ -14,6 +14,9 @@
 - Reworked the viewer palette to the silver/graphite/signal direction and regenerated `site/assets/viewer.png` with all four mark types.
 - Updated the landing page: review/working copy, FAQ (including whether the model changes output), m10 marked done, no stale “next” row.
 - Updated README, guide, and site tests for the new commands and notes.
+- Added the `moylabs-pixel` finishing skill: definition, pixel/motion/type/compositing/encode checklist, symptom table, audit commands, and an explicit boundary against `moylabs-styles`.
+- Wired `moylabs-pixel` into `setup`/`uninstall`, the release bundle, tests, README, guide, site copy, and the `moylabs` companion list.
+- Fixed the invalid YAML frontmatter in `~/.config/opencode/skills/code-reviewer/SKILL.md`; `skills ls` now loads it without the parse warning.
 
 ### Test Results
 | Test | Expected | Actual | Status |

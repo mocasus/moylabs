@@ -5,7 +5,7 @@ import type { CliIO } from '../cli';
 
 const sourceCandidates = [new URL('../../../../skills', import.meta.url), new URL('../skills', import.meta.url)];
 
-const KNOWN = ['moylabs', 'moylabs-assets', 'moylabs-styles'];
+const KNOWN = ['moylabs', 'moylabs-assets', 'moylabs-styles', 'moylabs-pixel'];
 
 function findSkillsRoot(): string {
   for (const candidate of sourceCandidates) {

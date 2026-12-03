@@ -237,11 +237,14 @@ moylabs setup                 # .claude/skills
 moylabs setup --dir .opencode/skills
 ```
 
-Three skills are installed:
+Four skills are installed:
 
 - **moylabs** — build scenes from a references folder, render, read numbered review notes.
 - **moylabs-assets** — 2D/3D/Blender assets.
 - **moylabs-styles** — palettes, type, motion, grain, and camera recipes.
+- **moylabs-pixel** — motion smoothness, edge and type sharpness, compositing, grain, and encode quality.
+
+`moylabs-styles` chooses the look; `moylabs-pixel` checks whether that look survives playback. Use it after the style pass: it fixes stutter, shimmering edges, soft text, muddy contrast, banding, and codec artifacts without changing the story, assets, or palette.
 
 Remove them with `moylabs uninstall` (same `--dir`).
 

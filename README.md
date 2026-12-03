@@ -157,7 +157,7 @@ moylabs matte in.png out/matte.png --cmd "python tools/matte.py {in} {out}"
 moylabs track in.mp4 out/track.json --cmd "python tools/track.py {in} {out}"
 ```
 
-The repo ships a local toolchain under `tools/` (Depth Anything V2, rembg, OpenCV, portable Blender). Install the agent skills with `moylabs setup`: `moylabs` (scene + review loop), `moylabs-assets` (2D/3D/Blender), and `moylabs-styles` (palettes, type, motion).
+The repo ships a local toolchain under `tools/` (Depth Anything V2, rembg, OpenCV, portable Blender). Install the agent skills with `moylabs setup`: `moylabs` (scene + review loop), `moylabs-assets` (2D/3D/Blender), `moylabs-styles` (palettes, type, motion), and `moylabs-pixel` (smoothness, edges, type, compositing, encode).
 
 ## How it works
 
