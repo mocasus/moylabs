@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to moylabs are recorded here.
+
+## [0.1.0] — 2026-12-03
+
+First working milestone: the render engine and CLI.
+
+### Added
+
+- npm workspace with `@moylabs/core`, `@moylabs/engine`, and `@moylabs/cli`.
+- `project.json` schema validation and scene/audio resolution.
+- Static project server with path-traversal protection.
+- Playwright browser driver with a frozen scene page contract (`renderAt(t)`, `TOTAL`, `ready`, `EVENTS`).
+- In-page WebCodecs H.264 encoding with level selection by resolution and frame rate.
+- ffmpeg muxing: video-only parts, concat, AAC audio, BT.709 color tags, `ffprobe` inspection.
+- CLI: `render`, `video`, `stills`, `events`, `new`, `doctor`.
+- Typed failures for odd canvases, missing audio, page errors, missing binaries, and scene timeouts.
+- Determinism, failure-mode, and 1080p encode tests.
+- GitHub Actions CI on Ubuntu, Windows, and macOS.
+
+### Notes
+
+- The CLI runs through `tsx`; a build step and npm publishing land in M10.
+- Model-first SDK, review viewer, and visual studio are planned for M3–M5.

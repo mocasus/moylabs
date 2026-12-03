@@ -1,0 +1,32 @@
+# Roadmap
+
+moylabs grows from a render engine into a complete video workflow: scenes as code, a review viewer, a model-first SDK with a visual studio, and agent skills that build the video from your references.
+
+See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/specs/2026-12-03-moylabs-design.md) for the design and [`docs/superpowers/plans/`](docs/superpowers/plans/) for the task-by-task plans.
+
+## Where we are
+
+**M0–M1 shipped**: the render engine, the frozen scene page contract, the CLI (`render`, `video`, `stills`, `events`, `new`, `doctor`), 3-OS CI, and a green test suite. Not yet published to npm.
+
+## Milestones
+
+| # | Milestone | Scope | Plan |
+|---|---|---|---|
+| M0 | Foundation | npm workspace, TypeScript strict, Vitest + Playwright, CI | 01 |
+| M1 | Render MVP | `project.json`, page contract, headless Chrome, WebCodecs, ffmpeg, CLI | 01 |
+| M2 | Render scale-out | Multi-scene transitions, parallel workers, codecs, `--only`, frame cache | 02 |
+| M3 | Viewer parity | Local server, timeline + audio, frame notes → `selection.json`, live reload, history, export | 03 |
+| M4 | Scene model + SDK | `defineScene`, layers, keyframes, compile to contract, freeform import | 04 |
+| M5 | **Studio v1** | Inspector, timeline editing, canvas drag/resize/rotate, keyframes, undo/redo | 05 |
+| M6 | Skill + interop | `moylabs` agent skill, motlab project import | 06 |
+| M7 | Media core | Footage, camera, comp, sprites | 07 |
+| M8 | Media advanced | Depth, beats, cut/captions, matte, tracking, Blender solve | 08 |
+| M9 | Asset/style skills | `moylabs-assets` (2D/3D/Blender), `moylabs-styles` | 09 |
+| M10 | Distribution | `setup`/`update`/`uninstall`/`doctor`, npm publish, docs, benchmark | 10 |
+| M11 | Website | `moylabs.dev` | 11 |
+
+**Parity target = end of M10.** The visual studio (M4–M5) is intentionally front-loaded because it is the part motlab does not have.
+
+## Non-goals for v1
+
+Cloud rendering, realtime multiplayer, AI image/video generation, a mobile app, and a plugin marketplace.

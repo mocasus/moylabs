@@ -12,7 +12,7 @@ Instructions for agents working in this repository.
 - Canvas width and height are even integers (H.264/HEVC).
 - No AI image/video generation. No cloud backend. Local-first.
 - TypeScript strict; no `any` in exported signatures.
-- TDD: write the failing test first, watch it fail, implement, watch it pass, commit. Update `task_plan.md`, `findings.md`, and `progress.md` after each phase.
+- TDD: write the failing test first, watch it fail, implement, watch it pass, commit. Update `docs/planning/task_plan.md`, `docs/planning/findings.md`, and `docs/planning/progress.md` after each phase.
 
 ## Commands
 
@@ -36,6 +36,7 @@ Development runs TypeScript through `tsx`; no build step yet. `tsup` and npm pub
 - `test/fixtures/` — scene fixtures for integration tests
 - `docs/superpowers/specs/` — design spec (the authority)
 - `docs/superpowers/plans/` — milestone plans (follow task by task)
+- `docs/planning/` — task plan, findings, and progress ledger
 
 ## Workflow
 

@@ -1,8 +1,28 @@
 {
   "name": "moylabs",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "version": "0.0.0",
+  "description": "Video as code: canvas scenes rendered with WebCodecs in headless Chrome, with a CLI and a visual studio on the roadmap.",
+  "license": "MIT OR Apache-2.0",
+  "author": "mocasus",
+  "homepage": "https://github.com/mocasus/moylabs#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mocasus/moylabs.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mocasus/moylabs/issues"
+  },
+  "keywords": [
+    "video",
+    "motion-graphics",
+    "canvas",
+    "webcodecs",
+    "headless-chrome",
+    "ffmpeg",
+    "agent-skills"
+  ],
   "engines": { "node": ">=24" },
   "workspaces": ["packages/*"],
   "scripts": {
@@ -13,7 +33,6 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "playwright": "^1.49.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
     "vitest": "^2.1.0"

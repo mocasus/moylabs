@@ -1,42 +1,97 @@
+<div align="center">
+
 # moylabs
 
-Video as code, with a visual studio on top. Scenes are rendered frame by frame in headless Chrome with WebCodecs; a project's scenes and audio are muxed into an MP4 with ffmpeg.
+**Video as code. Rendered in the browser. Built for agents, polished by you.**
 
-This repository currently implements **M0–M1**: the render engine, the scene page contract, and the CLI (`render`, `video`, `stills`, `events`, `new`, `doctor`). The model-first SDK, viewer, and studio arrive in later milestones.
+[![CI](https://github.com/mocasus/moylabs/actions/workflows/ci.yml/badge.svg)](https://github.com/mocasus/moylabs/actions/workflows/ci.yml)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+[![Node.js 24+](https://img.shields.io/badge/node-24%2B-339933.svg)](https://nodejs.org)
 
-## Requirements
+</div>
 
-- Node.js 24+
-- Google Chrome or Chromium
-- `ffmpeg` and `ffprobe` on `PATH`
+moylabs turns a project of scene pages into an MP4. Every scene is code; the engine renders it frame by frame in headless Chrome with **WebCodecs** and muxes the result with **ffmpeg**. A visual studio on top of the same scene model is the next milestone.
+
+> **Status: M0–M1** — the render engine, the scene page contract, and the CLI are working. The model-first SDK, review viewer, and visual studio are planned in [`docs/superpowers/plans/`](docs/superpowers/plans/).
+
+## Why
+
+Most video tools either give you a timeline you have to drive by hand, or a code API you can't see. moylabs is built the other way around: an agent writes scenes from your references, the engine renders the real pages, and a human reviews and (soon) edits visually. The scene is always code, so nothing is trapped in a proprietary project file.
+
+## Features
+
+- **Scenes are HTML pages** with `window.renderAt(t)` — preview, stills, and render all draw the same frames.
+- **Fast in-page encoding**: frames are encoded with WebCodecs inside Chrome and never leave the page as images.
+- **MP4 with audio**: ffmpeg muxes H.264 video and AAC audio, with BT.709 color tags.
+- **Multi-scene projects**: scenes are encoded in order and concatenated.
+- **1080p ready**: the H.264 level is chosen from resolution and frame rate.
+- **Honest failures**: odd canvas sizes, missing audio, page errors, missing binaries, and timeouts each get a typed error.
+- **Cross-platform**: Windows, macOS, and Linux in CI.
 
 ## Quick start
 
+Requirements: **Node 24+**, **Chrome/Chromium**, and **ffmpeg + ffprobe** on `PATH`.
+
 ```bash
+git clone https://github.com/mocasus/moylabs.git
+cd moylabs
 npm install
 npx playwright install chromium
+
 npm run moylabs -- new demo
 npm run moylabs -- render demo
 ```
 
-`render` writes `demo/out/video.mp4`. To render a single page:
+`render` writes `demo/out/video.mp4`. Render a single page instead:
 
 ```bash
-npm run moylabs -- video examples/scene.html out.mp4 --fps 30 --scale 1
+npm run moylabs -- video example/scenes/01-title.html out/title.mp4 --fps 30 --scale 1
 ```
 
-## Scene page contract
+## CLI
+
+| Command | What it does |
+|---|---|
+| `moylabs render <project> [out.mp4]` | Render every scene and its audio into one MP4 |
+| `moylabs video <page.html> <out.mp4>` | Render one page to an MP4 |
+| `moylabs stills <page.html> <outDir> <t...>` | Write PNG/JPEG frames at the given times |
+| `moylabs events <page.html> <out.json>` | Dump the page's `window.EVENTS` |
+| `moylabs new <folder>` | Create a sample project |
+| `moylabs doctor` | Check Node, Chrome, ffmpeg, and ffprobe |
+
+Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`.
+
+## Page contract
 
 A scene is a plain HTML page with:
 
-- `<canvas id="c">` (even width and height)
+- `<canvas id="c">` — even width and height
 - `window.renderAt(t)` — draws the frame at `t` seconds (may be async)
 - `window.TOTAL` — length in seconds
 - `window.ready` — a promise that resolves when assets are loaded
 - optional `window.EVENTS` — `[{ name, t }]`
-- optional `?t=` and `?scale=` support
+- optional `?t=` and `?scale=`
 
-`project.json` lists scenes and audio:
+Real example (see [`example/scenes/01-title.html`](example/scenes/01-title.html)):
+
+```html
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+  window.TOTAL = 3;
+  window.ready = Promise.resolve();
+
+  window.renderAt = (t) => {
+    const ctx = document.getElementById('c').getContext('2d');
+    ctx.fillStyle = '#F4F2ED';
+    ctx.fillRect(0, 0, 1920, 1080);
+    ctx.fillStyle = '#1D1D1F';
+    ctx.font = '700 150px sans-serif';
+    ctx.fillText('Every scene is code.', 180, 560);
+  };
+</script>
+```
+
+## Project format
 
 ```json
 {
@@ -46,29 +101,69 @@ A scene is a plain HTML page with:
 }
 ```
 
-## Layout
+## How it works
 
 ```
-packages/core     project + scene resolution, errors
-packages/engine   static server, Playwright driver, runtime, WebCodecs encode, ffmpeg mux
-packages/cli      commands
-example/          runnable sample project
-test/fixtures/    scene fixtures for integration tests
-docs/             design spec and implementation plans
+project.json
+  └─ scenes[] ──► static server ──► headless Chrome
+                                     └─ runtime drives renderAt(t)
+                                     └─ VideoEncoder (WebCodecs) → H.264 parts
+  └─ audio[] ────────────────────────► ffmpeg concat + AAC mux + BT.709 tags
+                                        └─ out/<name>.mp4
+```
+
+The engine serves the project directory, opens each scene, waits for `window.ready`, and steps frames with the injected runtime. The page encodes its own frames; Node only collects the compressed chunks. ffmpeg joins the scene parts and muxes audio.
+
+## Repository layout
+
+```
+packages/
+  core/     project schema, scene/audio resolution, errors
+  engine/   static server, Playwright driver, page runtime, WebCodecs, ffmpeg
+  cli/      command parsing and commands
+example/    runnable sample project
+test/       fixtures for integration tests
+docs/       design spec, roadmap, and milestone plans
 ```
 
 ## Development
 
 ```bash
-npm run typecheck
-npm test        # unit tests (Vitest)
-npm run test:int  # browser + render integration tests
+npm run typecheck   # tsc --noEmit
+npm test            # unit tests (Vitest)
+npm run test:int    # browser + render integration tests
 ```
 
-TDD is expected: write the failing test, watch it fail, implement, watch it pass, commit.
+TDD is the default: write the failing test, watch it fail, implement, watch it pass, commit. See [`AGENTS.md`](AGENTS.md) for repo conventions.
 
-## Docs
+## Roadmap
 
-- Design spec: `docs/superpowers/specs/2026-12-03-moylabs-design.md`
-- Roadmap: `docs/superpowers/plans/2026-12-03-moylabs-00-roadmap.md`
-- M0–M1 plan: `docs/superpowers/plans/2026-12-03-moylabs-01-foundation-engine.md`
+| Milestone | Scope |
+|---|---|
+| **M0–M1** | Foundation + render MVP (done) |
+| M2 | Transitions, parallel workers, codecs, `--only`, frame cache |
+| M3 | Review viewer: timeline, frame notes, live reload, history, export |
+| M4 | Model-first scene SDK (`defineScene`) |
+| M5 | **Visual studio** — inspector, timeline editing, canvas handles |
+| M6 | Agent skill + motlab project import |
+| M7–M8 | Footage, camera, sprites, depth, beats, matte, tracking |
+| M9 | Asset and style skills |
+| M10 | Distribution, docs, benchmark |
+| M11 | `moylabs.dev` marketing site |
+
+Full detail: [`ROADMAP.md`](ROADMAP.md) · [`docs/superpowers/plans/`](docs/superpowers/plans/).
+
+## Documentation
+
+- [Design spec](docs/superpowers/specs/2026-12-03-moylabs-design.md) — the authority for behavior.
+- [Roadmap plan](docs/superpowers/plans/2026-12-03-moylabs-00-roadmap.md) — milestones and acceptance.
+- [M0–M1 plan](docs/superpowers/plans/2026-12-03-moylabs-01-foundation-engine.md) — task-by-task TDD.
+- [Planning notes](docs/planning/) — task plan, findings, progress.
+
+## Contributing
+
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md). Issues and pull requests are welcome.
+
+## License
+
+MIT OR Apache-2.0, at your option. See [`LICENSE-MIT`](LICENSE-MIT) and [`LICENSE-APACHE`](LICENSE-APACHE).
