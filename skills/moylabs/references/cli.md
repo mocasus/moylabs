@@ -9,7 +9,7 @@ moylabs beats  <audio> <out.json>         # beat times + bpm
 moylabs captions <srt> <out.model.json>   # caption scene from an SRT
 moylabs cut    <srt> <out.json>           # remove pauses (--retimed out.srt)
 moylabs start  [project] [--port 4173]    # run the review viewer
-moylabs edit   [project]                  # open a project in the viewer
+moylabs edit   [project] [--scene N]      # open a project at scene N in the viewer
 moylabs studio [project]                  # visual studio for model scenes
 moylabs import <project> [dest]           # validate/copy a freeform project
 moylabs new    <folder>                   # create a sample project

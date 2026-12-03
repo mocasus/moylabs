@@ -273,7 +273,7 @@ A freeform project that follows the scene contract renders unchanged. Import val
 | `video <page> <out>` | Render one page to an MP4 |
 | `stills <page> <dir> <t...>` | Write PNG/JPEG frames |
 | `events <page> <out>` | Dump `window.EVENTS` |
-| `start` / `edit` | Review viewer: point, box, pencil, and range notes |
+| `start` / `edit` | Review viewer: point, box, pencil, and range notes; `--scene N` |
 | `studio` | Visual studio |
 | `working [project] [text]` | Publish a live status; `--done` clears it |
 | `beats <audio> <out>` | Beat times and BPM |
