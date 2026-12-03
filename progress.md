@@ -3,7 +3,7 @@
 ## Session: 2026-12-03
 
 ### Current Status
-- **Phase:** 3 complete (Planning & Structure) — implementation starts at Phase 4 after plan review
+- **Phase:** 4 complete (M0–M1) — whole-branch review pending
 - **Started:** 2026-12-03
 
 ### Actions Taken
@@ -25,6 +25,10 @@
 | Test | Expected | Actual | Status |
 |------|----------|--------|--------|
 | Planning file format | Valid 7 phases | Valid (7 phases) | pass |
+| Typecheck | No errors | No errors | pass |
+| Unit tests | All pass | 20 passed | pass |
+| Integration tests | All pass | 15 passed | pass |
+| Example render | 320x180, 30 frames, audio | matched | pass |
 
 ### Errors
 | Error | Resolution |
@@ -40,8 +44,36 @@ Not started. Awaiting plan review + execution-method choice.
 
 | Question | Answer |
 |----------|--------|
-| Where am I? | Phase 3 complete; Phase 4 pending |
-| Where am I going? | M0–M1 (Plan 01), then M2–M5, M6–M9, M10–M11 |
+| Where am I? | Phase 4 complete (M0–M1) |
+| Where am I going? | M2–M5, M6–M9, M10–M11 |
 | What's the goal? | Full motlab parity + model-first visual studio in `moylabs` |
-| What have I learned? | See `findings.md` (motlab architecture, contract, gaps) |
-| What have I done? | Spec, roadmap, M0–M1 plan, planning files |
+| What have I learned? | See `findings.md`; H.264 needs level 4.0 at 1080p, and WebCodecs requires a secure localhost context |
+| What have I done? | Engine + CLI for M0–M1, 35 tests green, 3-OS CI |
+
+## Execution Ledger (Plan 01)
+
+- Setup: branch `feat/m0-m1-foundation`; initial docs commit.
+- Ruling: the SDD helper scripts need `sh`/WSL, which this machine lacks; this file plus `git log` is the ledger. Cost if wrong: less automated bookkeeping.
+- Pre-flight: shared interfaces (`Project` → resolve → engine → CLI) reviewed; no conflicts found.
+- Task 1: complete (a1edadf; `npx vitest run packages/cli/test/cli.test.ts` → 3 passed; typecheck clean).
+- Task 2: complete (c54713f; `npx vitest run packages/core/test/project.test.ts` → 4 passed; typecheck clean).
+- Task 3: complete (`npx vitest run packages/core/test/resolve.test.ts` → 4 passed; typecheck clean).
+- Task 4: complete (450f79f; `npx vitest run packages/engine/test/server.test.ts` → 3 passed; typecheck clean).
+- Env: Playwright Chrome Headless Shell 159 installed.
+- Task 5: complete (135df2d; `npm run test:int -- packages/engine/test/browser.int.test.ts` → 2 passed; typecheck clean).
+- Task 5: Ruling: `window.ready` wait needed an in-page `Promise.race` timeout because `page.evaluate` ignores `setDefaultTimeout`. Cost if wrong: a slow scene waits up to timeoutMs (accepted).
+- Task 6: complete (`npm run test:int -- packages/engine/test/runtime.int.test.ts` → 2 passed).
+- Task 6: Ruling: Task 5's snippet already implemented `renderFrame`, so Task 6 is regression coverage rather than a fresh RED; the behavior is still asserted (pixel color + FrameRenderError with frame + message). Cost if wrong: weaker TDD signal for this one function.
+- Env: H.264 WebCodecs (`avc1.42001f`) supported in both bundled Chromium and installed Chrome, but only on a secure context (`127.0.0.1`), not `about:blank`.
+- Task 7: complete (`npm run test:int -- packages/engine/test/encode.int.test.ts` → 1 passed; typecheck clean).
+- Task 8: complete (`npx vitest run packages/engine/test/ffmpeg.test.ts` → 3 passed; typecheck clean).
+- Task 9: complete (`npm run test:int -- packages/cli/test/video.int.test.ts` → 1 passed; page→MP4 verified via ffprobe: 320x180, 15 frames).
+- Task 10: complete (`npm run test:int -- packages/cli/test/stills.int.test.ts` → 1 passed; 2 PNGs with valid signature).
+- Task 11: complete (`npm run test:int -- packages/cli/test/events.int.test.ts` → 1 passed).
+- Task 12: complete (`npm run test:int -- packages/cli/test/render.int.test.ts` → 1 passed; 2 scenes + audio → 30 frames, 320x180, audio present).
+- Task 12: Ruling: the plan passed a project folder to `render`, but `loadProject` expected a file. `render` now accepts a folder (appends `project.json`) or a file. Cost if wrong: ambiguous inputs are resolved to `project.json` (accepted).
+- Task 13: complete (`npx vitest run packages/cli/test/new-doctor.test.ts` → 2 passed; typecheck clean).
+- Task 14: complete (`npm test` → 20 passed; `npm run test:int` → 15 passed).
+- Task 14: Ruling: the 1080p test exposed that `avc1.42001f` (L3.1) cannot encode 1080p; the encoder now picks level 3.1/4.0/5.1 from macroblock count. Cost if wrong: exotic resolutions above 4K need a higher level.
+- Task 15: complete (CI 3-OS YAML valid; `npm run typecheck`, `npm test` → 20 passed, `npm run test:int` → 15 passed).
+- M0–M1 acceptance: `render` writes a playable MP4 with audio; `doctor` reports status; determinism and all six Review Focus failure modes are covered.

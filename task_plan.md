@@ -6,11 +6,11 @@ Build `moylabs`, a local-first video engine achieving full motlab feature parity
 
 ## Next Step
 
-User reviews `docs/superpowers/plans/2026-12-03-moylabs-01-foundation-engine.md` and chooses an execution method (subagent-driven vs native). Then execute Task 1 (workspace scaffold + CLI skeleton).
+Run the whole-branch review for M0–M1, then write Plan 02 (M2: multi-scene transitions, parallel workers, codecs, cache) before starting it.
 
 ## Current Phase
 
-Phase 3 complete; Phase 4 (Foundation & Render MVP) begins after plan review.
+Phase 4 complete (M0–M1 shipped). Phase 5 (Model, Viewer, Studio) is next.
 
 ## Phases
 
@@ -37,12 +37,12 @@ Phase 3 complete; Phase 4 (Foundation & Render MVP) begins after plan review.
 
 ### Phase 4: Foundation & Render MVP (M0–M1)
 
-- [ ] Scaffold npm workspace, TypeScript, Vitest, Playwright, CLI skeleton
-- [ ] Project schema, scene/audio resolution
-- [ ] Static server, Chrome driver, runtime, WebCodecs encoder, ffmpeg muxer
-- [ ] CLI `video`, `stills`, `events`, `render`, `new`, `doctor`
-- [ ] Failure-mode + determinism tests, 3-OS CI
-- **Status:** pending
+- [x] Scaffold npm workspace, TypeScript, Vitest, Playwright, CLI skeleton
+- [x] Project schema, scene/audio resolution
+- [x] Static server, Chrome driver, runtime, WebCodecs encoder, ffmpeg muxer
+- [x] CLI `video`, `stills`, `events`, `render`, `new`, `doctor`
+- [x] Failure-mode + determinism tests, 3-OS CI
+- **Status:** complete
 
 ### Phase 5: Model, Viewer, Studio (M2–M5)
 
