@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { videoCommand } from './commands/video';
 import { stillsCommand } from './commands/stills';
+import { eventsCommand } from './commands/events';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json') as { version: string };
@@ -79,6 +80,15 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       },
       io
     );
+    return 0;
+  }
+  if (cmd === 'events') {
+    const [page, out] = positionals(argv.slice(1));
+    if (!page || !out) {
+      io.err('usage: moylabs events <page.html> <out.json>');
+      return 1;
+    }
+    await eventsCommand({ page, out }, io);
     return 0;
   }
   io.err(`Unknown command: ${cmd}`);
