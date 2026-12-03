@@ -3,3 +3,4 @@ export * from './errors';
 export * from './runtime';
 export * from './browser';
 export * from './encode';
+export * from './ffmpeg';
