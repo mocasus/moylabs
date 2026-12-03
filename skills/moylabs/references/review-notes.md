@@ -15,7 +15,7 @@ The human reviews a project with `moylabs edit <project>`. Notes are saved to `<
 }
 ```
 
-- Notes are numbered in file order. Read them with `node skills/moylabs/scripts/selection.mjs <project>`.
+- Notes are numbered in file order. Read them with `node <skill-dir>/scripts/selection.mjs <project>`.
 - `type`: `point` (click) or `box` (drag). `x`/`y`/`w`/`h` are canvas pixels.
 - `frame` and `time` locate the note in the scene.
 - `selection/` may contain a PNG snapshot per note for visual context.

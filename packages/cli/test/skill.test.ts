@@ -13,9 +13,52 @@ describe('moylabs skill', () => {
     expect(text.startsWith('---')).toBe(true);
     expect(text).toContain('name: moylabs');
     expect(text).toMatch(/description:/);
+    expect(text).toContain('scripts/selection.mjs');
+    expect(text).not.toContain('node skills/moylabs/scripts/selection.mjs');
     for (const ref of ['page-contract', 'scene-model', 'cli', 'review-notes']) {
       expect(existsSync(join(skill, 'references', `${ref}.md`))).toBe(true);
     }
+  });
+
+  it('refuses to install inside itself', () => {
+    expect(() =>
+      execFileSync(process.execPath, [join(skill, 'scripts', 'install.mjs'), join(skill, '.claude', 'skills')], {
+        cwd: root,
+        stdio: 'pipe'
+      })
+    ).toThrow();
+  });
+
+  it('handles a missing or empty selection', () => {
+    const emptyDir = mkdtempSync(join(tmpdir(), 'moylabs-no-selection-'));
+    expect(() =>
+      execFileSync(process.execPath, [join(skill, 'scripts', 'selection.mjs'), emptyDir], {
+        cwd: root,
+        stdio: 'pipe'
+      })
+    ).toThrow();
+
+    writeFileSync(
+      join(emptyDir, 'selection.json'),
+      JSON.stringify({ project: 'project.json', scene: 'scenes/a.html', marks: [] })
+    );
+    const emptyOut = execFileSync(process.execPath, [join(skill, 'scripts', 'selection.mjs'), emptyDir], {
+      cwd: root
+    }).toString();
+    expect(emptyOut).toContain('No notes yet.');
+
+    writeFileSync(
+      join(emptyDir, 'selection.json'),
+      JSON.stringify({
+        project: 'project.json',
+        scene: 'scenes/a.html',
+        marks: [{ id: '1', type: 'point', x: 1, y: 1, note: '', frame: 0, time: 0 }]
+      })
+    );
+    const noNote = execFileSync(process.execPath, [join(skill, 'scripts', 'selection.mjs'), emptyDir], {
+      cwd: root
+    }).toString();
+    expect(noNote).toContain('(no note)');
   });
 
   it('installs into an agent skills folder', () => {

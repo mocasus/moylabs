@@ -13,7 +13,7 @@ moylabs renders video from scene pages. A project is `project.json` plus scene p
 2. **Read the references.** Read `references/page-contract.md` before writing any scene. Read `references/cli.md` for flags.
 3. **Build from the references.** Inspect the user's reference folder (images, copy, brand colors, pacing). Write scenes that match it. Model scenes compile to the same `renderAt(t)` page, so preview and render stay identical.
 4. **Preview and render.** `moylabs render <project>` writes `out/video.mp4`. For a single page, `moylabs video <page> out.mp4 --scale 1`.
-5. **Review.** The human runs `moylabs edit <project>` and leaves numbered notes in `selection.json`. Read them with `node skills/moylabs/scripts/selection.mjs <project>`.
+5. **Review.** The human runs `moylabs edit <project>` and leaves numbered notes in `selection.json`. Read them with `node <skill-dir>/scripts/selection.mjs <project>` (the skill's own folder).
 6. **Iterate by note number.** Address notes in order and do not silently skip one. Re-render, then ask the human to review again.
 
 ## Install

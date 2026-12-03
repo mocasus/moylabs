@@ -13,7 +13,7 @@
 
 moylabs turns a project of scene pages into an MP4. Every scene is code; the engine renders it frame by frame in headless Chrome with **WebCodecs** and muxes the result with **ffmpeg**. A visual studio on top of the same scene model is the next milestone.
 
-**Works with:** Claude Code · Codex · Cursor · OpenCode · GitHub Copilot · Gemini CLI · Amp · Windsurf · Muse Code · Antigravity · Hermes Agent. Any agent can write scenes and drive the CLI today; the packaged `moylabs` skill lands in M6.
+**Works with:** Claude Code · Codex · Cursor · OpenCode · GitHub Copilot · Gemini CLI · Amp · Windsurf · Muse Code · Antigravity · Hermes Agent. Any agent can write scenes and drive the CLI; the packaged `moylabs` skill is in `skills/moylabs`.
 
 > **Status: M0–M6** — the render engine, the scene page contract, the CLI, a review viewer, the model-first scene SDK, a visual studio, an agent skill, and motlab import are working, including parallel rendering, H.264/HEVC, cached incremental renders, frame notes saved to `selection.json`, and visual editing of model scenes. npm publishing lands in M10.
 

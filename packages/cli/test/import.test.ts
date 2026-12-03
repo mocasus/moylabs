@@ -35,6 +35,29 @@ describe('importCommand', () => {
     expect(await runCli(['import', dir], io())).toBe(1);
   });
 
+  it('reports a missing source instead of crashing', async () => {
+    const missing = join(tmpdir(), `moylabs-missing-${Date.now()}`);
+    const report = await importCommand({ source: missing }, io());
+    expect(report.compatible).toBe(false);
+    expect(report.errors[0]).toMatch(/project/i);
+    expect(await runCli(['import', missing], io())).toBe(1);
+  });
+
+  it('reports an invalid project.json', async () => {
+    const dir = motlabProject();
+    writeFileSync(join(dir, 'project.json'), '{nope');
+    const report = await importCommand({ source: dir }, io());
+    expect(report.compatible).toBe(false);
+    expect(report.errors[0]).toMatch(/project/i);
+  });
+
+  it('rejects a destination inside the source', async () => {
+    const dir = motlabProject();
+    const report = await importCommand({ source: dir, dest: join(dir, 'copy') }, io());
+    expect(report.compatible).toBe(false);
+    expect(existsSync(join(dir, 'copy'))).toBe(false);
+  });
+
   it('copies into a destination and validates the copy', async () => {
     const dir = motlabProject();
     const dest = join(mkdtempSync(join(tmpdir(), 'moylabs-import-dest-')), 'copy');

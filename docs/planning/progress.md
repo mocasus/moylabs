@@ -124,6 +124,34 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 2: complete (`feat(skill): add moylabs agent skill and interop docs`; `skill.test.ts` → 3 passed; `npm test` → 85 passed; typecheck clean). `skills/moylabs/` has SKILL.md frontmatter, four references, `install.mjs` (refuses self-copy), and `selection.mjs` (numbered notes, missing-file hint).
 - Task 3: complete (`docs: document the agent skill and motlab interop`; `npm run typecheck` clean; `npm test` → 85 passed; `npm run test:int` → 44 passed across 29 files). README skill + interop sections and CLI table, ROADMAP M6 shipped, CHANGELOG, AGENTS layout/commands, task plan ticked to M7, findings updated.
 
+## Final Review (Plan 06 — M6)
+
+Fresh reviewer over `d558b83..ef8f654` (plan + spec + Review Focus + ledger rulings).
+
+### Fixed (Important), each RED→GREEN
+
+- **Important — a missing or malformed source crashed with a stack trace.** `importCommand` now catches `statSync`/`loadProject` failures and returns an incompatible report with a one-line error, so `runCli` exits 1 cleanly. `import.test.ts` "reports a missing source instead of crashing" and "reports an invalid project.json" RED→GREEN.
+- **Important — a destination inside the source mutated the source and crashed.** `import` now rejects any `dest` inside `projectDir` before creating it, and snapshots the source entries with `readdirSync` before copying. `import.test.ts` "rejects a destination inside the source" RED→GREEN.
+- **Important — the skill's documented `selection.mjs` path only worked inside the moylabs repo.** `SKILL.md` and `references/review-notes.md` now use `<skill-dir>/scripts/selection.mjs`; `skill.test.ts` asserts the portable form.
+- **Important — Review Focus 4/5 had no regression tests.** Added `skill.test.ts` self-install refusal and missing/empty/no-note selection cases, plus import missing-source/invalid/dest-inside tests.
+- Suite after the fix pass: `npm run typecheck` clean; `npm test` → 90 passed; `npm run test:int` → 44 passed across 29 files.
+
+### Also fixed (minor)
+
+- Absolute scene/audio paths are accepted (`resolve(projectDir, path)`, matching `core/resolve.ts`).
+- `selection.mjs` distinguishes a missing file (ENOENT) from an unreadable/invalid one.
+- `install.mjs` self-copy guard is case-insensitive on Windows.
+- Removed the stale README "skill lands in M6" line.
+
+### Deferred minors
+
+- A custom-named project file plus `dest` reports `dest/project.json` while copying the original name.
+- `SKIP` is duplicated in `new.ts` and `import.ts`; a shared copy helper would remove the drift.
+- Import does not deep-validate page HTML (`canvas#c`/`renderAt`/`TOTAL`); the render integration test covers actual rendering.
+- Nested `.moylabs`/`out`/`selection` under subdirectories are not skipped, and `.git`/`node_modules`/dotfiles are copied; the plan enumerates only root entries.
+- Existing-destination semantics are merge-in-place (unspecified).
+- `references/cli.md` omits `prores4444`/`auto` from `--codec` until M2c lands.
+
 ## Execution Ledger (Plan 05 — M5)
 
 - Branch: `feat/m5-studio`.

@@ -2,12 +2,25 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const dir = resolve(process.argv[2] ?? '.');
+const file = join(dir, 'selection.json');
+
+let raw;
+try {
+  raw = readFileSync(file, 'utf8');
+} catch (error) {
+  if (error && error.code === 'ENOENT') {
+    console.error(`No selection.json in ${dir}. Run \`moylabs edit\` and leave notes first.`);
+  } else {
+    console.error(`Cannot read ${file}: ${error?.message ?? error}`);
+  }
+  process.exit(1);
+}
 
 let selection;
 try {
-  selection = JSON.parse(readFileSync(join(dir, 'selection.json'), 'utf8'));
-} catch {
-  console.error(`No selection.json in ${dir}. Run \`moylabs edit\` and leave notes first.`);
+  selection = JSON.parse(raw);
+} catch (error) {
+  console.error(`Invalid selection.json in ${dir}: ${error?.message ?? error}`);
   process.exit(1);
 }
 

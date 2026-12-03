@@ -6,8 +6,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const skillDir = resolve(here, '..');
 const targetRoot = resolve(process.argv[2] ?? '.claude/skills');
 const target = join(targetRoot, 'moylabs');
+const normalize = (value) => (process.platform === 'win32' ? value.toLowerCase() : value);
 
-if (target === skillDir || target.startsWith(skillDir + sep)) {
+if (normalize(target) === normalize(skillDir) || normalize(target).startsWith(normalize(skillDir + sep))) {
   console.error('Refusing to install the skill inside itself.');
   process.exit(1);
 }
