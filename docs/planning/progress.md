@@ -126,6 +126,7 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 2: complete (`feat(app): add project and model api plus studio command`; `studio-api.int.test.ts` → 4 passed; `studio-args.test.ts` → 1 passed; `npm test` → 58 passed; typecheck clean). `--port` is now a value flag, fixing `start`/`edit` positionals too.
 - Task 2: Ruling: `modelFile` checks traversal before the `.model.json` extension, so `../package.json` returns 404 and a freeform scene under the project returns 400. Cost if wrong: a traversal attempt is a 404 either way (still rejected).
 - Task 3: complete (`feat(studio): add model operations and undoable store`; `model-ops.test.ts` → 5 passed, `studio-store.test.ts` → 5 passed; `npm test` → 68 passed; typecheck clean). Added `setKeyframe`/`removeKeyframe` to `@moylabs/sdk`; the vanilla Zustand store keeps a 100-entry undo/redo stack and commits only real changes.
+- Task 4: complete (`feat(sdk): add layer geometry and hit testing`; `geometry.test.ts` → 4 passed; `npm test` → 72 passed; typecheck clean). `layerBox` handles scale, keyframed x/y, text estimation, and group unions; `hitTest` respects timing and rotation; `resizeBox` clamps to >= 1.
 
 ## Execution Ledger (Plan 02 — M2a)
 
