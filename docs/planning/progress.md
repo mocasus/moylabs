@@ -124,6 +124,7 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 2: Ruling: generated model pages and the studio preview carry `<base href="/">`, so project-relative asset `src` resolves against the served project root. This also fixes a latent M4 image-layer bug (images under `.moylabs/generated/` previously resolved one directory too deep). Cost if wrong: a page served from a non-project-root base would misresolve relative assets.
 - Task 3: complete (`feat(studio): add sprite layers`; `model-ops.test.ts` → 8 passed, `studio-inspector.int.test.ts` → 2 passed; `npm test` → 93 passed; typecheck clean). Added the Add Sprite button and sprite inspector fields.
 - Task 3: Ruling: the sidebar now gives the layer tree its own scroll (`max-height: 45%`) and the inspector its own scroll, because the taller sprite inspector covered the layer controls. Cost if wrong: on very short viewports the layer list scrolls sooner.
+- Task 4: complete (`docs: document sprites and comp effects`; `npm run typecheck` clean; `npm test` → 93 passed; `npm run test:int` → 46 passed across 30 files). README/skill/changelog document sprite + comp; ROADMAP marks M7 in progress (M7a shipped).
 
 ## Execution Ledger (Plan 06 — M6)
 

@@ -173,7 +173,20 @@ A scene can also be a structured model instead of a hand-written page. Put a `sc
 }
 ```
 
-Layers support transforms (`x`, `y`, `scale`, `rotation`, `opacity`), timing (`in`/`out`), numeric keyframes, images, and groups. See [`example/model/hello.model.json`](example/model/hello.model.json).
+Layers support transforms (`x`, `y`, `scale`, `rotation`, `opacity`), timing (`in`/`out`), numeric keyframes, images, sprites, and groups. See [`example/model/hello.model.json`](example/model/hello.model.json).
+
+A `sprite` layer plays a frame from a sheet over time:
+
+```json
+{ "id": "walk", "type": "sprite", "x": 40, "y": 120, "src": "walk.png",
+  "frameWidth": 32, "frameHeight": 32, "frames": 4, "frameRate": 12, "columns": 4 }
+```
+
+A model can add comp effects. Grain is deterministic for a given time:
+
+```json
+"comp": { "grain": 0.3, "light": { "x": 320, "y": 180, "radius": 260, "color": "#ffffff", "strength": 0.4 } }
+```
 
 ## How it works
 
