@@ -1,0 +1,11 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="320" height="180"></canvas>
+<script>
+  window.TOTAL = 0.5;
+  window.EVENTS = [{ name: 'tick', t: 0.25 }];
+  window.ready = Promise.resolve();
+  window.renderAt = (t) => {
+    const ctx = document.getElementById('c').getContext('2d');
+    ctx.fillStyle = t < 0.25 ? '#e11' : '#11e';
+    ctx.fillRect(0, 0, 320, 180);
+  };
+</script></body></html>
