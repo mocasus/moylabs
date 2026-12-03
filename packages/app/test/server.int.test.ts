@@ -27,17 +27,39 @@ describe('viewer server', () => {
     expect(await (await fetch(`${viewer.url}/scenes/a.html`)).text()).toContain('canvas');
   });
 
-  it('writes and reads the selection', async () => {
+  it('writes and reads the selection per scene', async () => {
     const dir = project();
+    writeFileSync(join(dir, 'scenes', 'b.html'), '<canvas id="c"></canvas>');
     viewer = await startViewer({ projectDir: dir, port: 0 });
-    const selection = { project: 'project.json', scene: 'scenes/a.html', frame: 4, time: 0.13, marks: [] };
-    const response = await fetch(`${viewer.url}/api/selection`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(selection)
+    for (const scene of ['scenes/a.html', 'scenes/b.html']) {
+      const response = await fetch(`${viewer.url}/api/selection`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ project: 'project.json', scene, frame: 4, time: 0.13, marks: [] })
+      });
+      expect(response.status).toBe(200);
+    }
+    expect(await (await fetch(`${viewer.url}/api/selection?scene=scenes/a.html`)).json()).toMatchObject({
+      scene: 'scenes/a.html',
+      frame: 4
     });
-    expect(response.status).toBe(200);
-    expect(await (await fetch(`${viewer.url}/api/selection`)).json()).toMatchObject(selection);
+    expect(await (await fetch(`${viewer.url}/api/selection?scene=scenes/b.html`)).json()).toMatchObject({
+      scene: 'scenes/b.html',
+      frame: 4
+    });
+  });
+
+  it('reads a v1 selection file', async () => {
+    const dir = project();
+    writeFileSync(
+      join(dir, 'selection.json'),
+      JSON.stringify({ project: 'project.json', scene: 'scenes/a.html', frame: 2, time: 0.1, marks: [] })
+    );
+    viewer = await startViewer({ projectDir: dir, port: 0 });
+    expect(await (await fetch(`${viewer.url}/api/selection?scene=scenes/a.html`)).json()).toMatchObject({
+      scene: 'scenes/a.html',
+      frame: 2
+    });
   });
 
   it('serves the optional working status', async () => {

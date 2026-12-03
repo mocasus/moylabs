@@ -14,7 +14,14 @@ import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadProject } from '@moylabs/core';
 import { parseSceneModel } from '@moylabs/sdk';
-import { parseSelection, readSelection, writeSelection } from './selection';
+import {
+  emptySelectionFile,
+  parseSelection,
+  readSelection,
+  selectionFor,
+  setSceneSelection,
+  writeSelection
+} from './selection';
 
 export interface ViewerOptions {
   projectDir: string;
@@ -151,13 +158,24 @@ export function startViewer(opts: ViewerOptions): Promise<Viewer> {
         return;
       }
       if (req.method === 'GET' && pathname === '/api/selection') {
-        sendJson(res, 200, readSelection(projectDir) ?? { project: 'project.json', scene: '', frame: 0, time: 0, marks: [] });
+        const scene = new URL(req.url ?? '/', 'http://x').searchParams.get('scene') ?? '';
+        const file = readSelection(projectDir) ?? emptySelectionFile();
+        const selection = selectionFor(file, scene) ?? { frame: 0, time: 0, marks: [] };
+        sendJson(res, 200, { project: file.project, scene, ...selection });
         return;
       }
       if (req.method === 'POST' && pathname === '/api/selection') {
         const body = JSON.parse(await readBody(req)) as Record<string, unknown>;
         const selection = parseSelection(body);
-        writeSelection(projectDir, selection);
+        const file = readSelection(projectDir) ?? emptySelectionFile();
+        writeSelection(
+          projectDir,
+          setSceneSelection(file, selection.scene, {
+            frame: selection.frame,
+            time: selection.time,
+            marks: selection.marks
+          })
+        );
         if (typeof body.snapshot === 'string' && body.snapshot.startsWith('data:image/png;base64,')) {
           const dir = join(projectDir, 'selection');
           mkdirSync(dir, { recursive: true });
