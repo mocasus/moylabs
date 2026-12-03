@@ -5,6 +5,7 @@ moylabs render <project> [out.mp4]        # render every scene + audio to one MP
 moylabs video  <page.html> <out.mp4>      # one page as an MP4
 moylabs stills <page.html> <outDir> <t...># PNG/JPEG frames at times
 moylabs events <page.html> <out.json>     # dump window.EVENTS
+moylabs beats  <audio> <out.json>         # beat times + bpm
 moylabs start  [project] [--port 4173]    # run the review viewer
 moylabs edit   [project]                  # open a project in the viewer
 moylabs studio [project]                  # visual studio for model scenes

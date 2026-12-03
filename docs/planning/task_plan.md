@@ -58,7 +58,7 @@ Phases 4, M2a–M7 complete. Next: M8.
 
 - [x] M6 `moylabs` agent skill + motlab project import
 - [x] M7 media core: sprites + comp effects, camera, and footage via mediabunny
-- [ ] M8 depth, beats, cut/captions, matte, tracking, Blender solve
+- [ ] M8 media advanced: beats shipped (M8a); cut/captions (M8b) and depth/matte/tracking/Blender adapters (M8c) pending
 - [ ] M9 `moylabs-assets` and `moylabs-styles`
 - **Status:** pending
 

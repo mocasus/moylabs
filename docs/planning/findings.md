@@ -83,6 +83,11 @@
 - Clips are fetched fully and decoded through `BlobSource` because the local static server has no HTTP Range support; `UrlSource` requires 206 responses. Memory cost scales with clip size; Range support is a later optimization.
 - `renderAt(t)` is now async (the frozen contract allows it). The engine already awaited it; the studio preview awaits and discards stale results. A missing/undecodable clip draws nothing and never rejects `ready`.
 
+### M8a beats decisions
+
+- Beat detection is local and deterministic: a PCM WAV codec (`encodeWav`/`parseWav`) plus short-time energy onsets (10 ms frames, a peak-relative threshold, 120 ms refractory gap) and a median-gap BPM. Non-WAV inputs are converted to mono 22.05 kHz WAV with ffmpeg first.
+- The DSP lives in `@moylabs/engine` (pure, unit-tested); the CLI only handles I/O and conversion.
+
 ## Issues Encountered
 
 | Issue | Resolution |

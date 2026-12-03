@@ -40,6 +40,7 @@ Most video tools give you either a timeline you drive by hand or a code API you 
 - **Visual studio**: inspect, edit, drag/resize/rotate, move clips and keyframes, undo/redo, save.
 
 **Review and interop**
+- **Beat detection**: `moylabs beats` writes beat times and BPM from an audio file so scenes can sync to music.
 - **Review viewer**: play the real pages, step frames, and leave notes on the frame; notes save to `selection.json` with a snapshot.
 - **Agent skill**: builds scenes from a references folder and reads numbered `selection.json` notes.
 - **motlab interop**: `moylabs import` validates an existing motlab project; freeform pages render unchanged.
@@ -85,6 +86,7 @@ npm run moylabs -- studio demo
 | `moylabs video <page.html> <out.mp4>` | Render one page to an MP4 |
 | `moylabs stills <page.html> <outDir> <t...>` | Write PNG/JPEG frames at the given times |
 | `moylabs events <page.html> <out.json>` | Dump the page's `window.EVENTS` |
+| `moylabs beats <audio> <out.json>` | Detect beats and BPM in an audio file |
 | `moylabs start [project] [--port 4173]` | Run the review viewer |
 | `moylabs edit [project]` | Open a project in the viewer |
 | `moylabs studio [project]` | Edit model scenes in the visual studio |
@@ -93,6 +95,14 @@ npm run moylabs -- studio demo
 | `moylabs doctor` | Check Node, Chrome, ffmpeg, and ffprobe |
 
 Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel`, `--codec` (`h264`|`hevc`), `--bitrate`, `--only`.
+
+Analyze a track for beat-synced scenes:
+
+```bash
+npm run moylabs -- beats example/audio/click.wav out/beats.json
+```
+
+`beats.json` is `{ "audio": "...", "bpm": 120, "beats": [0.5, 1, 1.5] }`. Non-WAV inputs are converted with ffmpeg first.
 
 ## The scene contract
 
@@ -265,7 +275,7 @@ TDD is the default: write the failing test, watch it fail, implement, watch it p
 | M5 | Visual studio: inspector, timeline, canvas | done |
 | M6 | Agent skill + motlab import | done |
 | M7 | Footage, camera, comp, sprites | done |
-| M8 | Depth, beats, cut/captions, matte, tracking, Blender solve | next |
+| M8 | Depth, beats, cut/captions, matte, tracking, Blender solve | in progress (beats done) |
 | M9 | Asset and style skills | planned |
 | M10 | Distribution, docs, benchmark | planned |
 | M11 | `moylabs.dev` marketing site | planned |

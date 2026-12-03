@@ -22,6 +22,8 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 
 **M7 shipped**: sprite-sheet layers and comp effects (deterministic grain, radial light), a model camera (target, zoom, rotation, keyframes) with a camera-aware studio overlay, and footage layers decoded in-page with mediabunny.
 
+**M8 in progress**: M8a shipped — beat detection (`moylabs beats`, a PCM WAV codec, short-time energy onsets, and BPM). Captions/cut and the depth/matte/tracking/Blender adapters remain.
+
 ## Milestones
 
 | # | Milestone | Scope | Plan |
