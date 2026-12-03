@@ -6,11 +6,11 @@ Build `moylabs`, a local-first video engine achieving full motlab feature parity
 
 ## Next Step
 
-Push M2b (cache + `--only`), then write Plan 02c (transitions + ProRes 4444).
+Write Plan 04 (M4 scene model + `defineScene` SDK), then implement it.
 
 ## Current Phase
 
-Phases 4, M2a, and M2b complete. Next: M2c, then M3–M5.
+Phases 4, M2a–M3 complete. Next: M4 SDK, then M5 studio.
 
 ## Phases
 
@@ -49,7 +49,7 @@ Phases 4, M2a, and M2b complete. Next: M2c, then M3–M5.
 - [x] M2a render scale-out: parallel workers, H.264/HEVC, `RenderConfig`
 - [x] M2b incremental render: content-addressed cache + `--only`
 - [ ] M2c render polish: transitions, ProRes 4444
-- [ ] M3 viewer parity: timeline, marks → selection.json, live reload, history, export
+- [x] M3 review viewer: scene preview, playback, marks → `selection.json`, live reload, export
 - [ ] M4 scene model + SDK + compile to contract + freeform import
 - [ ] M5 studio v1: inspector, timeline editing, canvas handles, keyframes, undo/redo
 - **Status:** pending

@@ -10,7 +10,9 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 
 **M2a shipped**: bounded parallel scene rendering, a validated `RenderConfig`, and H.264/HEVC selection with capability gating.
 
-**M2b shipped**: a content-addressed scene cache and `--only` re-renders. Not yet published to npm.
+**M2b shipped**: a content-addressed scene cache and `--only` re-renders.
+
+**M3 shipped**: a local review viewer that plays the real scenes, steps frames, saves notes to `selection.json`, live-reloads, and exports. Not yet published to npm.
 
 ## Milestones
 
@@ -21,7 +23,7 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 | M2a | Render scale-out | Parallel workers, H.264/HEVC selection (done) | 02 |
 | M2b | Incremental render | Frame cache + `--only` (done) | 02b |
 | M2c | Render polish | Transitions, ProRes 4444 | 02c |
-| M3 | Viewer parity | Local server, timeline + audio, frame notes → `selection.json`, live reload, history, export | 03 |
+| M3 | Review viewer | Local server, scene preview, playback, frame notes → `selection.json`, live reload, export (done) | 03 |
 | M4 | Scene model + SDK | `defineScene`, layers, keyframes, compile to contract, freeform import | 04 |
 | M5 | **Studio v1** | Inspector, timeline editing, canvas drag/resize/rotate, keyframes, undo/redo | 05 |
 | M6 | Skill + interop | `moylabs` agent skill, motlab project import | 06 |

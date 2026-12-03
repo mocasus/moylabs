@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>moylabs viewer</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">moylabs</div>
+      <div class="scene-title" id="scene-title">loading…</div>
+      <div class="controls">
+        <button id="prev" title="Previous frame">◀</button>
+        <button id="play">Play</button>
+        <button id="next" title="Next frame">▶</button>
+        <button id="export">Export</button>
+      </div>
+      <div class="status" id="status"></div>
+    </header>
+    <main>
+      <aside class="scenes" id="scenes"></aside>
+      <section class="stage">
+        <div class="frame-wrap" id="frame-wrap">
+          <iframe id="scene" title="scene"></iframe>
+          <div class="marks" id="marks"></div>
+        </div>
+        <div class="timeline">
+          <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" />
+          <span id="time">0.00s</span>
+        </div>
+      </section>
+      <aside class="notes">
+        <h2>Notes</h2>
+        <p class="hint">Click the frame for a point, drag for a box.</p>
+        <div id="note-list"></div>
+        <button id="clear" class="ghost">Clear notes</button>
+      </aside>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

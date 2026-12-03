@@ -3,7 +3,7 @@
 ## Session: 2026-12-03
 
 ### Current Status
-- **Phase:** M2b complete (cache + `--only`); M2c next
+- **Phase:** M3 review viewer complete; M4 SDK next
 - **Started:** 2026-12-03
 
 ### Actions Taken
@@ -26,8 +26,8 @@
 |------|----------|--------|--------|
 | Planning file format | Valid 7 phases | Valid (7 phases) | pass |
 | Typecheck | No errors | No errors | pass |
-| Unit tests | All pass | 48 passed | pass |
-| Integration tests | All pass | 23 passed | pass |
+| Unit tests | All pass | 52 passed | pass |
+| Integration tests | All pass | 28 passed | pass |
 | Example render | 320x180, 30 frames, audio | matched | pass |
 
 ## Final Review (M0–M1)
@@ -78,7 +78,7 @@ Not started. Awaiting plan review + execution-method choice.
 | Where am I going? | M2–M5, M6–M9, M10–M11 |
 | What's the goal? | Full motlab parity + model-first visual studio in `moylabs` |
 | What have I learned? | See `findings.md`; H.264 needs level 4.0 at 1080p, and WebCodecs requires a secure localhost context |
-| What have I done? | M0–M2b, 71 tests green, 3-OS CI |
+| What have I done? | M0–M3, 80 tests green, 3-OS CI |
 
 ## Execution Ledger (Plan 02b — M2b)
 
@@ -88,6 +88,15 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 4: complete — `--only 2,3` is forwarded as `[2, 3]` (`render-args.test.ts` 2 passed).
 - Suite: `npm run typecheck` clean; `npm test` → 48 passed; `npm run test:int` → 23 passed.
 - Ruling: `--only` on a cold cache renders missing scenes too, so the output is always complete. Cost if wrong: a cold `--only` render does more work than a literal reading of "only" suggests.
+
+## Execution Ledger (Plan 03 — M3)
+
+- Task 1: complete — selection model with zod defaults and atomic write (`selection.test.ts` 3 passed).
+- Task 2: complete — viewer server: public assets, project files, selection API, SSE, render callback, traversal guard (`server.int.test.ts` 4 passed).
+- Task 3: complete — viewer UI: scene list, iframe preview, play/step/scrub, audio sync, click/drag marks, notes panel, live reload, export (`viewer-ui.int.test.ts` passed).
+- Task 4: complete — CLI `start`/`edit` with `--port` (`viewer-args.test.ts` passed).
+- Suite: `npm run typecheck` clean; `npm test` → 52 passed; `npm run test:int` → 28 passed.
+- Deferred: viewer history/versions, dark mode, phone layout, domain + password (later M3 follow-up); the current viewer is local-only.
 
 ## Execution Ledger (Plan 02 — M2a)
 

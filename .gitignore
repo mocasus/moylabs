@@ -5,3 +5,4 @@ out/
 *.h264
 coverage/
 selection/
+selection.json

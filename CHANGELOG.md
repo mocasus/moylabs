@@ -13,6 +13,8 @@ All notable changes to moylabs are recorded here.
 - CLI flags `--parallel`, `--codec`, `--bitrate`.
 - A content-addressed scene cache under `<project>/.moylabs/cache` and `--only` re-renders.
 - `renderCommand` reports which scenes were rendered vs reused.
+- `@moylabs/app` review viewer: scene preview, play/pause, frame step, audio, click/drag marks with notes, `selection.json` + snapshots, live reload, and export.
+- CLI `start` and `edit` commands.
 
 ## [0.1.0] — 2026-12-03
 

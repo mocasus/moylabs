@@ -1,0 +1,201 @@
+import { createServer, type ServerResponse } from 'node:http';
+import { createReadStream, existsSync, mkdirSync, statSync, watch, writeFileSync } from 'node:fs';
+import { extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseSelection, readSelection, writeSelection } from './selection';
+
+export interface ViewerOptions {
+  projectDir: string;
+  port?: number;
+  render?: () => Promise<string>;
+}
+
+export interface Viewer {
+  url: string;
+  close(): Promise<void>;
+}
+
+const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf'
+};
+
+const contentType = (file: string) => MIME[extname(file).toLowerCase()] ?? 'application/octet-stream';
+
+function safeJoin(root: string, pathname: string): string | undefined {
+  const target = resolve(root, '.' + pathname);
+  return target === root || target.startsWith(root + sep) ? target : undefined;
+}
+
+function sendJson(res: ServerResponse, status: number, body: unknown): void {
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  res.end(JSON.stringify(body));
+}
+
+function readBody(req: import('node:http').IncomingMessage, limit = 25 * 1024 * 1024): Promise<string> {
+  return new Promise((done, fail) => {
+    let size = 0;
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > limit) {
+        fail(new Error('request body too large'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => done(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', fail);
+  });
+}
+
+function serveFile(res: ServerResponse, file: string): void {
+  let stat;
+  try {
+    stat = statSync(file);
+  } catch {
+    res.writeHead(404);
+    res.end();
+    return;
+  }
+  if (stat.isDirectory()) {
+    res.writeHead(404);
+    res.end();
+    return;
+  }
+  res.writeHead(200, { 'content-type': contentType(file), 'content-length': stat.size, 'cache-control': 'no-store' });
+  createReadStream(file).pipe(res);
+}
+
+export function startViewer(opts: ViewerOptions): Promise<Viewer> {
+  const projectDir = resolve(opts.projectDir);
+  const clients = new Set<ServerResponse>();
+  const broadcast = () => {
+    for (const client of clients) client.write('data: reload\n\n');
+  };
+
+  const http = createServer(async (req, res) => {
+    try {
+      const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+
+      if (req.method === 'GET' && pathname === '/api/health') {
+        sendJson(res, 200, { ok: true });
+        return;
+      }
+      if (req.method === 'GET' && pathname === '/api/selection') {
+        sendJson(res, 200, readSelection(projectDir) ?? { project: 'project.json', scene: '', frame: 0, time: 0, marks: [] });
+        return;
+      }
+      if (req.method === 'POST' && pathname === '/api/selection') {
+        const body = JSON.parse(await readBody(req)) as Record<string, unknown>;
+        const selection = parseSelection(body);
+        writeSelection(projectDir, selection);
+        if (typeof body.snapshot === 'string' && body.snapshot.startsWith('data:image/png;base64,')) {
+          const dir = join(projectDir, 'selection');
+          mkdirSync(dir, { recursive: true });
+          const name = `${selection.scene.replace(/[\\/]/g, '-').replace(/[^\w.-]/g, '_')}-${selection.frame}.png`;
+          writeFileSync(join(dir, name), Buffer.from(body.snapshot.split(',')[1], 'base64'));
+        }
+        sendJson(res, 200, { ok: true });
+        return;
+      }
+      if (req.method === 'GET' && pathname === '/api/events') {
+        res.writeHead(200, {
+          'content-type': 'text/event-stream',
+          'cache-control': 'no-cache',
+          connection: 'keep-alive'
+        });
+        res.write('retry: 1000\n\n');
+        clients.add(res);
+        req.on('close', () => clients.delete(res));
+        return;
+      }
+      if (req.method === 'POST' && pathname === '/api/render') {
+        if (!opts.render) {
+          sendJson(res, 501, { error: 'render is not configured' });
+          return;
+        }
+        try {
+          const out = await opts.render();
+          sendJson(res, 200, { ok: true, out });
+        } catch (error) {
+          sendJson(res, 500, { error: String((error as Error).message ?? error) });
+        }
+        return;
+      }
+
+      if (req.method === 'GET') {
+        if (pathname === '/' || pathname === '/index.html') {
+          serveFile(res, join(publicDir, 'index.html'));
+          return;
+        }
+        if (pathname === '/app.js' || pathname === '/app.css') {
+          serveFile(res, join(publicDir, pathname));
+          return;
+        }
+        const target = safeJoin(projectDir, pathname);
+        if (!target) {
+          res.writeHead(404);
+          res.end();
+          return;
+        }
+        serveFile(res, target);
+        return;
+      }
+
+      res.writeHead(404);
+      res.end();
+    } catch (error) {
+      sendJson(res, 500, { error: String((error as Error).message ?? error) });
+    }
+  });
+
+  let watcher: ReturnType<typeof watch> | undefined;
+  try {
+    watcher = watch(projectDir, { recursive: true }, (_event, file) => {
+      if (file && /(^|[\\/])(\.moylabs|selection|out)([\\/]|$)|selection\.json$/.test(String(file))) return;
+      broadcast();
+    });
+  } catch {
+    try {
+      watcher = watch(join(projectDir, 'scenes'), (_event, file) => {
+        if (file && String(file).startsWith('.')) return;
+        broadcast();
+      });
+    } catch {
+      watcher = undefined;
+    }
+  }
+
+  return new Promise((done) => {
+    http.listen(opts.port ?? 4173, '127.0.0.1', () => {
+      const address = http.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      done({
+        url: `http://127.0.0.1:${port}`,
+        close: () =>
+          new Promise<void>((r) => {
+            watcher?.close();
+            for (const client of clients) client.end();
+            clients.clear();
+            http.close(() => r());
+          })
+      });
+    });
+  });
+}

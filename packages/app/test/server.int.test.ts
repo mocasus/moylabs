@@ -1,0 +1,64 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { startViewer, type Viewer } from '../src/server';
+
+let viewer: Viewer | undefined;
+afterEach(async () => {
+  await viewer?.close();
+  viewer = undefined;
+});
+
+function project() {
+  const dir = mkdtempSync(join(tmpdir(), 'moylabs-viewer-'));
+  mkdirSync(join(dir, 'scenes'));
+  writeFileSync(join(dir, 'project.json'), JSON.stringify({ fps: 30, scenes: ['scenes/a.html'] }));
+  writeFileSync(join(dir, 'scenes', 'a.html'), '<canvas id="c"></canvas>');
+  return dir;
+}
+
+describe('viewer server', () => {
+  it('serves health, project.json, and the scene', async () => {
+    const dir = project();
+    viewer = await startViewer({ projectDir: dir, port: 0 });
+    expect(await (await fetch(`${viewer.url}/api/health`)).json()).toEqual({ ok: true });
+    expect((await (await fetch(`${viewer.url}/project.json`)).json()).fps).toBe(30);
+    expect(await (await fetch(`${viewer.url}/scenes/a.html`)).text()).toContain('canvas');
+  });
+
+  it('writes and reads the selection', async () => {
+    const dir = project();
+    viewer = await startViewer({ projectDir: dir, port: 0 });
+    const selection = { project: 'project.json', scene: 'scenes/a.html', frame: 4, time: 0.13, marks: [] };
+    const response = await fetch(`${viewer.url}/api/selection`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(selection)
+    });
+    expect(response.status).toBe(200);
+    expect(await (await fetch(`${viewer.url}/api/selection`)).json()).toMatchObject(selection);
+  });
+
+  it('blocks path traversal', async () => {
+    const dir = project();
+    viewer = await startViewer({ projectDir: dir, port: 0 });
+    expect((await fetch(`${viewer.url}/..%2f..%2fpackage.json`)).status).toBe(404);
+  });
+
+  it('calls the injected render callback', async () => {
+    const dir = project();
+    let called = 0;
+    viewer = await startViewer({
+      projectDir: dir,
+      port: 0,
+      render: async () => {
+        called++;
+        return 'out.mp4';
+      }
+    });
+    const response = await fetch(`${viewer.url}/api/render`, { method: 'POST' });
+    expect(await response.json()).toEqual({ ok: true, out: 'out.mp4' });
+    expect(called).toBe(1);
+  });
+});

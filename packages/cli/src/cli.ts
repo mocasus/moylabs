@@ -1,4 +1,8 @@
 import { createRequire } from 'node:module';
+import { exec } from 'node:child_process';
+import { statSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { startViewer } from '@moylabs/app';
 import { videoCommand } from './commands/video';
 import { stillsCommand } from './commands/stills';
 import { eventsCommand } from './commands/events';
@@ -22,6 +26,8 @@ Commands:
   video  <page.html> <out.mp4> one page as an MP4
   stills <page.html> <outDir> <t...>  single frames as PNG or JPEG
   events <page.html> <out.json>       the page's window.EVENTS
+  start  [project] [--port 4173]      run the review viewer
+  edit   [project]                    open a project in the viewer
   new    <folder>              create a sample project
   doctor                       check Node, Chrome, ffmpeg and ffprobe`;
 
@@ -54,6 +60,12 @@ function positionals(argv: string[]): string[] {
     out.push(argv[i]);
   }
   return out;
+}
+
+function openBrowser(url: string): void {
+  const command =
+    process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
+  exec(command, () => {});
 }
 
 export async function runCli(argv: string[], io: CliIO): Promise<number> {
@@ -146,6 +158,22 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
   if (cmd === 'doctor') {
     const report = await doctorCommand(io);
     return report.node.ok && report.chrome.ok && report.ffmpeg.ok && report.ffprobe.ok ? 0 : 1;
+  }
+  if (cmd === 'start' || cmd === 'edit') {
+    const [projectArg] = positionals(argv.slice(1));
+    const project = projectArg ?? '.';
+    const projectPath = resolve(project);
+    const projectDir = statSync(projectPath).isDirectory() ? projectPath : dirname(projectPath);
+    const port = Number(flag(argv, '--port') ?? 4173);
+    const viewer = await startViewer({
+      projectDir,
+      port,
+      render: async () => (await renderCommand({ project: projectPath, scale: 2 }, io)).out
+    });
+    io.out(`moylabs viewer: ${viewer.url}`);
+    io.out('Press Ctrl+C to stop.');
+    if (cmd === 'edit') openBrowser(viewer.url);
+    return 0;
   }
   io.err(`Unknown command: ${cmd}`);
   return 1;

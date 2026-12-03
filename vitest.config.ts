@@ -7,7 +7,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@moylabs/core': r('./packages/core/src/index.ts'),
-      '@moylabs/engine': r('./packages/engine/src/index.ts')
+      '@moylabs/engine': r('./packages/engine/src/index.ts'),
+      '@moylabs/app': r('./packages/app/src/index.ts')
     }
   },
   test: {

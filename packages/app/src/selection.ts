@@ -1,0 +1,50 @@
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { z } from 'zod';
+
+export const MarkSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(['point', 'box']),
+  x: z.number(),
+  y: z.number(),
+  w: z.number().optional(),
+  h: z.number().optional(),
+  note: z.string().default(''),
+  frame: z.number().int().min(0),
+  time: z.number().min(0)
+});
+
+export const SelectionSchema = z.object({
+  project: z.string().default('project.json'),
+  scene: z.string().min(1),
+  frame: z.number().int().min(0).default(0),
+  time: z.number().min(0).default(0),
+  marks: z.array(MarkSchema).default([])
+});
+
+export type Mark = z.infer<typeof MarkSchema>;
+export type Selection = z.infer<typeof SelectionSchema>;
+
+export function parseSelection(input: unknown): Selection {
+  return SelectionSchema.parse(input);
+}
+
+export function selectionPath(projectDir: string): string {
+  return join(projectDir, 'selection.json');
+}
+
+export function readSelection(projectDir: string): Selection | null {
+  try {
+    return parseSelection(JSON.parse(readFileSync(selectionPath(projectDir), 'utf8')));
+  } catch {
+    return null;
+  }
+}
+
+export function writeSelection(projectDir: string, selection: Selection): void {
+  const target = selectionPath(projectDir);
+  mkdirSync(dirname(target), { recursive: true });
+  const tmp = `${target}.${process.pid}.${Date.now()}.tmp`;
+  writeFileSync(tmp, JSON.stringify(selection, null, 2));
+  renameSync(tmp, target);
+}
