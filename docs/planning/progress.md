@@ -3,7 +3,7 @@
 ## Session: 2026-12-03
 
 ### Current Status
-- **Phase:** M3 review viewer complete; M4 SDK next
+- **Phase:** M4 model SDK complete; M5 visual studio next
 - **Started:** 2026-12-03
 
 ### Actions Taken
@@ -26,8 +26,8 @@
 |------|----------|--------|--------|
 | Planning file format | Valid 7 phases | Valid (7 phases) | pass |
 | Typecheck | No errors | No errors | pass |
-| Unit tests | All pass | 52 passed | pass |
-| Integration tests | All pass | 28 passed | pass |
+| Unit tests | All pass | 57 passed | pass |
+| Integration tests | All pass | 30 passed | pass |
 | Example render | 320x180, 30 frames, audio | matched | pass |
 
 ## Final Review (M0–M1)
@@ -78,7 +78,7 @@ Not started. Awaiting plan review + execution-method choice.
 | Where am I going? | M2–M5, M6–M9, M10–M11 |
 | What's the goal? | Full motlab parity + model-first visual studio in `moylabs` |
 | What have I learned? | See `findings.md`; H.264 needs level 4.0 at 1080p, and WebCodecs requires a secure localhost context |
-| What have I done? | M0–M3, 80 tests green, 3-OS CI |
+| What have I done? | M0–M4, 87 tests green, 3-OS CI |
 
 ## Execution Ledger (Plan 02b — M2b)
 
@@ -97,6 +97,16 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 4: complete — CLI `start`/`edit` with `--port` (`viewer-args.test.ts` passed).
 - Suite: `npm run typecheck` clean; `npm test` → 52 passed; `npm run test:int` → 28 passed.
 - Deferred: viewer history/versions, dark mode, phone layout, domain + password (later M3 follow-up); the current viewer is local-only.
+
+## Execution Ledger (Plan 04 — M4)
+
+- Task 1: complete — scene model + zod validation, easing, and keyframe clamping (`easing.test.ts` 4 passed, `page.test.ts` 1 passed).
+- Task 2: complete — browser runtime (transforms, groups, images, keyframes) and page builder.
+- Task 3: complete — `render` writes `.moylabs/generated/scene-<n>.html` for `.model.json` scenes; integration renders a model to MP4 and checks a pixel (`render-model.int.test.ts` 2 passed).
+- Task 4: complete — docs, README model section, example model.
+- Suite: `npm run typecheck` clean; `npm test` → 57 passed; `npm run test:int` → 30 passed.
+- Fix: the viewer e2e copied `selection.json` from the example into its temp project (the screenshot left one behind); its copy filter now excludes `selection*`, and the screenshot script uses a temp project.
+- Ruling: model scenes are rendered by generating a page and using the existing engine, not by teaching the engine a second renderer. Cost if wrong: a generated file per model scene under `.moylabs/generated`.
 
 ## Execution Ledger (Plan 02 — M2a)
 

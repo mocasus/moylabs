@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { resolveAudio, resolveConfig, resolveScenes, loadProject, type Codec } from '@moylabs/core';
+import { writeModelPage } from '@moylabs/sdk';
 import {
   startStaticServer,
   launchChrome,
@@ -92,7 +93,11 @@ export async function renderCommand(args: RenderArgs, io: CliIO): Promise<Render
       const rendered = await mapConcurrent(toRender, config.parallel, async (job) => {
         const session = await launchChrome({ chromePath: args.chromePath });
         try {
-          const rel = relative(projectDir, job.scene.path).split(/[\\/]/).map(encodeURIComponent).join('/');
+          const pagePath =
+            job.scene.kind === 'model'
+              ? writeModelPage(projectDir, job.scene.path, job.scene.index)
+              : job.scene.path;
+          const rel = relative(projectDir, pagePath).split(/[\\/]/).map(encodeURIComponent).join('/');
           io.out(`Scene ${job.scene.index + 1}/${scenes.length}: ${job.scene.path}`);
           const handle = await openScene(session, `${server!.url}/${rel}`, { scale: config.scale });
           const video = await encodeScene(handle, {

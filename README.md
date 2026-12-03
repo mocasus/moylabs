@@ -7,12 +7,15 @@
 [![CI](https://github.com/mocasus/moylabs/actions/workflows/ci.yml/badge.svg)](https://github.com/mocasus/moylabs/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 [![Node.js 24+](https://img.shields.io/badge/node-24%2B-339933.svg)](https://nodejs.org)
+[![Agent-ready](https://img.shields.io/badge/agent--ready-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor%20%C2%B7%20OpenCode%20%C2%B7%20Copilot-2C6FE0)](docs/superpowers/specs/2026-12-03-moylabs-design.md)
 
 </div>
 
 moylabs turns a project of scene pages into an MP4. Every scene is code; the engine renders it frame by frame in headless Chrome with **WebCodecs** and muxes the result with **ffmpeg**. A visual studio on top of the same scene model is the next milestone.
 
-> **Status: M0–M3** — the render engine, the scene page contract, the CLI, and a review viewer are working, including parallel rendering, H.264/HEVC, cached incremental renders, and frame notes saved to `selection.json`. The model-first SDK and visual studio are planned in [`docs/superpowers/plans/`](docs/superpowers/plans/).
+**Works with:** Claude Code · Codex · Cursor · OpenCode · GitHub Copilot · Gemini CLI · Amp · Windsurf · Muse Code · Antigravity · Hermes Agent. Any agent can write scenes and drive the CLI today; the packaged `moylabs` skill lands in M6.
+
+> **Status: M0–M4** — the render engine, the scene page contract, the CLI, a review viewer, and the model-first scene SDK are working, including parallel rendering, H.264/HEVC, cached incremental renders, and frame notes saved to `selection.json`. The visual studio is planned in [`docs/superpowers/plans/`](docs/superpowers/plans/).
 
 ![moylabs review viewer: a scene preview with a boxed note in the sidebar](assets/viewer.png)
 
@@ -30,6 +33,7 @@ Most video tools either give you a timeline you have to drive by hand, or a code
 - **H.264 or HEVC**: the codec and level are chosen from resolution and frame rate; unsupported codecs fail with a typed error.
 - **Incremental renders**: a content-addressed cache reuses unchanged scene parts; `--only` re-renders just the scenes you name.
 - **Review viewer**: play the real scene pages, step frames, and leave notes on the frame; notes save to `selection.json` with a snapshot.
+- **Model scenes**: author structured layers and keyframes; the SDK compiles them to the same `renderAt(t)` page.
 - **1080p ready**: level selection covers 720p, 1080p30, 1080p60, and 4K30.
 - **Honest failures**: odd canvas sizes, missing audio, page errors, missing binaries, and timeouts each get a typed error.
 - **Cross-platform**: Windows, macOS, and Linux in CI.
@@ -117,6 +121,26 @@ Real example (see [`example/scenes/01-title.html`](example/scenes/01-title.html)
 }
 ```
 
+## Model scenes
+
+A scene can also be a structured model instead of a hand-written page. Put a `scene.model.json` in `project.json` and the engine compiles it to the same `renderAt(t)` contract.
+
+```json
+{
+  "version": 1,
+  "canvas": { "width": 640, "height": 360 },
+  "duration": 2,
+  "background": "#F4F2ED",
+  "layers": [
+    { "id": "title", "type": "text", "x": 64, "y": 210, "text": "Every scene is a model.", "font": "700 48px sans-serif", "color": "#1D1D1F" },
+    { "id": "dot", "type": "ellipse", "x": 520, "y": 120, "width": 80, "height": 80, "fill": "#2C6FE0",
+      "keyframes": { "y": [ { "t": 0, "value": 160 }, { "t": 1, "value": 120, "ease": "easeInOut" }, { "t": 2, "value": 160 } ] } }
+  ]
+}
+```
+
+Layers support transforms (`x`, `y`, `scale`, `rotation`, `opacity`), timing (`in`/`out`), numeric keyframes, images, and groups. See [`example/model/hello.model.json`](example/model/hello.model.json).
+
 ## How it works
 
 ```
@@ -138,6 +162,7 @@ packages/
   engine/   static server, Playwright driver, page runtime, WebCodecs, ffmpeg, cache
   cli/      command parsing and commands
   app/      review viewer (server + UI)
+  sdk/      model-first scenes: layers, keyframes, page runtime
 example/    runnable sample project
 test/       fixtures for integration tests
 docs/       design spec, roadmap, and milestone plans
@@ -162,7 +187,7 @@ TDD is the default: write the failing test, watch it fail, implement, watch it p
 | **M2b** | Frame cache + `--only` (done) |
 | M2c | Transitions, ProRes 4444 |
 | **M3** | Review viewer: frame notes, live reload, export (done) |
-| M4 | Model-first scene SDK (`defineScene`) |
+| **M4** | Model-first scene SDK (`defineScene`) (done) |
 | M5 | **Visual studio** — inspector, timeline editing, canvas handles |
 | M6 | Agent skill + motlab project import |
 | M7–M8 | Footage, camera, sprites, depth, beats, matte, tracking |

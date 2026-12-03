@@ -1,9 +1,24 @@
-import { mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { startViewer } from '../packages/app/src/server';
 
-const viewer = await startViewer({ projectDir: resolve('example'), port: 0 });
+const dir = mkdtempSync(join(tmpdir(), 'moylabs-shot-'));
+cpSync(resolve('example'), dir, {
+  recursive: true,
+  filter: (src) => {
+    const parts = src.split(/[\\/]/);
+    return (
+      !parts.includes('.moylabs') &&
+      !parts.includes('out') &&
+      !parts.includes('selection') &&
+      !src.endsWith('selection.json')
+    );
+  }
+});
+
+const viewer = await startViewer({ projectDir: dir, port: 0 });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
@@ -25,4 +40,5 @@ mkdirSync('assets', { recursive: true });
 await page.screenshot({ path: 'assets/viewer.png' });
 await browser.close();
 await viewer.close();
+rmSync(dir, { recursive: true, force: true });
 console.log('wrote assets/viewer.png');

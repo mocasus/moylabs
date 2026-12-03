@@ -1,0 +1,13 @@
+{
+  "name": "@moylabs/sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Model-first scene authoring for moylabs: layers, keyframes, and a renderAt compiler.",
+  "license": "MIT OR Apache-2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "zod": "^3.24.0"
+  }
+}

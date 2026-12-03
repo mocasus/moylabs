@@ -12,7 +12,9 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 
 **M2b shipped**: a content-addressed scene cache and `--only` re-renders.
 
-**M3 shipped**: a local review viewer that plays the real scenes, steps frames, saves notes to `selection.json`, live-reloads, and exports. Not yet published to npm.
+**M3 shipped**: a local review viewer that plays the real scenes, steps frames, saves notes to `selection.json`, live-reloads, and exports.
+
+**M4 shipped**: model-first scenes (`scene.model.json`) with layers, transforms, timing, keyframes, images, groups, and a compiled `renderAt(t)` page. Not yet published to npm.
 
 ## Milestones
 
@@ -24,8 +26,8 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 | M2b | Incremental render | Frame cache + `--only` (done) | 02b |
 | M2c | Render polish | Transitions, ProRes 4444 | 02c |
 | M3 | Review viewer | Local server, scene preview, playback, frame notes → `selection.json`, live reload, export (done) | 03 |
-| M4 | Scene model + SDK | `defineScene`, layers, keyframes, compile to contract, freeform import | 04 |
-| M5 | **Studio v1** | Inspector, timeline editing, canvas drag/resize/rotate, keyframes, undo/redo | 05 |
+| M4 | Scene model + SDK | `defineScene`, layers, keyframes, compile to the page contract (done) | 04 |
+| M5 | Visual studio | Inspector, timeline editing, canvas drag/resize/rotate, keyframes, undo/redo | 05 |
 | M6 | Skill + interop | `moylabs` agent skill, motlab project import | 06 |
 | M7 | Media core | Footage, camera, comp, sprites | 07 |
 | M8 | Media advanced | Depth, beats, cut/captions, matte, tracking, Blender solve | 08 |

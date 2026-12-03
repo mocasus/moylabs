@@ -13,7 +13,15 @@ beforeAll(async () => {
   const dir = mkdtempSync(join(tmpdir(), 'moylabs-ui-'));
   cpSync(resolve(import.meta.dirname, '../../../example'), dir, {
     recursive: true,
-    filter: (src) => !src.split(/[\\/]/).includes('.moylabs') && !src.split(/[\\/]/).includes('out')
+    filter: (src) => {
+      const parts = src.split(/[\\/]/);
+      return (
+        !parts.includes('.moylabs') &&
+        !parts.includes('out') &&
+        !parts.includes('selection') &&
+        !src.endsWith('selection.json')
+      );
+    }
   });
   viewer = await startViewer({ projectDir: dir, port: 0 });
   browser = await chromium.launch();

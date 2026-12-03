@@ -6,11 +6,11 @@ Build `moylabs`, a local-first video engine achieving full motlab feature parity
 
 ## Next Step
 
-Write Plan 04 (M4 scene model + `defineScene` SDK), then implement it.
+Write Plan 05 (M5 visual studio), then implement it.
 
 ## Current Phase
 
-Phases 4, M2a–M3 complete. Next: M4 SDK, then M5 studio.
+Phases 4, M2a–M4 complete. Next: M5 visual studio.
 
 ## Phases
 
@@ -50,7 +50,7 @@ Phases 4, M2a–M3 complete. Next: M4 SDK, then M5 studio.
 - [x] M2b incremental render: content-addressed cache + `--only`
 - [ ] M2c render polish: transitions, ProRes 4444
 - [x] M3 review viewer: scene preview, playback, marks → `selection.json`, live reload, export
-- [ ] M4 scene model + SDK + compile to contract + freeform import
+- [x] M4 model-first scene SDK: layers, keyframes, compiled `renderAt(t)` page
 - [ ] M5 studio v1: inspector, timeline editing, canvas handles, keyframes, undo/redo
 - **Status:** pending
 

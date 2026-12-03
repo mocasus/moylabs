@@ -15,6 +15,8 @@ All notable changes to moylabs are recorded here.
 - `renderCommand` reports which scenes were rendered vs reused.
 - `@moylabs/app` review viewer: scene preview, play/pause, frame step, audio, click/drag marks with notes, `selection.json` + snapshots, live reload, and export.
 - CLI `start` and `edit` commands.
+- `@moylabs/sdk`: `scene.model.json` with `rect`, `ellipse`, `text`, `image`, and `group` layers, transforms, timing, numeric keyframes with easing, a browser runtime, and a page builder.
+- `render` compiles model scenes and renders them like any other page.
 
 ## [0.1.0] — 2026-12-03
 
