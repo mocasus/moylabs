@@ -27,7 +27,7 @@
 | Planning file format | Valid 7 phases | Valid (7 phases) | pass |
 | Typecheck | No errors | No errors | pass |
 | Unit tests | All pass | 38 passed | pass |
-| Integration tests | All pass | 20 passed | pass |
+| Integration tests | All pass | 21 passed | pass |
 | Example render | 320x180, 30 frames, audio | matched | pass |
 
 ## Final Review (M0–M1)
@@ -89,6 +89,7 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 5: complete — `--parallel`, `--codec`, `--bitrate` forwarded (`render-args.test.ts`).
 - Suite: `npm run typecheck` clean; `npm test` → 38 passed; `npm run test:int` → 20 passed.
 - Ruling: Task 4's integration test proves the composed output, while bounded concurrency is proven by the `mapConcurrent` unit test (the integration test would also pass sequentially). Cost if wrong: a regression that serializes rendering would not be caught by the integration test alone.
+- CI fix: Ubuntu failed with `moov atom not found` because render parts were written to a shared `example/.moylabs/parts` directory and concurrent test files/processes clobbered them. Each render now uses a unique temp work dir (`moylabs-render-*`) and cleans it up; `render-concurrent.int.test.ts` guards it. Integration tests run with `fileParallelism: false` to avoid Chrome resource contention. Cost if wrong: slightly slower CI, but deterministic.
 
 ## Execution Ledger (Plan 01)
 

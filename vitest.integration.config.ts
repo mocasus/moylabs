@@ -14,6 +14,8 @@ export default defineConfig({
     environment: 'node',
     include: ['packages/*/test/**/*.int.test.ts'],
     testTimeout: 60000,
-    hookTimeout: 60000
+    hookTimeout: 60000,
+    fileParallelism: false,
+    maxWorkers: 1
   }
 });
