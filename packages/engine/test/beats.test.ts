@@ -24,4 +24,13 @@ describe('beats', () => {
     expect(detectBeats(new Float32Array(8000), 8000)).toEqual([]);
     expect(bpmFromBeats([])).toBeNull();
   });
+
+  it('does not turn a steady tone or DC offset into a beat grid', () => {
+    const sampleRate = 8000;
+    const tone = new Float32Array(sampleRate * 2);
+    for (let i = 0; i < tone.length; i++) tone[i] = 0.2 * Math.sin((2 * Math.PI * 440 * i) / sampleRate);
+    const beats = detectBeats(tone, sampleRate);
+    expect(beats.length).toBeLessThanOrEqual(1);
+    expect(bpmFromBeats(beats)).toBeNull();
+  });
 });

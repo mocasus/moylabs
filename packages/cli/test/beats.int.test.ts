@@ -25,6 +25,7 @@ describe('beats conversion', () => {
 
     const result = await beatsCommand({ audio: mp3, out: join(dir, 'beats.json') }, { out: () => {}, err: () => {} });
     expect(result.beats.length).toBe(3);
-    expect(result.bpm).toBe(120);
+    expect(result.bpm).toBeGreaterThanOrEqual(118);
+    expect(result.bpm).toBeLessThanOrEqual(122);
   }, 60000);
 });

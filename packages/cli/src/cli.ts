@@ -137,8 +137,13 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       io.err('usage: moylabs beats <audio> <out.json>');
       return 1;
     }
-    await beatsCommand({ audio, out }, io);
-    return 0;
+    try {
+      await beatsCommand({ audio, out }, io);
+      return 0;
+    } catch (error) {
+      io.err(`moylabs beats: ${error instanceof Error ? error.message : String(error)}`);
+      return 1;
+    }
   }
   if (cmd === 'render') {
     const [project, out] = positionals(argv.slice(1));

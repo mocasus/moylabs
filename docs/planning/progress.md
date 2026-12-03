@@ -154,6 +154,14 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: complete — `moylabs beats` (`beats.test.ts` → 1 passed, `beats.int.test.ts` → 1 passed; ffmpeg conversion covered).
 - Task 4: complete (`docs: document beats`). `npm run typecheck` clean; `npm test` → 110 passed; `npm run test:int` → 59 passed. README/skill/changelog document beats; ROADMAP marks M8 in progress.
 
+### Final Review (Plan 08 — M8a)
+
+- **Critical — the detector emitted a beat every `minGap` for any sustained/steady/noisy audio.** On the bundled steady tone it reported 5 beats / 500 BPM. Rewrote `detectBeats` as onset flux (per-frame rise over a 50 ms local mean) and fixed the even-count BPM median. `example/audio/click.wav` now yields 1 beat / `bpm: null`. Added a steady-tone regression test (RED→GREEN).
+- **Important — conversion and I/O hardening.** The ffmpeg conversion now runs inside `try/finally` so the temp WAV is always removed; a non-PCM WAV is parsed first and converted on failure; the output directory is created; ffmpeg errors surface as `MissingBinaryError`/a decode message; `runCli` catches `beats` errors and returns 1, and `bin.ts` has a top-level catch. Tests cover a nested output path and a missing input.
+- The MP3 integration test now allows 118–122 BPM for lossy-encoding jitter (it was 121).
+- Suite after the fix pass: typecheck clean; `npm test` → 112 passed; `npm run test:int` → 59 passed.
+- Deferred minors: `parseWav` does not bounds-check a short `fmt` chunk before reading; error ordering reports "only PCM" before "missing fmt/data"; the README example now uses a generic `music.mp3` because `example/audio/click.wav` is a steady tone.
+
 ## Final Review (Plan 07c — M7c)
 
 Fresh reviewer over `945a0c6..e145d76`. No Critical findings.

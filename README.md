@@ -99,10 +99,10 @@ Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel
 Analyze a track for beat-synced scenes:
 
 ```bash
-npm run moylabs -- beats example/audio/click.wav out/beats.json
+npm run moylabs -- beats music.mp3 out/beats.json
 ```
 
-`beats.json` is `{ "audio": "...", "bpm": 120, "beats": [0.5, 1, 1.5] }`. Non-WAV inputs are converted with ffmpeg first.
+`beats.json` is `{ "audio": "music.mp3", "bpm": 128, "beats": [0.47, 0.94, 1.41] }`. Non-WAV inputs are converted with ffmpeg first, and a steady track with no clear onsets reports `"bpm": null`.
 
 ## The scene contract
 
