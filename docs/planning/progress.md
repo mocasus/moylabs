@@ -146,6 +146,32 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: complete (`feat(studio): add video layers`; `studio-inspector.int.test.ts` → 2 passed, `studio-video.int.test.ts` → 1 passed; `npm test` → 103 passed; typecheck clean). Add Video button, video clip/start inspector fields, and a studio e2e that previews a generated clip at two playhead times (validates the app-server media route and async preview).
 - Task 4: complete (`docs: document footage`; typecheck clean; `npm test` → 103 passed; `npm run test:int` → 57 passed). README/skill/changelog document footage; ROADMAP marks M7 shipped; next is M8.
 
+## Final Review (Plan 07c — M7c)
+
+Fresh reviewer over `945a0c6..e145d76`. No Critical findings.
+
+### Fixed (Important)
+
+- **Important — the studio preview could show a stale frame under rapid scrubbing.** The "render" guard was checked only before starting; an older async render could resolve last. Added `studio/src/render-queue.ts` (coalesces to the latest target) used by `Preview`; the engine path is unaffected. `render-queue.test.ts` (2 tests) RED→GREEN.
+- **Important — the non-zero `start` offset had no end-to-end test, and the tested helper was not the shipped code.** Added `render-video.int.test.ts` "offsets footage by the layer start" (a 3-colour clip, `start: 0.5`) RED→GREEN.
+- Also switched the served bundle to `mediabunny.min.mjs` (~760 KB vs 1.6 MB) and gave the engine server the same `.mp4`/`.webm`/`.mov` MIME entries as the app server.
+- Suite after the fix pass: `npm run typecheck` clean; `npm test` → 105 passed; `npm run test:int` → 58 passed.
+
+### Rulings on the reviewer's remaining Important item
+
+- **Per-frame `CanvasSink.getCanvas` can re-decode from a keyframe for long clips.** Kept for v1 because it is the documented API and is correct for short motion-graphics clips; a sequential `canvases(start, end)` cursor (and gating decode on `timing.in/out`) is the optimization to do before long-footage work in M8. Cost if wrong: long clips render slower than necessary and may drop frames under rAF playback.
+
+### Deferred minors
+
+- `window.__moylabsMedia` is an unused escape hatch; remove or document.
+- Failures are cached per page session (`null` clip / rejected media import) until reload.
+- `Input` is never disposed and whole clips live for the page session.
+- `start` means a scene-time delay for sprites but a source in-point for video; document or reconcile.
+- "+ Video" starts with an empty `src` and renders nothing until the user types a path.
+- `mediaBundle()` assumes a sibling min file from the resolved package main; resolve the bundle path explicitly if the exports map changes.
+- The M3 viewer does not await async `renderAt` (latent; model scenes are not opened there).
+- The served bundle is minified but still full-clip fetch; HTTP Range support would allow `UrlSource` and streaming.
+
 ## Final Review (Plan 07b — M7b)
 
 Fresh reviewer over `0547980..ea56520`. No Critical findings.

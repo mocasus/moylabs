@@ -6,36 +6,19 @@ import { tmpdir } from 'node:os';
 import { launchChrome, openScene, startStaticServer } from '@moylabs/engine';
 import { writeModelPage, type SceneModel } from '@moylabs/sdk';
 
-function makeClip(dir: string): void {
+function makeClip(dir: string, colors: string[]): void {
+  const inputs = colors.flatMap((color) => ['-f', 'lavfi', '-i', `color=c=${color}:s=20x20:d=0.5:r=10`]);
+  const filter = colors.map((_, index) => `[${index}:v]`).join('') + `concat=n=${colors.length}:v=1:a=0`;
   execFileSync(
     'ffmpeg',
-    [
-      '-y',
-      '-f',
-      'lavfi',
-      '-i',
-      'color=c=red:s=20x20:d=0.5:r=10',
-      '-f',
-      'lavfi',
-      '-i',
-      'color=c=blue:s=20x20:d=0.5:r=10',
-      '-filter_complex',
-      '[0:v][1:v]concat=n=2:v=1:a=0',
-      '-c:v',
-      'libx264',
-      '-pix_fmt',
-      'yuv420p',
-      '-g',
-      '1',
-      join(dir, 'clip.mp4')
-    ],
+    ['-y', ...inputs, '-filter_complex', filter, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-g', '1', join(dir, 'clip.mp4')],
     { stdio: 'ignore' }
   );
 }
 
-async function withModel(model: SceneModel, clip: boolean) {
+async function withModel(model: SceneModel, colors?: string[]) {
   const dir = mkdtempSync(join(tmpdir(), 'moylabs-video-'));
-  if (clip) makeClip(dir);
+  if (colors) makeClip(dir, colors);
   const modelPath = join(dir, 'scene.model.json');
   writeFileSync(modelPath, JSON.stringify(model));
   writeModelPage(dir, modelPath, 0);
@@ -72,7 +55,7 @@ const MODEL: SceneModel = {
 
 describe('video runtime', () => {
   it('draws the footage frame for the current time', async () => {
-    const scene = await withModel(MODEL, true);
+    const scene = await withModel(MODEL, ['red', 'blue']);
     try {
       const early = await scene.pixel(0.2, 10, 10);
       expect(early[0]).toBeGreaterThan(120);
@@ -86,8 +69,29 @@ describe('video runtime', () => {
     }
   }, 60000);
 
+  it('offsets footage by the layer start', async () => {
+    const model: SceneModel = {
+      ...MODEL,
+      duration: 0.6,
+      layers: [{ ...MODEL.layers[0], start: 0.5 }]
+    };
+    const scene = await withModel(model, ['#ff0000', '#00ff00', '#0000ff']);
+    try {
+      const early = await scene.pixel(0.2, 10, 10); // source 0.7s -> green
+      expect(early[1]).toBeGreaterThan(120);
+      expect(early[0]).toBeLessThan(100);
+      expect(early[2]).toBeLessThan(100);
+
+      const late = await scene.pixel(0.8, 10, 10); // source 1.3s -> blue
+      expect(late[2]).toBeGreaterThan(120);
+      expect(late[0]).toBeLessThan(100);
+    } finally {
+      await scene.close();
+    }
+  }, 60000);
+
   it('renders nothing for missing footage without hanging ready', async () => {
-    const scene = await withModel({ ...MODEL, layers: [{ ...MODEL.layers[0], src: 'missing.mp4' }] }, false);
+    const scene = await withModel({ ...MODEL, layers: [{ ...MODEL.layers[0], src: 'missing.mp4' }] });
     try {
       expect(await scene.pixel(0.2, 10, 10)).toEqual([0, 0, 0]);
     } finally {

@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 
 function mediaBundle(): string | undefined {
   try {
-    return join(dirname(require.resolve('mediabunny')), 'mediabunny.mjs');
+    return join(dirname(require.resolve('mediabunny')), 'mediabunny.min.mjs');
   } catch {
     return undefined;
   }
@@ -27,6 +27,9 @@ const MIME: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
   '.wav': 'audio/wav',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',

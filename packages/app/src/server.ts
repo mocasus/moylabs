@@ -33,7 +33,7 @@ const require = createRequire(import.meta.url);
 
 function mediaBundle(): string | undefined {
   try {
-    return join(dirname(require.resolve('mediabunny')), 'mediabunny.mjs');
+    return join(dirname(require.resolve('mediabunny')), 'mediabunny.min.mjs');
   } catch {
     return undefined;
   }
