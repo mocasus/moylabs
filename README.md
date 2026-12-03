@@ -12,7 +12,7 @@
 
 moylabs turns a project of scene pages into an MP4. Every scene is code; the engine renders it frame by frame in headless Chrome with **WebCodecs** and muxes the result with **ffmpeg**. A visual studio on top of the same scene model is the next milestone.
 
-> **Status: M0–M2a** — the render engine, the scene page contract, and the CLI are working, including parallel scene rendering and H.264/HEVC. The model-first SDK, review viewer, and visual studio are planned in [`docs/superpowers/plans/`](docs/superpowers/plans/).
+> **Status: M0–M2b** — the render engine, the scene page contract, and the CLI are working, including parallel scene rendering, H.264/HEVC, and cached incremental renders (`--only`). The model-first SDK, review viewer, and visual studio are planned in [`docs/superpowers/plans/`](docs/superpowers/plans/).
 
 ## Why
 
@@ -26,6 +26,7 @@ Most video tools either give you a timeline you have to drive by hand, or a code
 - **Multi-scene projects**: scenes are encoded in order and concatenated.
 - **Parallel rendering**: scenes render concurrently with bounded workers while output order follows `project.json`.
 - **H.264 or HEVC**: the codec and level are chosen from resolution and frame rate; unsupported codecs fail with a typed error.
+- **Incremental renders**: a content-addressed cache reuses unchanged scene parts; `--only` re-renders just the scenes you name.
 - **1080p ready**: level selection covers 720p, 1080p30, 1080p60, and 4K30.
 - **Honest failures**: odd canvas sizes, missing audio, page errors, missing binaries, and timeouts each get a typed error.
 - **Cross-platform**: Windows, macOS, and Linux in CI.
@@ -61,7 +62,7 @@ npm run moylabs -- video example/scenes/01-title.html out/title.mp4 --fps 30 --s
 | `moylabs new <folder>` | Create a sample project |
 | `moylabs doctor` | Check Node, Chrome, ffmpeg, and ffprobe |
 
-Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel`, `--codec`, `--bitrate`.
+Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel`, `--codec`, `--bitrate`, `--only`.
 
 ## Page contract
 
@@ -144,7 +145,8 @@ TDD is the default: write the failing test, watch it fail, implement, watch it p
 |---|---|
 | **M0–M1** | Foundation + render MVP (done) |
 | **M2a** | Parallel workers + H.264/HEVC (done) |
-| M2b | Transitions, `--only`, frame cache, ProRes 4444 |
+| **M2b** | Frame cache + `--only` (done) |
+| M2c | Transitions, ProRes 4444 |
 | M3 | Review viewer: timeline, frame notes, live reload, history, export |
 | M4 | Model-first scene SDK (`defineScene`) |
 | M5 | **Visual studio** — inspector, timeline editing, canvas handles |

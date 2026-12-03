@@ -8,7 +8,9 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 
 **M0–M1 shipped**: the render engine, the frozen scene page contract, the CLI (`render`, `video`, `stills`, `events`, `new`, `doctor`), 3-OS CI, and a green test suite.
 
-**M2a shipped**: bounded parallel scene rendering, a validated `RenderConfig`, and H.264/HEVC selection with capability gating. Not yet published to npm.
+**M2a shipped**: bounded parallel scene rendering, a validated `RenderConfig`, and H.264/HEVC selection with capability gating.
+
+**M2b shipped**: a content-addressed scene cache and `--only` re-renders. Not yet published to npm.
 
 ## Milestones
 
@@ -16,8 +18,9 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 |---|---|---|---|
 | M0 | Foundation | npm workspace, TypeScript strict, Vitest + Playwright, CI | 01 |
 | M1 | Render MVP | `project.json`, page contract, headless Chrome, WebCodecs, ffmpeg, CLI | 01 |
-| M2a | Render scale-out | Parallel workers, H.264/HEVC selection | 02 |
-| M2b | Render polish | Transitions, `--only`, frame cache, ProRes 4444 | 02b |
+| M2a | Render scale-out | Parallel workers, H.264/HEVC selection (done) | 02 |
+| M2b | Incremental render | Frame cache + `--only` (done) | 02b |
+| M2c | Render polish | Transitions, ProRes 4444 | 02c |
 | M3 | Viewer parity | Local server, timeline + audio, frame notes → `selection.json`, live reload, history, export | 03 |
 | M4 | Scene model + SDK | `defineScene`, layers, keyframes, compile to contract, freeform import | 04 |
 | M5 | **Studio v1** | Inspector, timeline editing, canvas drag/resize/rotate, keyframes, undo/redo | 05 |

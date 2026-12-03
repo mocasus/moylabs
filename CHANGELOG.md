@@ -11,6 +11,8 @@ All notable changes to moylabs are recorded here.
 - HEVC encoding alongside H.264, with `isConfigSupported` gating and `UnsupportedCodecError`.
 - HEVC muxing (`hevc` demuxer + `hvc1` tag).
 - CLI flags `--parallel`, `--codec`, `--bitrate`.
+- A content-addressed scene cache under `<project>/.moylabs/cache` and `--only` re-renders.
+- `renderCommand` reports which scenes were rendered vs reused.
 
 ## [0.1.0] — 2026-12-03
 

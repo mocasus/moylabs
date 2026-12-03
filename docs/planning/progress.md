@@ -3,7 +3,7 @@
 ## Session: 2026-12-03
 
 ### Current Status
-- **Phase:** M2a complete (parallel render + H.264/HEVC); M2b next
+- **Phase:** M2b complete (cache + `--only`); M2c next
 - **Started:** 2026-12-03
 
 ### Actions Taken
@@ -26,8 +26,8 @@
 |------|----------|--------|--------|
 | Planning file format | Valid 7 phases | Valid (7 phases) | pass |
 | Typecheck | No errors | No errors | pass |
-| Unit tests | All pass | 38 passed | pass |
-| Integration tests | All pass | 21 passed | pass |
+| Unit tests | All pass | 48 passed | pass |
+| Integration tests | All pass | 23 passed | pass |
 | Example render | 320x180, 30 frames, audio | matched | pass |
 
 ## Final Review (M0–M1)
@@ -78,7 +78,16 @@ Not started. Awaiting plan review + execution-method choice.
 | Where am I going? | M2–M5, M6–M9, M10–M11 |
 | What's the goal? | Full motlab parity + model-first visual studio in `moylabs` |
 | What have I learned? | See `findings.md`; H.264 needs level 4.0 at 1080p, and WebCodecs requires a secure localhost context |
-| What have I done? | M0–M1 + M2a, 58 tests green, 3-OS CI |
+| What have I done? | M0–M2b, 71 tests green, 3-OS CI |
+
+## Execution Ledger (Plan 02b — M2b)
+
+- Task 1: complete — `only` is normalized to unique positive scene numbers (`config.test.ts` 6 passed).
+- Task 2: complete — content-addressed cache with atomic part/manifest writes and usability checks (`cache.test.ts` 7 passed).
+- Task 3: complete — render plans cached vs missing scenes, stores rendered parts, and returns `{ out, rendered, reused }` (`render-cache.int.test.ts` 2 passed).
+- Task 4: complete — `--only 2,3` is forwarded as `[2, 3]` (`render-args.test.ts` 2 passed).
+- Suite: `npm run typecheck` clean; `npm test` → 48 passed; `npm run test:int` → 23 passed.
+- Ruling: `--only` on a cold cache renders missing scenes too, so the output is always complete. Cost if wrong: a cold `--only` render does more work than a literal reading of "only" suggests.
 
 ## Execution Ledger (Plan 02 — M2a)
 
