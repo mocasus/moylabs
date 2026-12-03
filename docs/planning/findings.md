@@ -113,6 +113,12 @@
 - **M10c** extends `bench` with `--width/--height/--frames` and adds `npm run publish:check` (`npm pack --dry-run` in publish order); it never uploads.
 - **M11** is a dependency-free static landing page in `site/` served by `npm run site`; reveal animations are gated behind a `js` class and content is visible without JavaScript.
 
+### M2c / Pages decisions
+
+- **ProRes 4444** cannot be encoded by WebCodecs in Chrome, so it uses a second path: capture each frame as PNG from the page (`canvas.toDataURL`) and let ffmpeg encode `prores_ks` profile 4444 with `yuva444p10le` (alpha). The default output is `.mov`; ProRes bypasses the H.264 scene cache.
+- **Layer transitions v1** are fades: `fadeIn`/`fadeOut` seconds adjust layer opacity around `timing.in`/`timing.out`, so the studio and renderer share them. Cross-scene/glsl transitions are not implemented.
+- **GitHub Pages** serves `site/` with relative asset paths and `.nojekyll`; `.github/workflows/pages.yml` uses `upload-pages-artifact`/`deploy-pages` with the `github-pages` environment. Pages must be set to "GitHub Actions" in repo settings.
+
 ## Issues Encountered
 
 | Issue | Resolution |

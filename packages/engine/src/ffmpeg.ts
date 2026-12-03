@@ -137,7 +137,14 @@ export async function probe(
     child.on('close', (code) => (code === 0 ? done(out) : fail(new Error(`ffprobe exited ${code}`))));
   });
   const parsed = JSON.parse(json) as {
-    streams: { codec_type: string; codec_name?: string; width?: number; height?: number; nb_frames?: string }[];
+    streams: {
+      codec_type: string;
+      codec_name?: string;
+      width?: number;
+      height?: number;
+      nb_frames?: string;
+      pix_fmt?: string;
+    }[];
   };
   const video = parsed.streams.find((s) => s.codec_type === 'video');
   return {
@@ -145,6 +152,7 @@ export async function probe(
     width: video?.width ?? 0,
     height: video?.height ?? 0,
     frames: Number(video?.nb_frames ?? 0),
-    hasAudio: parsed.streams.some((s) => s.codec_type === 'audio')
+    hasAudio: parsed.streams.some((s) => s.codec_type === 'audio'),
+    pixFmt: video?.pix_fmt ?? ''
   };
 }

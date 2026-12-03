@@ -24,11 +24,13 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 
 **M8 in progress**: M8a shipped — beat detection (`moylabs beats`). M8b shipped — SRT captions (`moylabs captions`) and pause removal (`moylabs cut`). The depth/matte/tracking/Blender adapters (M8c) remain.
 
+**M2c in progress**: layer fade transitions and ProRes 4444 (alpha, `.mov`) shipped; cross-scene/glsl transitions remain.
+
 **M9 shipped**: `moylabs-assets` (2D/3D/Blender) and `moylabs-styles` (named looks); `setup` installs all three skills.
 
 **M10 in progress**: `setup`, `update`, `uninstall`, `bench` (with size/frames), `publish:check`, and the `tsup` package builds shipped. Actual npm publishing remains.
 
-**M11 shipped**: a dependency-free `moylabs.dev` landing site in `site/` (`npm run site`).
+**M11 shipped**: a dependency-free `moylabs.dev` landing site in `site/` (`npm run site`), deployed to GitHub Pages by `.github/workflows/pages.yml`.
 
 ## Milestones
 

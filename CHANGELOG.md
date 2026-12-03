@@ -36,7 +36,9 @@ All notable changes to moylabs are recorded here.
 - `moylabs depth` / `matte` / `track`: run a local external tool with `{in}`/`{out}` placeholders (or `MOYLABS_DEPTH_TOOL`, `MOYLABS_MATTE_TOOL`, `MOYLABS_TRACK_TOOL`).
 - `moylabs-assets` and `moylabs-styles` skills; `moylabs setup` now installs all three skills.
 - `moylabs bench` accepts `--width`, `--height`, and `--frames`; `npm run publish:check` validates every package tarball in publish order.
-- `site/`: a dependency-free `moylabs.dev` landing page, served by `npm run site`.
+- `site/`: a dependency-free `moylabs.dev` landing page, served by `npm run site` and deployed to GitHub Pages by `.github/workflows/pages.yml`.
+- `--codec prores4444`: captures PNG frames from the scene page and encodes with ffmpeg `prores_ks` profile 4444 (`yuva444p10le`, alpha); default output is `out/video.mov`.
+- Layer fades: `fadeIn` / `fadeOut` seconds on any layer, applied around `timing.in`/`timing.out`.
 
 ## [0.1.0] — 2026-12-03
 

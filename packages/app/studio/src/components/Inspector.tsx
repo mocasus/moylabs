@@ -190,6 +190,18 @@ export function Inspector() {
             value={layer.timing?.out}
             onChange={(value) => setTiming(layer.id, { out: value })}
           />
+          <NumberField
+            label="Fade in"
+            testId="prop-fade-in"
+            value={layer.fadeIn}
+            onChange={(value) => updateLayer(layer.id, { fadeIn: Math.max(0, value) })}
+          />
+          <NumberField
+            label="Fade out"
+            testId="prop-fade-out"
+            value={layer.fadeOut}
+            onChange={(value) => updateLayer(layer.id, { fadeOut: Math.max(0, value) })}
+          />
         </>
       )}
     </section>

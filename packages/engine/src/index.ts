@@ -8,3 +8,4 @@ export * from './pool';
 export * from './cache';
 export * from './wav';
 export * from './beats';
+export * from './capture';

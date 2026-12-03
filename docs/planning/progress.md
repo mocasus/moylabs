@@ -197,6 +197,13 @@ Not started. Awaiting plan review + execution-method choice.
 - **M11**: `site/` landing page (`index.html`, `styles.css`, `main.js`) + `scripts/serve-site.mjs` + `npm run site`; `site.test.ts` → 3 passed. Screenshots verified desktop (1280) and mobile (390); reveal is JS-gated so content is visible without JS.
 - Suite: `npm run typecheck` clean; `npm test` → 132 passed; `npm run test:int` → 62 passed.
 
+## Execution Ledger (M2c + Pages)
+
+- **ProRes 4444**: `packages/engine/src/capture.ts` captures PNG frames and `encodeProresFrames` writes `prores_ks` 4444 `yuva444p10le`; `render` has a ProRes branch (default `out/video.mov`, cache bypassed). `probe` now returns `pixFmt`. `render-prores.int.test.ts` → 1 passed (prores, 320×180, 30 frames, `yuva444p*`).
+- **Layer fades**: `fadeIn`/`fadeOut` on layers (schema + runtime) around `timing.in`/`timing.out`; studio inspector fields; `render-fade.int.test.ts` → 2 passed.
+- **GitHub Pages**: relative asset paths, `site/.nojekyll`, `.github/workflows/pages.yml`; `site.test.ts` → 3 passed.
+- Suite: `npm run typecheck` clean; `npm test` → 132 passed; `npm run test:int` → 65 passed.
+
 ## Final Review (Plan 08 — M8a)
 
 - **Critical — the detector emitted a beat every `minGap` for any sustained/steady/noisy audio.** On the bundled steady tone it reported 5 beats / 500 BPM. Rewrote `detectBeats` as onset flux (per-frame rise over a 50 ms local mean) and fixed the even-count BPM median. `example/audio/click.wav` now yields 1 beat / `bpm: null`. Added a steady-tone regression test (RED→GREEN).

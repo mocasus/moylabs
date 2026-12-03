@@ -48,7 +48,7 @@ Phases 4 and M2a–M9 complete; M10 in progress (publish pending); M11 complete.
 
 - [x] M2a render scale-out: parallel workers, H.264/HEVC, `RenderConfig`
 - [x] M2b incremental render: content-addressed cache + `--only`
-- [ ] M2c render polish: transitions, ProRes 4444
+- [ ] M2c render polish: layer fades + ProRes 4444 shipped; cross-scene/glsl transitions pending
 - [x] M3 review viewer: scene preview, playback, marks → `selection.json`, live reload, export
 - [x] M4 model-first scene SDK: layers, keyframes, compiled `renderAt(t)` page
 - [x] M5 studio v1: inspector, timeline editing, canvas handles, keyframes, undo/redo

@@ -41,6 +41,8 @@ export interface Layer {
   frameRate?: number;
   columns?: number;
   start?: number;
+  fadeIn?: number;
+  fadeOut?: number;
   timing?: Timing;
   keyframes?: Record<string, Keyframe[]>;
   children?: Layer[];
@@ -121,6 +123,8 @@ const LayerSchema: z.ZodType<Layer> = z.lazy(() =>
     frameRate: z.number().positive().optional(),
     columns: z.number().int().positive().optional(),
     start: z.number().optional(),
+    fadeIn: z.number().min(0).optional(),
+    fadeOut: z.number().min(0).optional(),
     timing: TimingSchema.optional(),
     keyframes: z.record(z.string(), z.array(KeyframeSchema)).optional(),
     children: z.array(LayerSchema).optional()

@@ -107,6 +107,13 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
     var scale = prop(layer, 'scale', t, 1);
     var rotation = prop(layer, 'rotation', t, 0);
     var opacity = prop(layer, 'opacity', t, 1);
+    if (layer.fadeIn) {
+      var fadeStart = timing.in !== undefined ? timing.in : 0;
+      opacity *= Math.min(1, Math.max(0, (t - fadeStart) / layer.fadeIn));
+    }
+    if (layer.fadeOut && timing.out !== undefined) {
+      opacity *= Math.min(1, Math.max(0, (timing.out - t) / layer.fadeOut));
+    }
     var w = layer.width || 0;
     var h = layer.height || 0;
     ctx.save();

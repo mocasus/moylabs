@@ -11,6 +11,7 @@ import {
   muxEncoded,
   muxVideoWithAudio,
   concatParts,
+  captureProres,
   mapConcurrent,
   sceneKey,
   readManifest,
@@ -54,8 +55,56 @@ export async function renderCommand(args: RenderArgs, io: CliIO): Promise<Render
     only: args.only
   });
   if (config.codec === 'prores4444') {
-    throw new Error('prores4444 is not available yet; use h264 or hevc.');
+    const out = args.out ? resolve(args.out) : join(projectDir, 'out', 'video.mov');
+    mkdirSync(dirname(out), { recursive: true });
+    const proresDir = mkdtempSync(join(tmpdir(), 'moylabs-prores-'));
+    let proresServer: Awaited<ReturnType<typeof startStaticServer>> | undefined;
+    try {
+      proresServer = await startStaticServer(projectDir, { port: 0 });
+      const rendered = await mapConcurrent(scenes, config.parallel, async (scene) => {
+        const session = await launchChrome({ chromePath: args.chromePath });
+        try {
+          const pagePath =
+            scene.kind === 'model' ? writeModelPage(projectDir, scene.path, scene.index) : scene.path;
+          const rel = relative(projectDir, pagePath).split(/[\\/]/).map(encodeURIComponent).join('/');
+          io.out(`Scene ${scene.index + 1}/${scenes.length}: ${scene.path}`);
+          const handle = await openScene(session, `${proresServer!.url}/${rel}`, { scale: config.scale });
+          const frames = Math.max(1, Math.round(handle.total * config.fps));
+          const dir = join(proresDir, `scene-${scene.index}`);
+          mkdirSync(dir, { recursive: true });
+          const part = await captureProres(handle, { fps: config.fps, frames, dir });
+          return { index: scene.index, ...part };
+        } finally {
+          await session.close();
+        }
+      });
+
+      const ordered = [...rendered].sort((a, b) => a.index - b.index);
+      const first = ordered[0];
+      for (const item of ordered) {
+        if (item.width !== first.width || item.height !== first.height) {
+          throw new Error(
+            `All scenes must have the same width and height: scene 1 is ${first.width}x${first.height}, scene ${item.index + 1} is ${item.width}x${item.height}`
+          );
+        }
+      }
+
+      const parts = ordered.map((item) => item.path);
+      if (parts.length === 1) {
+        await muxVideoWithAudio(parts[0], audio, out);
+      } else {
+        const joined = join(proresDir, 'joined.mov');
+        await concatParts(parts, joined);
+        await muxVideoWithAudio(joined, audio, out);
+      }
+      io.out(`Wrote ${out}`);
+      return { out, rendered: scenes.map((scene) => scene.index + 1), reused: [] };
+    } finally {
+      await proresServer?.close();
+      rmSync(proresDir, { recursive: true, force: true });
+    }
   }
+
   const out = args.out ? resolve(args.out) : join(projectDir, 'out', 'video.mp4');
   mkdirSync(dirname(out), { recursive: true });
 

@@ -104,7 +104,7 @@ npm run moylabs -- studio demo
 | `moylabs bench` | Render a small benchmark and report FPS |
 | `moylabs doctor` | Check Node, Chrome, ffmpeg, and ffprobe |
 
-Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel`, `--codec` (`h264`|`hevc`), `--bitrate`, `--only`.
+Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel`, `--codec` (`h264`|`hevc`|`prores4444`), `--bitrate`, `--only`. ProRes 4444 captures PNG frames and writes an alpha-capable `.mov` (default `out/video.mov`).
 
 Analyze a track for beat-synced scenes:
 
@@ -181,7 +181,7 @@ A model scene is structured JSON that the SDK compiles to the `renderAt(t)` cont
 }
 ```
 
-Layers support transforms (`x`, `y`, `scale`, `rotation`, `opacity`), timing (`in`/`out`), and numeric keyframes. Layer types are `rect`, `ellipse`, `text`, `image`, `sprite`, `video`, and `group`. See [`example/model/hello.model.json`](example/model/hello.model.json).
+Layers support transforms (`x`, `y`, `scale`, `rotation`, `opacity`), timing (`in`/`out`), fades (`fadeIn`/`fadeOut` seconds), and numeric keyframes. Layer types are `rect`, `ellipse`, `text`, `image`, `sprite`, `video`, and `group`. See [`example/model/hello.model.json`](example/model/hello.model.json).
 
 **Sprite** — play a frame from a sheet:
 
@@ -297,7 +297,7 @@ TDD is the default: write the failing test, watch it fail, implement, watch it p
 | M0–M1 | Foundation + render MVP | done |
 | M2a | Parallel workers + H.264/HEVC | done |
 | M2b | Frame cache + `--only` | done |
-| M2c | Transitions, ProRes 4444 | planned |
+| M2c | Layer fades, ProRes 4444; cross-scene transitions | in progress (fades + ProRes done) |
 | M3 | Review viewer: notes, live reload, export | done |
 | M4 | Model-first scene SDK | done |
 | M5 | Visual studio: inspector, timeline, canvas | done |
@@ -317,6 +317,8 @@ Full detail: [`ROADMAP.md`](ROADMAP.md) · [`docs/superpowers/plans/`](docs/supe
 ```bash
 npm run site
 ```
+
+It deploys to GitHub Pages from [`.github/workflows/pages.yml`](.github/workflows/pages.yml) at <https://mocasus.github.io/moylabs/>. Enable **Pages → Source: GitHub Actions** in the repository settings once.
 
 ## Documentation
 
