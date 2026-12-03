@@ -1,0 +1,12 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+  window.TOTAL = 1;
+  window.ready = Promise.resolve();
+  window.renderAt = (t) => {
+    const ctx = document.getElementById('c').getContext('2d');
+    ctx.fillStyle = '#F4F2ED';
+    ctx.fillRect(0, 0, 1920, 1080);
+    ctx.fillStyle = '#2C6FE0';
+    ctx.fillRect(0, 0, 1920 * (t % 1), 60);
+  };
+</script></body></html>

@@ -14,10 +14,18 @@ export interface EncodedVideo {
   data: Uint8Array;
 }
 
+function avcCodec(width: number, height: number): string {
+  const macroblocks = Math.ceil(width / 16) * Math.ceil(height / 16);
+  if (macroblocks <= 3600) return 'avc1.42001f';
+  if (macroblocks <= 8192) return 'avc1.420028';
+  return 'avc1.420033';
+}
+
 export async function encodeSceneToH264(scene: SceneHandle, opts: EncodeOptions): Promise<EncodedVideo> {
   const frames = Math.max(1, Math.round(scene.total * opts.fps));
+  const codec = avcCodec(scene.width, scene.height);
   const base64Chunks = await scene.page.evaluate(
-    async ({ frames, fps, bitrate }) => {
+    async ({ frames, fps, bitrate, codec }) => {
       const EncoderCtor = (window as any).VideoEncoder;
       const FrameCtor = (window as any).VideoFrame;
       if (!EncoderCtor || !FrameCtor) throw new Error('WebCodecs is not available on this page');
@@ -39,7 +47,7 @@ export async function encodeSceneToH264(scene: SceneHandle, opts: EncodeOptions)
         }
       });
       encoder.configure({
-        codec: 'avc1.42001f',
+        codec,
         width: canvas.width,
         height: canvas.height,
         bitrate: bitrate ?? 6_000_000,
@@ -61,7 +69,7 @@ export async function encodeSceneToH264(scene: SceneHandle, opts: EncodeOptions)
       encoder.close();
       return out;
     },
-    { frames, fps: opts.fps, bitrate: opts.bitrate }
+    { frames, fps: opts.fps, bitrate: opts.bitrate, codec }
   );
 
   const chunks = base64Chunks.map((b) => Buffer.from(b, 'base64'));
