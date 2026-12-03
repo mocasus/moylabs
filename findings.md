@@ -1,0 +1,76 @@
+﻿# Findings & Decisions
+
+## Requirements
+
+- Build `moylabs` as a repo comparable to `staryone/motlab` + `motlab.dev`.
+- **Full feature parity** with motlab.
+- **Differentiator:** improve/polish capabilities motlab does not have. Chosen direction: a **visual studio on top of code**.
+- Repo name: `moylabs`.
+- Must follow: requirements analysis → brainstorming → architecture → detailed implementation plan → TDD → planning-with-files → no implementation until planning is complete.
+- Local-first; no cloud backend in v1; website after engine parity.
+
+## Research Findings
+
+### Reference product (motlab, v1.0.0)
+
+- **Engine:** every scene is a plain HTML page with `<canvas id="c">`, `window.renderAt(t)`, `window.TOTAL`, `window.ready`. The viewer and renderer inject `src/page/runtime.js` and drive `renderAt`.
+- **Render pipeline:** headless Chrome per scene, frames encoded in-page with WebCodecs `VideoEncoder`, 3 scenes in parallel, then ffmpeg joins parts, sets color tags, and muxes audio. No screenshots piped to ffmpeg.
+- **Project format:** `project.json` = `{ fps, scenes: string[], audio: [{ file, start, volume }], qp?, codec? }`. Example scene files are `example/scenes/01-judul.html` etc.
+- **CLI commands:** `render`, `new`, `start`, `edit`, `stop`/`restart`, `working`, `history`, `stills`, `video`, `events`, `depth`, `matte`, `help`, `version`, `doctor`, `setup`, `update`, `uninstall`.
+- **Page contract:** `<canvas id="c">` (even dimensions), `renderAt(t)` (may be async), `TOTAL`, `ready`; optional `EVENTS`, `?t=`, `?scale=`, `window.SCENE_START`.
+- **Viewer:** local server `http://127.0.0.1:4173`, iframes of the real pages, WebAudio, timeline zoom/step, marks (click/box/pencil/range) saved to `selection.json` with images, live reload on save, `working` status, history/versions, export 720p–4K/ProRes 4444.
+- **Skills:** `motlab` (build scenes from references), `motlab-assets` (2D/3D/Blender kits), `motlab-styles` (looks). Python scripts + Blender optional.
+- **Advanced media:** footage via Mediabunny, camera, comp (light/grain), sprites, depth (Depth Anything V2), matte (SAM 2.1), tracking, Blender camera solve, beats, cut pauses/captions.
+- **Scale/reference numbers:** 96 commits, 675 stars; `src/editor.html` is 169 KB; `package.json` has one runtime dep (`mediabunny`); tests use `node --test`; CI on Ubuntu/Windows/macOS.
+- **motlab roadmap (so we don't chase near-term items):** marks on footage, render on your own machine, viewer on phone via Tailscale/Cloudflare Tunnel.
+
+### Gaps in motlab (the product opportunity)
+
+- Viewer is **review-only**; no timeline authoring, property inspector, drag/resize layers, or visual keyframes.
+- Source of truth is freeform code; non-coders cannot edit.
+- No AI image/video generation (deliberate philosophy).
+- Render is local only; cloud "Studio" is a waitlist.
+- Collaboration is local; no cloud comments/approvals/multiplayer.
+- No plugin SDK/marketplace.
+- Plain JavaScript, monolithic editor HTML.
+
+## Technical Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| Model-first authoring: `scene.model.json` + optional `scene.ts` | JSON round-trips safely; code keeps logic; studio never parses TS. |
+| SDK compiles model → frozen `renderAt(t)` contract | One renderer for studio preview, viewer, and engine; motlab projects still render. |
+| Freeform `.html` scenes supported read-only in studio | Preserves parity and gives an escape hatch for arbitrary canvas logic. |
+| npm workspaces + `tsx` (no build in M0–M1) | pnpm is absent; npm 11 workspaces are built-in; ship the first milestone fast. |
+| Playwright for Chrome control | Reliable navigation/evaluate/timeout handling and testable from Vitest. |
+| Raw Annex-B H.264 → ffmpeg mux (MVP) | Fewer moving parts than an in-page MP4 muxer; matches a proven fallback. |
+| Vitest (unit) + Playwright-driven integration tests | Fast feedback for pure logic; real-browser assertions for render correctness. |
+| One detailed plan per milestone | Each plan ships working software; plans stay reviewable and current. |
+| MIT OR Apache-2.0 | Matches motlab; permissive and dual-friendly. |
+| Website `moylabs.dev` in M11 | Engine parity is the priority. |
+
+## Issues Encountered
+
+| Issue | Resolution |
+|-------|------------|
+| `pnpm` is not installed (only npm 11, corepack 0.34.6). | Use npm workspaces; removed pnpm from spec/roadmap. |
+| Working directory is a cluttered home folder and not a git repo. | Created an isolated `moylabs/` project folder and initialized git there. |
+| The original plan used `pnpm` in design/roadmap text. | Rewrote those lines to npm workspaces for consistency. |
+
+## Resources
+
+- motlab repo: https://github.com/staryone/motlab
+- motlab site: https://motlab.dev
+- motlab CLI/page contract: https://raw.githubusercontent.com/staryone/motlab/main/docs/cli.md
+- motlab roadmap: https://raw.githubusercontent.com/staryone/motlab/main/ROADMAP.md
+- motlab project example: https://raw.githubusercontent.com/staryone/motlab/main/example/project.json
+- WebCodecs `VideoEncoder`: https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder
+- Playwright: https://playwright.dev/docs/api/class-playwright
+- ffmpeg concat demuxer: https://ffmpeg.org/ffmpeg-formats.html#concat
+- Vitest: https://vitest.dev/
+
+## Visual/Browser Findings
+
+- `motlab.dev` presents a three-step loop: **Write → Review → Export**, an in-page code sample (`hero.js`) with `renderAt(t)`, a scrubbable timeline mock, and a "drag a box / pencil / range" review interaction.
+- The site says "motlab Studio — Coming soon" with an email waitlist, confirming the visual/cloud studio is unshipped territory.
+- Design language: cream/ink/blue palette, Syne/Instrument Sans/JetBrains Mono fonts, minimal editorial layout; a mascot ("Motty").

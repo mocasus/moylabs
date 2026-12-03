@@ -1,0 +1,101 @@
+﻿# Task Plan: moylabs — video-as-code engine + visual studio
+
+## Goal
+
+Build `moylabs`, a local-first video engine achieving full motlab feature parity while adding a model-first visual studio, shipped in milestone-sized plans with TDD.
+
+## Next Step
+
+User reviews `docs/superpowers/plans/2026-12-03-moylabs-01-foundation-engine.md` and chooses an execution method (subagent-driven vs native). Then execute Task 1 (workspace scaffold + CLI skeleton).
+
+## Current Phase
+
+Phase 3 complete; Phase 4 (Foundation & Render MVP) begins after plan review.
+
+## Phases
+
+### Phase 1: Requirements & Discovery
+
+- [x] Capture the reference product (motlab repo + site + roadmap)
+- [x] Confirm intent: full parity + visual studio differentiator
+- [x] Record requirements, constraints, and gaps in findings.md
+- **Status:** complete
+
+### Phase 2: Design & Architecture
+
+- [x] Compare authoring approaches (model-first vs code-first AST vs IR+codegen)
+- [x] Choose model-first authoring
+- [x] Write and approve `docs/superpowers/specs/2026-12-03-moylabs-design.md`
+- **Status:** complete
+
+### Phase 3: Detailed Planning
+
+- [x] Write master roadmap with parity matrix and milestone acceptance
+- [x] Write task-by-task TDD plan for M0–M1
+- [x] Initialize planning files and record decisions
+- **Status:** complete
+
+### Phase 4: Foundation & Render MVP (M0–M1)
+
+- [ ] Scaffold npm workspace, TypeScript, Vitest, Playwright, CLI skeleton
+- [ ] Project schema, scene/audio resolution
+- [ ] Static server, Chrome driver, runtime, WebCodecs encoder, ffmpeg muxer
+- [ ] CLI `video`, `stills`, `events`, `render`, `new`, `doctor`
+- [ ] Failure-mode + determinism tests, 3-OS CI
+- **Status:** pending
+
+### Phase 5: Model, Viewer, Studio (M2–M5)
+
+- [ ] M2 render scale-out: multi-scene concat, transitions, parallel workers, codecs, cache
+- [ ] M3 viewer parity: timeline, marks → selection.json, live reload, history, export
+- [ ] M4 scene model + SDK + compile to contract + freeform import
+- [ ] M5 studio v1: inspector, timeline editing, canvas handles, keyframes, undo/redo
+- **Status:** pending
+
+### Phase 6: Skill, Media, Assets (M6–M9)
+
+- [ ] M6 `moylabs` agent skill + motlab project import
+- [ ] M7 footage, camera, comp, sprite
+- [ ] M8 depth, beats, cut/captions, matte, tracking, Blender solve
+- [ ] M9 `moylabs-assets` and `moylabs-styles`
+- **Status:** pending
+
+### Phase 7: Distribution, Docs, Website (M10–M11)
+
+- [ ] M10 setup/doctor/update/uninstall, npm publish, 3-OS CI, docs, example, bench
+- [ ] M11 `moylabs.dev` marketing site
+- [ ] Verify parity matrix is fully green
+- **Status:** pending
+
+## Key Questions
+
+1. ~~Do we clone motlab or build a differentiated product?~~ → Differentiated: full parity + visual studio. (answered)
+2. ~~What is the authoring source of truth?~~ → Model-first (`scene.model.json` + optional `scene.ts`). (answered)
+3. Should the marketing website ship with v1? → Decided: after engine parity (M11).
+4. Which execution method for plans? → pending user choice.
+
+## Decisions Made
+
+| Decision | Rationale |
+|----------|-----------|
+| Full parity + model-first visual studio | User's explicit direction; studio is the differentiator motlab lacks. |
+| Model-first (JSON model + SDK compile) | Safe round-trip, one renderer, agent + studio share the model, parity preserved. |
+| npm workspaces instead of pnpm | pnpm is not installed; npm 11 workspaces avoid extra global setup. |
+| Dev runs via `tsx`; no build in M0–M1 | Keeps the first milestone small; `tsup`/publish deferred to M10. |
+| Playwright for Chrome control | Robust browser automation and testable from Vitest. |
+| Raw Annex-B H.264 + ffmpeg mux for MVP | Lower risk than an in-page MP4 muxer; in-page muxer is an optional later path. |
+| Studio local-first, no backend | Cloud was explicitly not chosen; keeps v1 feasible. |
+| One detailed plan per milestone | Writing-plans scope check; each plan ships working, testable software. |
+
+## Errors Encountered
+
+| Error | Attempt | Resolution |
+|-------|---------|------------|
+| `pnpm` not recognized on this machine | 1 | Switched the workspace tool to npm workspaces; no global install needed. |
+| PowerShell `Set-Content` mangled UTF-8 arrows/dashes in docs | 1 | Repaired the encoding and switched to the edit/write tools for all doc edits. |
+
+## Notes
+
+- Re-read the goal and Next Step before major decisions.
+- Do not start M(n+1) until M(n) acceptance criteria pass.
+- Keep `findings.md` current with research; keep `progress.md` current with actions and test results.
