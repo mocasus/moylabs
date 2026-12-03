@@ -20,10 +20,14 @@ describe('site', () => {
     for (const id of ['why', 'studio', 'cli', 'skills', 'roadmap', 'start']) {
       expect(html).toContain(`id="${id}"`);
     }
-    expect(html).toContain('href="/styles.css"');
-    expect(html).toContain('src="/main.js"');
+    expect(html).toContain('href="styles.css"');
+    expect(html).toContain('src="main.js"');
     expect(html).not.toMatch(/<link[^>]+href="https?:/);
     expect(html).not.toMatch(/<script[^>]+src="https?:/);
+    expect(existsSync(join(site, '.nojekyll'))).toBe(true);
+    const pages = readFileSync(join(root, '.github', 'workflows', 'pages.yml'), 'utf8');
+    expect(pages).toContain('upload-pages-artifact');
+    expect(pages).toContain('path: site');
   });
 
   it('keeps the stylesheet substantive', () => {

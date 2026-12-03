@@ -85,6 +85,27 @@ export async function muxVideoWithAudio(videoPath: string, audio: Audio[], out: 
   await run('ffmpeg', args);
 }
 
+export async function encodeProresFrames(pattern: string, fps: number, out: string): Promise<void> {
+  await run('ffmpeg', [
+    '-y',
+    '-framerate',
+    String(fps),
+    '-i',
+    pattern,
+    '-c:v',
+    'prores_ks',
+    '-profile:v',
+    '4444',
+    '-pix_fmt',
+    'yuva444p10le',
+    '-vendor',
+    'apl0',
+    '-movflags',
+    '+faststart',
+    out
+  ]);
+}
+
 export async function concatParts(parts: string[], out: string): Promise<void> {
   const dir = mkdtempSync(join(tmpdir(), 'moylabs-concat-'));
   const list = join(dir, 'list.txt');
@@ -94,8 +115,16 @@ export async function concatParts(parts: string[], out: string): Promise<void> {
 
 export async function probe(
   file: string
-): Promise<{ codec: string; width: number; height: number; frames: number; hasAudio: boolean }> {
-  const args = ['-v', 'error', '-show_entries', 'stream=codec_type,codec_name,width,height,nb_frames', '-of', 'json', file];
+): Promise<{ codec: string; width: number; height: number; frames: number; hasAudio: boolean; pixFmt: string }> {
+  const args = [
+    '-v',
+    'error',
+    '-show_entries',
+    'stream=codec_type,codec_name,width,height,nb_frames,pix_fmt',
+    '-of',
+    'json',
+    file
+  ];
   const json = await new Promise<string>((done, fail) => {
     const child = spawn('ffprobe', args);
     let out = '';
