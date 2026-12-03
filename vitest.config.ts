@@ -1,0 +1,18 @@
+import { defineConfig } from 'vitest/config';
+import { fileURLToPath } from 'node:url';
+
+const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@moylabs/core': r('./packages/core/src/index.ts'),
+      '@moylabs/engine': r('./packages/engine/src/index.ts')
+    }
+  },
+  test: {
+    environment: 'node',
+    include: ['packages/*/test/**/*.test.ts'],
+    exclude: ['**/*.int.test.ts', '**/node_modules/**']
+  }
+});
