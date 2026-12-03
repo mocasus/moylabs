@@ -5,7 +5,7 @@ import {
   type LayerType,
   type SceneModel,
   type Timing
-} from '@moylabs/sdk';
+} from '@moylabs/sdk/browser';
 
 export type KeyframeProp = 'x' | 'y' | 'scale' | 'rotation' | 'opacity';
 

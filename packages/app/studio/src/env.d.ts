@@ -1,3 +1,5 @@
+import type { StudioStore } from '../../src/studio-store';
+
 export {};
 
 declare global {
@@ -6,5 +8,6 @@ declare global {
       preload(model: unknown): Promise<void>;
       render(model: unknown, t: number): void;
     };
+    __moylabsStudio?: StudioStore;
   }
 }

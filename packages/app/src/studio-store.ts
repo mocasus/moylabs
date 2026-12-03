@@ -1,5 +1,5 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import type { Layer, LayerType, SceneModel, Timing } from '@moylabs/sdk';
+import type { Layer, LayerType, SceneModel, Timing } from '@moylabs/sdk/browser';
 import {
   addLayerTo,
   removeKeyframeIn,
