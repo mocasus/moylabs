@@ -38,7 +38,7 @@ Commands:
   captions <srt> <out.model.json>  build a caption scene from an SRT
   cut    <srt> <out.json>      remove pauses between cues
   start  [project] [--port 4173]      run the review viewer
-  edit   [project]                    open a project in the viewer
+  edit   [project] [--scene n]        open a project at scene n in the viewer
   working [project] [text] [--done]   publish or clear a working status
   studio [project] [--port 4173]      edit model scenes in the visual studio
   import <project> [dest]      import a freeform project (validates, optionally copies)
@@ -71,7 +71,8 @@ const VALUE_FLAGS = new Set([
   '--font-size',
   '--dir',
   '--cmd',
-  '--frames'
+  '--frames',
+  '--scene'
 ]);
 
 function flag(argv: string[], name: string): string | undefined {
@@ -96,6 +97,11 @@ function openBrowser(url: string): void {
   const command =
     process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
   exec(command, () => {});
+}
+
+export function viewerUrl(url: string, scene?: number): string {
+  if (scene === undefined || !Number.isFinite(scene)) return url;
+  return `${url}?scene=${Math.max(0, Math.floor(scene) - 1)}`;
 }
 
 export async function runCli(argv: string[], io: CliIO): Promise<number> {
@@ -344,9 +350,11 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       port,
       render: async () => (await renderCommand({ project: projectPath, scale: 2 }, io)).out
     });
-    io.out(`moylabs viewer: ${viewer.url}`);
+    const scene = flag(argv, '--scene') === undefined ? undefined : Number(flag(argv, '--scene'));
+    const url = viewerUrl(viewer.url, scene);
+    io.out(`moylabs viewer: ${url}`);
     io.out('Press Ctrl+C to stop.');
-    if (cmd === 'edit') openBrowser(viewer.url);
+    if (cmd === 'edit') openBrowser(url);
     return 0;
   }
   io.err(`Unknown command: ${cmd}`);

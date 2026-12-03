@@ -115,6 +115,12 @@ describe('viewer ui', () => {
     expect(await frame.locator('body').innerText()).not.toContain('version');
   }, 60000);
 
+  it('opens the requested scene from the query', async () => {
+    await page.goto(`${viewer.url}?scene=1`);
+    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('02-outro'));
+    expect(await page.locator('#scene-title').innerText()).toContain('02-outro');
+  }, 60000);
+
   it('keeps notes separate when switching scenes', async () => {
     await page.goto(viewer.url);
     await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('01-title'));

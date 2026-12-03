@@ -16,4 +16,11 @@ describe('viewer flags', () => {
     expect(code).toBe(0);
     expect(startViewer).toHaveBeenCalledWith(expect.objectContaining({ port: 4321 }));
   });
+
+  it('opens a one-based scene index', async () => {
+    const out: string[] = [];
+    const code = await runCli(['edit', 'example', '--scene', '2'], { out: (line) => out.push(line), err: () => {} });
+    expect(code).toBe(0);
+    expect(out.join('\n')).toContain('http://127.0.0.1:4321?scene=1');
+  });
 });

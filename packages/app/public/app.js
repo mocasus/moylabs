@@ -52,7 +52,9 @@ async function init() {
   connectEvents();
   pollWorking();
   setInterval(pollWorking, 2000);
-  await loadScene(0);
+  const requested = Number(new URLSearchParams(location.search).get('scene'));
+  const initial = Number.isInteger(requested) && requested >= 0 ? Math.min(requested, state.scenes.length - 1) : 0;
+  await loadScene(initial);
 }
 
 function buildScenes() {
