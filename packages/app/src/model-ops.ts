@@ -9,6 +9,11 @@ import {
 
 export type KeyframeProp = 'x' | 'y' | 'scale' | 'rotation' | 'opacity';
 
+export function snapTime(t: number, fps: number): number {
+  if (fps <= 0) return t;
+  return Math.round(t * fps) / fps;
+}
+
 function defaultLayer(type: LayerType, canvas: { width: number; height: number }): Omit<Layer, 'id' | 'type'> {
   const cx = canvas.width / 2;
   const cy = canvas.height / 2;

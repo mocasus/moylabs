@@ -132,6 +132,8 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 6: complete (`feat(studio): add inspector, save, and undo redo`; `studio-inspector.int.test.ts` → 1 passed; `npm test` → 72 passed; typecheck clean). Store-controlled inspector fields commit per input event; `markSaved` clears only the dirty flag; Save/Undo/Redo, `Ctrl/Cmd+Z`/`Shift+Z`/`S` wired.
 - Task 7: complete (`feat(studio): drag resize and rotate layers on canvas`; `studio-canvas.int.test.ts` → 1 passed; `studio-store.test.ts` → 6 passed; `npm test` → 73 passed; typecheck clean). Pointer capture; live preview via `replaceModel`; one history entry per drag via `commitFrom(original, final)`.
 - Task 7: Ruling: canvas resize/size edits write the layer's `width`/`height` from the scaled box, so an exact resize assumes `scale: 1`; a scaled layer resize will normalize scale into width/height on the first resize. Cost if wrong: a scaled layer may jump once when resized, then behave normally.
+- Task 8: complete (`feat(studio): add timeline clips and keyframe editing`; `studio-timeline.int.test.ts` → 1 passed; `model-ops.test.ts` → 6 passed; `npm test` → 74 passed; typecheck clean). Clip move/resize and keyframe dot drag use `replaceModel` + one `commitFrom`; add/remove keyframe at the playhead snap to frames via `snapTime`.
+- Task 8: Ruling: clip body drag clamps `in`/`out` independently, so a clip that already ends at `duration` shortens when shifted right instead of staying the same length. Cost if wrong: shifting a full-length clip right trims its tail.
 
 ## Execution Ledger (Plan 02 — M2a)
 

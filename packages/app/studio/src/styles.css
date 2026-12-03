@@ -21,10 +21,34 @@ button {
 .studio {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr) 240px;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) 190px;
   gap: 16px;
   height: 100vh;
   padding: 16px;
+}
+
+.scenes {
+  grid-column: 1;
+  grid-row: 2 / span 2;
+}
+
+.stage {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.sidebar {
+  grid-column: 3;
+  grid-row: 2 / span 2;
+}
+
+.timeline {
+  grid-column: 2;
+  grid-row: 3;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .studio-header {
@@ -106,6 +130,135 @@ button {
   font-size: 13px;
   opacity: 0.6;
 }
+
+.timeline-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.timeline-tools button,
+.timeline-tools select {
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid #cfcac1;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.timeline-tools button:disabled {
+  opacity: 0.45;
+}
+
+.timeline-body {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.timeline-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 90px;
+  flex: none;
+  font-size: 12px;
+}
+
+.timeline-spacer {
+  height: 18px;
+  flex: none;
+}
+
+.timeline-label {
+  height: 28px;
+  line-height: 28px;
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeline-label.active {
+  opacity: 1;
+  color: #2c6fe0;
+}
+
+.timeline-tracks {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  touch-action: none;
+}
+
+.timeline-ruler {
+  height: 18px;
+  flex: none;
+  border-bottom: 1px solid #d8d4cc;
+  cursor: pointer;
+}
+
+.timeline-track {
+  position: relative;
+  height: 28px;
+  flex: none;
+  background: #ece8e1;
+  border-radius: 6px;
+}
+
+.clip {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  background: #cfe0fd;
+  border: 1px solid #2c6fe0;
+  border-radius: 5px;
+  cursor: grab;
+}
+
+.clip-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.clip-edge.left {
+  left: -1px;
+}
+
+.clip-edge.right {
+  right: -1px;
+}
+
+.kf {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -5px 0 0 -4px;
+  background: #1d1d1f;
+  border-radius: 50%;
+  cursor: ew-resize;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #e0542c;
+  pointer-events: none;
+}
+
 
 .studio-header strong {
   letter-spacing: -0.02em;

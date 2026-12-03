@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SceneModel } from '@moylabs/sdk';
-import { addLayerTo, removeLayerFrom, setKeyframeIn, reorderLayerIn, updateLayerIn } from '../src/model-ops';
+import { addLayerTo, removeLayerFrom, setKeyframeIn, reorderLayerIn, snapTime, updateLayerIn } from '../src/model-ops';
 
 const base: SceneModel = {
   version: 1,
@@ -33,6 +33,11 @@ describe('model ops', () => {
     const m1 = setKeyframeIn(base, 'a', 'x', 1, 10);
     const m2 = setKeyframeIn(m1, 'a', 'x', 1, 25);
     expect(m2.layers[0].keyframes?.x).toEqual([{ t: 1, value: 25 }]);
+  });
+
+  it('snaps a time to the nearest frame', () => {
+    expect(snapTime(0.51, 30)).toBeCloseTo(0.5, 5);
+    expect(snapTime(0.99, 30)).toBeCloseTo(1, 5);
   });
 
   it('ignores updates to an unknown layer', () => {

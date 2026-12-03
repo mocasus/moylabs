@@ -7,6 +7,7 @@ import { LayerTree } from './components/LayerTree';
 import { Stage } from './components/Stage';
 import { Toolbar } from './components/Toolbar';
 import { Inspector } from './components/Inspector';
+import { Timeline } from './components/Timeline';
 import { saveStudio } from './save';
 import { StudioProvider, useStudio } from './store-context';
 
@@ -86,6 +87,7 @@ function Studio({ project, initial }: { project: ProjectInfo; initial: StudioIni
         <StudioHeader scenePath={initial.scenePath} />
         <SceneList scenes={project.scenes} current={initial.scenePath} />
         <Stage />
+        <Timeline />
         <div className="sidebar">
           <LayerTree />
           <Inspector />
