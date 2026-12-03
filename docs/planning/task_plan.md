@@ -6,11 +6,11 @@ Build `moylabs`, a local-first video engine achieving full motlab feature parity
 
 ## Next Step
 
-Review/merge the finished `feat/m0-m1-foundation` branch, then write Plan 02 (M2: transitions, parallel workers, codecs, cache) before starting it.
+Merge/push M2a, then write Plan 02b (transitions, `--only`, frame cache, ProRes 4444).
 
 ## Current Phase
 
-Phase 4 complete (M0–M1 shipped). Phase 5 (Model, Viewer, Studio) is next.
+Phase 4 and M2a complete. Phase 5 continues with M2b, then M3–M5.
 
 ## Phases
 
@@ -46,7 +46,8 @@ Phase 4 complete (M0–M1 shipped). Phase 5 (Model, Viewer, Studio) is next.
 
 ### Phase 5: Model, Viewer, Studio (M2–M5)
 
-- [ ] M2 render scale-out: multi-scene concat, transitions, parallel workers, codecs, cache
+- [x] M2a render scale-out: parallel workers, H.264/HEVC, `RenderConfig`
+- [ ] M2b render polish: transitions, `--only`, frame cache, ProRes 4444
 - [ ] M3 viewer parity: timeline, marks → selection.json, live reload, history, export
 - [ ] M4 scene model + SDK + compile to contract + freeform import
 - [ ] M5 studio v1: inspector, timeline editing, canvas handles, keyframes, undo/redo

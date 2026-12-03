@@ -3,7 +3,7 @@
 ## Session: 2026-12-03
 
 ### Current Status
-- **Phase:** 4 complete (M0–M1) — whole-branch review pending
+- **Phase:** M2a complete (parallel render + H.264/HEVC); M2b next
 - **Started:** 2026-12-03
 
 ### Actions Taken
@@ -26,8 +26,8 @@
 |------|----------|--------|--------|
 | Planning file format | Valid 7 phases | Valid (7 phases) | pass |
 | Typecheck | No errors | No errors | pass |
-| Unit tests | All pass | 26 passed | pass |
-| Integration tests | All pass | 18 passed | pass |
+| Unit tests | All pass | 38 passed | pass |
+| Integration tests | All pass | 20 passed | pass |
 | Example render | 320x180, 30 frames, audio | matched | pass |
 
 ## Final Review (M0–M1)
@@ -78,7 +78,17 @@ Not started. Awaiting plan review + execution-method choice.
 | Where am I going? | M2–M5, M6–M9, M10–M11 |
 | What's the goal? | Full motlab parity + model-first visual studio in `moylabs` |
 | What have I learned? | See `findings.md`; H.264 needs level 4.0 at 1080p, and WebCodecs requires a secure localhost context |
-| What have I done? | Engine + CLI for M0–M1, review fixes, 44 tests green, 3-OS CI |
+| What have I done? | M0–M1 + M2a, 58 tests green, 3-OS CI |
+
+## Execution Ledger (Plan 02 — M2a)
+
+- Task 1: complete — `resolveConfig` with fps/scale/codec/bitrate/parallel (`config.test.ts` 4 passed).
+- Task 2: complete — bounded `mapConcurrent` with ordered results and safe error settling (`pool.test.ts` 4 passed).
+- Task 3: complete — `videoCodec` for H.264/HEVC, capability gating with `UnsupportedCodecError`, HEVC mux tag (`codec.test.ts`, `encode-hevc.int.test.ts`, `ffmpeg.test.ts`).
+- Task 4: complete — per-scene sessions via `mapConcurrent`, order preserved, geometry validated after render (`render-parallel.int.test.ts`).
+- Task 5: complete — `--parallel`, `--codec`, `--bitrate` forwarded (`render-args.test.ts`).
+- Suite: `npm run typecheck` clean; `npm test` → 38 passed; `npm run test:int` → 20 passed.
+- Ruling: Task 4's integration test proves the composed output, while bounded concurrency is proven by the `mapConcurrent` unit test (the integration test would also pass sequentially). Cost if wrong: a regression that serializes rendering would not be caught by the integration test alone.
 
 ## Execution Ledger (Plan 01)
 

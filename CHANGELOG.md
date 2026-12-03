@@ -2,6 +2,16 @@
 
 All notable changes to moylabs are recorded here.
 
+## [Unreleased]
+
+### Added
+
+- `RenderConfig` resolution with `fps`, `scale`, `codec`, `bitrate`, and `parallel`.
+- Bounded parallel scene rendering (`--parallel`); output order still follows `project.json`.
+- HEVC encoding alongside H.264, with `isConfigSupported` gating and `UnsupportedCodecError`.
+- HEVC muxing (`hevc` demuxer + `hvc1` tag).
+- CLI flags `--parallel`, `--codec`, `--bitrate`.
+
 ## [0.1.0] — 2026-12-03
 
 First working milestone: the render engine and CLI.
