@@ -162,6 +162,14 @@ moylabs edit demo
 
 The viewer plays the real pages. Use the toolbar or keys `1`–`4` for point, box, pencil, and range. Draw on the frame, or drag the thin track under the timeline to mark a time range, then write a note. Notes go to `demo/selection.json` with a snapshot under `demo/selection/`. While the viewer is open, editing a scene file reloads it.
 
+Review one scene at a time:
+
+```bash
+moylabs edit demo --scene 2
+```
+
+The `--scene` number is one-based and opens that scene directly. Notes are stored per scene, so switching scenes does not overwrite another scene's review. The studio is optional in this loop.
+
 Show what an agent is changing while it works:
 
 ```bash

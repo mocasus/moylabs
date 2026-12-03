@@ -61,6 +61,36 @@ describe('moylabs skill', () => {
     expect(noNote).toContain('(no note)');
   });
 
+  it('prints notes from every scene in v2', () => {
+    const project = mkdtempSync(join(tmpdir(), 'moylabs-notes-v2-'));
+    writeFileSync(
+      join(project, 'selection.json'),
+      JSON.stringify({
+        version: 2,
+        project: 'project.json',
+        scenes: {
+          'scenes/a.html': {
+            frame: 0,
+            time: 0,
+            marks: [{ id: '1', type: 'point', x: 1, y: 1, note: 'scene a note', frame: 12, time: 0.4 }]
+          },
+          'scenes/b.html': {
+            frame: 0,
+            time: 0,
+            marks: [{ id: '2', type: 'point', x: 1, y: 1, note: 'scene b note', frame: 3, time: 0.1 }]
+          }
+        }
+      })
+    );
+    const out = execFileSync(process.execPath, [join(skill, 'scripts', 'selection.mjs'), project], {
+      cwd: root
+    }).toString();
+    expect(out).toContain('scenes/a.html');
+    expect(out).toContain('scene a note');
+    expect(out).toContain('scenes/b.html');
+    expect(out).toContain('scene b note');
+  });
+
   it('installs into an agent skills folder', () => {
     const target = mkdtempSync(join(tmpdir(), 'moylabs-skill-'));
     execFileSync(process.execPath, [join(skill, 'scripts', 'install.mjs'), target], { cwd: root });

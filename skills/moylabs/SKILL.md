@@ -1,20 +1,21 @@
 ---
 name: moylabs
-description: Build and revise moylabs videos from a folder of references. Use when the user asks to create a video, motion graphic, or scene set with moylabs, or wants to iterate on numbered review notes in selection.json.
+description: Build and revise moylabs videos one scene at a time. Use when the user asks to create a video, motion graphic, or scene set with moylabs, or wants to iterate on numbered review notes in selection.json.
 ---
 
 # moylabs
 
-moylabs renders video from scene pages. A project is `project.json` plus scene pages that draw every frame with `window.renderAt(t)`. Prefer model scenes (`scene.model.json`) so the human can polish them in the studio; use a freeform `.html` page when the scene needs arbitrary canvas logic.
+moylabs renders video from scene pages. A project is `project.json` plus scene pages that draw every frame with `window.renderAt(t)`. Prefer model scenes (`scene.model.json`) so the viewer and studio share one renderer; use a freeform `.html` page when the scene needs arbitrary canvas logic. The primary loop is one scene at a time, not generate-project-then-edit-everything.
 
 ## Workflow
 
 1. **Find the project.** Ask for the project folder, or create one with `moylabs new <folder>`. Read `project.json`.
 2. **Read the references.** Read `references/page-contract.md` before writing any scene. Read `references/cli.md` for flags.
 3. **Build from the references.** Inspect the user's reference folder (images, copy, brand colors, pacing). Write scenes that match it. Model scenes compile to the same `renderAt(t)` page, so preview and render stay identical.
-4. **Preview and render.** `moylabs render <project>` writes `out/video.mp4`. For a single page, `moylabs video <page> out.mp4 --scale 1`.
-5. **Review.** The human runs `moylabs edit <project>` and leaves numbered notes in `selection.json`. Read them with `node <skill-dir>/scripts/selection.mjs <project>` (the skill's own folder).
-6. **Iterate by note number.** Address notes in order and do not silently skip one. Re-render, then ask the human to review again.
+4. **Build one scene, not the whole project.** Start with the first unapproved scene. Model scenes compile to the same page the viewer and renderer use.
+5. **Review that scene.** Run `moylabs edit <project> --scene N` (one-based). The human leaves notes on that scene. Read them with `node <skill-dir>/scripts/selection.mjs <project>` (the skill's own folder).
+6. **Iterate by note number.** Address notes in order and do not silently skip one. Change only the reviewed scene unless the note names another; re-open the same scene.
+7. **Move to the next scene only after approval.** Keep the notes for prior scenes intact. Export with `moylabs render <project>` when the human asks; the studio is optional.
 
 ## Install
 
