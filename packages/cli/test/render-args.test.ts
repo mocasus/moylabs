@@ -18,4 +18,9 @@ describe('render flags', () => {
       expect.anything()
     );
   });
+
+  it('forwards only as numbers', async () => {
+    await runCli(['render', 'example', 'out.mp4', '--only', '2,3'], { out: () => {}, err: () => {} });
+    expect(renderCommand).toHaveBeenLastCalledWith(expect.objectContaining({ only: [2, 3] }), expect.anything());
+  });
 });

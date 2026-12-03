@@ -34,7 +34,8 @@ const VALUE_FLAGS = new Set([
   '--root',
   '--parallel',
   '--codec',
-  '--bitrate'
+  '--bitrate',
+  '--only'
 ]);
 
 function flag(argv: string[], name: string): string | undefined {
@@ -126,7 +127,8 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
         chromePath: flag(argv, '--chrome'),
         parallel: flag(argv, '--parallel') ? Number(flag(argv, '--parallel')) : undefined,
         codec: flag(argv, '--codec') as 'h264' | 'hevc' | 'prores4444' | 'auto' | undefined,
-        bitrate: flag(argv, '--bitrate') ? Number(flag(argv, '--bitrate')) : undefined
+        bitrate: flag(argv, '--bitrate') ? Number(flag(argv, '--bitrate')) : undefined,
+        only: flag(argv, '--only') ? flag(argv, '--only')!.split(',').map((n) => Number(n.trim())) : undefined
       },
       io
     );
