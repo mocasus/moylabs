@@ -1,0 +1,71 @@
+import { createServer } from 'node:http';
+import { createReadStream, statSync } from 'node:fs';
+import { extname, resolve, sep } from 'node:path';
+
+export interface StaticServer {
+  url: string;
+  root: string;
+  close(): Promise<void>;
+}
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf'
+};
+
+export function startStaticServer(root: string, opts: { port?: number } = {}): Promise<StaticServer> {
+  const base = resolve(root);
+  const http = createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+    const target = resolve(base, '.' + pathname);
+    if (target !== base && !target.startsWith(base + sep)) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    let stat;
+    try {
+      stat = statSync(target);
+    } catch {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    if (stat.isDirectory()) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.writeHead(200, {
+      'content-type': MIME[extname(target).toLowerCase()] ?? 'application/octet-stream',
+      'content-length': stat.size,
+      'cache-control': 'no-store'
+    });
+    createReadStream(target).pipe(res);
+  });
+
+  return new Promise((done) => {
+    http.listen(opts.port ?? 0, '127.0.0.1', () => {
+      const address = http.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      done({
+        url: `http://127.0.0.1:${port}`,
+        root: base,
+        close: () => new Promise<void>((r) => http.close(() => r()))
+      });
+    });
+  });
+}
