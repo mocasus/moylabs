@@ -78,13 +78,20 @@ function buildAudio() {
   });
 }
 
+function sceneSrc(scene, atTime) {
+  if (scene.endsWith('.model.json')) {
+    return '/__model?scene=' + encodeURIComponent(scene) + '&v=' + Date.now();
+  }
+  return '/' + scene + '?t=' + Number(atTime).toFixed(3) + '&v=' + Date.now();
+}
+
 async function loadScene(index, atTime = 0) {
   state.index = index;
   const scene = state.scenes[index];
   $('scene-title').textContent = scene;
   [...$('scenes').children].forEach((button, i) => button.classList.toggle('active', i === index));
   const iframe = $('scene');
-  const src = '/' + scene + '?t=' + Number(atTime).toFixed(3) + '&v=' + Date.now();
+  const src = sceneSrc(scene, atTime);
   await new Promise((resolve) => {
     iframe.onload = resolve;
     iframe.src = src;
@@ -109,15 +116,15 @@ async function loadScene(index, atTime = 0) {
   state.total = Number(win.TOTAL) || 0;
   $('scrub').max = String(state.total);
   $('scrub').step = String(1 / state.fps);
-  await fetchSelection();
+  await fetchSelection(scene);
   renderAt(Math.min(atTime, state.total));
   renderNotes();
 }
 
-async function fetchSelection() {
+async function fetchSelection(scene) {
   try {
-    const selection = await json('/api/selection');
-    state.marks = selection && selection.scene === state.scenes[state.index] ? selection.marks : [];
+    const selection = await json('/api/selection?scene=' + encodeURIComponent(scene));
+    state.marks = selection && selection.scene === scene ? selection.marks : [];
   } catch {
     state.marks = [];
   }

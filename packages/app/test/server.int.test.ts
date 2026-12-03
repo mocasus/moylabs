@@ -62,6 +62,26 @@ describe('viewer server', () => {
     });
   });
 
+  it('serves a model scene as a renderable page', async () => {
+    const dir = project();
+    writeFileSync(
+      join(dir, 'scenes', 'hero.model.json'),
+      JSON.stringify({
+        version: 1,
+        canvas: { width: 320, height: 180 },
+        duration: 1,
+        layers: [{ id: 'title', type: 'text', x: 20, y: 90, text: 'model tilt', font: '20px sans-serif' }]
+      })
+    );
+    viewer = await startViewer({ projectDir: dir, port: 0 });
+    const response = await fetch(`${viewer.url}/__model?scene=scenes/hero.model.json`);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<canvas id="c"');
+    expect(html).toContain('model tilt');
+    expect((await fetch(`${viewer.url}/__model?scene=scenes/a.html`)).status).toBe(400);
+  });
+
   it('serves the optional working status', async () => {
     const dir = project();
     viewer = await startViewer({ projectDir: dir, port: 0 });

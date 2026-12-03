@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadProject } from '@moylabs/core';
-import { parseSceneModel } from '@moylabs/sdk';
+import { buildModelPage, parseSceneModel } from '@moylabs/sdk';
 import {
   emptySelectionFile,
   parseSelection,
@@ -195,6 +195,22 @@ export function startViewer(opts: ViewerOptions): Promise<Viewer> {
               kind: path.endsWith('.model.json') ? 'model' : 'freeform'
             }))
           });
+        } catch (error) {
+          sendJson(res, 400, { error: String((error as Error).message ?? error) });
+        }
+        return;
+      }
+      if (req.method === 'GET' && pathname === '/__model') {
+        const scene = new URL(req.url ?? '/', 'http://x').searchParams.get('scene') ?? '';
+        const target = modelFile(projectDir, scene);
+        if (!('file' in target)) {
+          sendJson(res, target.status, { error: target.error });
+          return;
+        }
+        try {
+          const model = parseSceneModel(JSON.parse(readFileSync(target.file, 'utf8')));
+          res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+          res.end(buildModelPage(model));
         } catch (error) {
           sendJson(res, 400, { error: String((error as Error).message ?? error) });
         }

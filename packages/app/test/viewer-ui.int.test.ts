@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { cpSync, mkdtempSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
@@ -24,6 +24,20 @@ beforeAll(async () => {
       );
     }
   });
+  writeFileSync(
+    join(dir, 'scenes', '03-model.model.json'),
+    JSON.stringify({
+      version: 1,
+      canvas: { width: 320, height: 180 },
+      duration: 1,
+      layers: [{ id: 'title', type: 'text', x: 20, y: 90, text: 'model scene', font: '20px sans-serif' }]
+    })
+  );
+  const projectPath = join(dir, 'project.json');
+  const project = JSON.parse(readFileSync(projectPath, 'utf8')) as { scenes: string[] };
+  project.scenes.push('scenes/03-model.model.json');
+  writeFileSync(projectPath, JSON.stringify(project));
+
   viewer = await startViewer({ projectDir: dir, port: 0 });
   browser = await chromium.launch();
   page = await browser.newPage();
@@ -48,7 +62,7 @@ describe('viewer ui', () => {
     await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
     await page.waitForTimeout(800);
 
-    const response = await page.request.get(`${viewer.url}/api/selection`);
+    const response = await page.request.get(`${viewer.url}/api/selection?scene=scenes/01-title.html`);
     const selection = (await response.json()) as { marks: { note: string }[] };
     expect(selection.marks.length).toBe(1);
     expect(selection.marks[0].note).toBe('make it pop');
@@ -79,7 +93,7 @@ describe('viewer ui', () => {
     await page.mouse.up();
     await page.waitForTimeout(800);
 
-    const response = await page.request.get(`${viewer.url}/api/selection`);
+    const response = await page.request.get(`${viewer.url}/api/selection?scene=scenes/01-title.html`);
     const selection = (await response.json()) as {
       marks: { type: string; points?: number[][]; time?: number; endTime?: number }[];
     };
@@ -89,5 +103,51 @@ describe('viewer ui', () => {
     expect(range?.endTime ?? 0).toBeGreaterThan(range?.time ?? 0);
     expect(await page.locator('#ink polyline').count()).toBe(1);
     expect(await page.locator('.range-span').count()).toBe(1);
+  }, 60000);
+
+  it('loads a model scene as a canvas', async () => {
+    await page.goto(viewer.url);
+    await page.getByRole('button', { name: '03-model.model.json' }).click();
+    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('03-model'));
+    await page.waitForFunction(() => document.getElementById('time')?.textContent?.includes('/ 1.00s'));
+    const frame = page.frameLocator('#scene');
+    expect(await frame.locator('canvas#c').getAttribute('width')).toBe('320');
+    expect(await frame.locator('body').innerText()).not.toContain('version');
+  }, 60000);
+
+  it('keeps notes separate when switching scenes', async () => {
+    await page.goto(viewer.url);
+    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('01-title'));
+    await page.waitForTimeout(400);
+
+    dialogNote = 'scene one keep';
+    let box = await page.locator('#marks').boundingBox();
+    await page.mouse.click(box!.x + box!.width * 0.2, box!.y + box!.height * 0.2);
+    await page.waitForTimeout(700);
+
+    await page.getByRole('button', { name: '02-outro.html' }).click();
+    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('02-outro'));
+    dialogNote = 'scene two keep';
+    box = await page.locator('#marks').boundingBox();
+    await page.mouse.click(box!.x + box!.width * 0.3, box!.y + box!.height * 0.3);
+    await page.waitForTimeout(700);
+
+    await page.getByRole('button', { name: '01-title.html' }).click();
+    await page.waitForFunction(() => document.getElementById('scene-title')?.textContent?.includes('01-title'));
+    await page.waitForTimeout(400);
+
+    const list = await page.locator('#note-list').innerText();
+    expect(list).toContain('scene one keep');
+    expect(list).not.toContain('scene two keep');
+
+    const one = (await (await page.request.get(`${viewer.url}/api/selection?scene=scenes/01-title.html`)).json()) as {
+      marks: { note: string }[];
+    };
+    const two = (await (await page.request.get(`${viewer.url}/api/selection?scene=scenes/02-outro.html`)).json()) as {
+      marks: { note: string }[];
+    };
+    expect(one.marks.some((mark) => mark.note === 'scene one keep')).toBe(true);
+    expect(two.marks.some((mark) => mark.note === 'scene two keep')).toBe(true);
+    expect(two.marks.some((mark) => mark.note === 'scene one keep')).toBe(false);
   }, 60000);
 });
