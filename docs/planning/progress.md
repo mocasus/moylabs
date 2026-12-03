@@ -115,6 +115,12 @@ Not started. Awaiting plan review + execution-method choice.
 - Key decisions: studio builds to `packages/app/studio-dist/` (gitignored) and is served at `/studio`; browser code imports `@moylabs/sdk/browser` so `page.ts`/`node:fs` never enters the bundle; `markSaved` clears only the dirty flag; all model writes validate with `parseSceneModel` then atomic replace.
 - Not started: awaiting plan review + execution method.
 
+## Execution Ledger (Plan 07 — M7a)
+
+- Working directly on `main` (user direction).
+- Plan: `docs/superpowers/plans/2026-12-03-moylabs-07-media-core.md`. M7 is sliced: **M7a** sprites + comp grain/light (this plan), **M7b** camera, **M7c** footage via mediabunny.
+- Task 1: complete (`feat(sdk): add sprite and comp schema`; `media.test.ts` → 2 passed, `model-ops.test.ts` → 8 passed; `npm test` → 93 passed; typecheck clean). Added `spriteFrame`, the `sprite` layer type/fields, `SceneModel.comp` (`grain`, `light`), and the sprite layer default.
+
 ## Execution Ledger (Plan 06 — M6)
 
 - Branch: `feat/m6-skill-interop`.

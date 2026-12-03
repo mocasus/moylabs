@@ -26,6 +26,15 @@ describe('model ops', () => {
     expect(model.layers[1].id).toBe(id);
   });
 
+  it('creates a sprite layer with sheet defaults', () => {
+    const { model, id } = addLayerTo(base, 'sprite');
+    const layer = model.layers.find((item) => item.id === id)!;
+    expect(layer.type).toBe('sprite');
+    expect(layer.frames).toBe(1);
+    expect(layer.frameWidth).toBe(32);
+    expect(layer.frameRate).toBe(12);
+  });
+
   it('removes a layer by id', () => {
     expect(removeLayerFrom(base, 'a').layers).toHaveLength(0);
   });

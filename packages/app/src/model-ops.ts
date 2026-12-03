@@ -46,6 +46,18 @@ function defaultLayer(type: LayerType, canvas: { width: number; height: number }
       return { x: cx - 80, y: cy, text: 'Text', font: '700 48px sans-serif', color: '#1D1D1F' };
     case 'image':
       return { x: cx - 80, y: cy - 45, width: 160, height: 90 };
+    case 'sprite':
+      return {
+        x: cx - 32,
+        y: cy - 32,
+        width: 64,
+        height: 64,
+        frameWidth: 32,
+        frameHeight: 32,
+        frames: 1,
+        frameRate: 12,
+        columns: 1
+      };
     case 'group':
       return { x: 0, y: 0, children: [] };
   }
