@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { importCommand } from '../src/commands/import';
 import { runCli } from '../src/cli';
 
-function motlabProject() {
+function freeformProject() {
   const dir = mkdtempSync(join(tmpdir(), 'moylabs-import-'));
   mkdirSync(join(dir, 'scenes'));
   writeFileSync(join(dir, 'project.json'), JSON.stringify({ fps: 30, scenes: ['scenes/a.html'] }));
@@ -16,8 +16,8 @@ function motlabProject() {
 const io = () => ({ out: () => {}, err: () => {} });
 
 describe('importCommand', () => {
-  it('reports a compatible motlab project', async () => {
-    const dir = motlabProject();
+  it('reports a compatible freeform project', async () => {
+    const dir = freeformProject();
     const report = await importCommand({ source: dir }, io());
     expect(report.fps).toBe(30);
     expect(report.scenes).toEqual([{ path: 'scenes/a.html', kind: 'freeform', exists: true }]);
@@ -26,7 +26,7 @@ describe('importCommand', () => {
   });
 
   it('reports every missing file and exits 1', async () => {
-    const dir = motlabProject();
+    const dir = freeformProject();
     writeFileSync(join(dir, 'project.json'), JSON.stringify({ fps: 30, scenes: ['scenes/a.html', 'scenes/b.html'] }));
     const report = await importCommand({ source: dir }, io());
     expect(report.compatible).toBe(false);
@@ -44,7 +44,7 @@ describe('importCommand', () => {
   });
 
   it('reports an invalid project.json', async () => {
-    const dir = motlabProject();
+    const dir = freeformProject();
     writeFileSync(join(dir, 'project.json'), '{nope');
     const report = await importCommand({ source: dir }, io());
     expect(report.compatible).toBe(false);
@@ -52,14 +52,14 @@ describe('importCommand', () => {
   });
 
   it('rejects a destination inside the source', async () => {
-    const dir = motlabProject();
+    const dir = freeformProject();
     const report = await importCommand({ source: dir, dest: join(dir, 'copy') }, io());
     expect(report.compatible).toBe(false);
     expect(existsSync(join(dir, 'copy'))).toBe(false);
   });
 
   it('copies into a destination and validates the copy', async () => {
-    const dir = motlabProject();
+    const dir = freeformProject();
     const dest = join(mkdtempSync(join(tmpdir(), 'moylabs-import-dest-')), 'copy');
     const report = await importCommand({ source: dir, dest }, io());
     expect(report.compatible).toBe(true);

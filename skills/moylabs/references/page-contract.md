@@ -24,4 +24,4 @@ A scene is a plain HTML page. The engine, viewer, and studio all drive the same 
 - optional `window.SCENE_START` — global start offset.
 - optional `?t=` and `?scale=` query parameters — the engine, viewer, and studio may pass them.
 
-Freeform pages written for motlab already satisfy this contract and render unchanged.
+Hand-written freeform pages already satisfy this contract and render unchanged.

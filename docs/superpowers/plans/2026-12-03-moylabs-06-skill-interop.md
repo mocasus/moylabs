@@ -1,10 +1,10 @@
-# moylabs M6: Agent Skill + motlab Interop
+# moylabs M6: Agent Skill + Freeform Interop
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship a portable `moylabs` agent skill (build scenes from references, iterate on `selection.json` notes) and a `moylabs import` command that adopts an existing motlab project and proves it renders unchanged.
+**Goal:** Ship a portable `moylabs` agent skill (build scenes from references, iterate on `selection.json` notes) and a `moylabs import` command that adopts an existing freeform project and proves it renders unchanged.
 
-**Architecture:** The skill is a static package under `skills/moylabs/` (`SKILL.md`, `references/`, `scripts/`) with two dependency-free Node ESM scripts: `install.mjs` copies the package into an agent skills folder, and `selection.mjs` prints review notes by number. `importCommand` loads and validates a motlab `project.json` with `@moylabs/core`, optionally copies the project, checks every scene/audio file, and returns a compatibility report; `runCli` maps an incompatible report to exit code 1.
+**Architecture:** The skill is a static package under `skills/moylabs/` (`SKILL.md`, `references/`, `scripts/`) with two dependency-free Node ESM scripts: `install.mjs` copies the package into an agent skills folder, and `selection.mjs` prints review notes by number. `importCommand` loads and validates a freeform `project.json` with `@moylabs/core`, optionally copies the project, checks every scene/audio file, and returns a compatibility report; `runCli` maps an incompatible report to exit code 1.
 
 **Tech Stack:** TypeScript strict, Node 24 ESM, existing `@moylabs/core` schemas, Vitest, Playwright integration render.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- motlab's `project.json` and the frozen scene page contract (`<canvas id="c">`, `renderAt(t)`, `TOTAL`, `ready`, `EVENTS`, `?t=`, `?scale=`, `SCENE_START`) must render unchanged. No format translation is required or allowed.
+- A freeform `project.json` and the frozen scene page contract (`<canvas id="c">`, `renderAt(t)`, `TOTAL`, `ready`, `EVENTS`, `?t=`, `?scale=`, `SCENE_START`) must render unchanged. No format translation is required or allowed.
 - `import` never mutates the source project. It validates in place, and copies only when a destination is given.
 - Copy skips `.moylabs`, `out`, `selection`, and `selection.json`.
 - Skill scripts have no dependencies and run with plain `node` (Node 24). They must not assume a POSIX shell.
@@ -51,7 +51,7 @@ packages/cli/test/skill.test.ts
 
 ---
 
-## Task 1: `moylabs import` (motlab interop)
+## Task 1: `moylabs import` (freeform interop)
 
 **Files:**
 - Create: `packages/cli/src/commands/import.ts`
@@ -73,7 +73,7 @@ import { tmpdir } from 'node:os';
 import { importCommand } from '../src/commands/import';
 import { runCli } from '../src/cli';
 
-function motlabProject() {
+function freeformProject() {
   const dir = mkdtempSync(join(tmpdir(), 'moylabs-import-'));
   mkdirSync(join(dir, 'scenes'));
   writeFileSync(join(dir, 'project.json'), JSON.stringify({ fps: 30, scenes: ['scenes/a.html'] }));
@@ -84,8 +84,8 @@ function motlabProject() {
 const io = () => ({ out: () => {}, err: () => {} });
 
 describe('importCommand', () => {
-  it('reports a compatible motlab project', async () => {
-    const dir = motlabProject();
+  it('reports a compatible freeform project', async () => {
+    const dir = freeformProject();
     const report = await importCommand({ source: dir }, io());
     expect(report.fps).toBe(30);
     expect(report.scenes).toEqual([{ path: 'scenes/a.html', kind: 'freeform', exists: true }]);
@@ -94,7 +94,7 @@ describe('importCommand', () => {
   });
 
   it('reports every missing file and exits 1', async () => {
-    const dir = motlabProject();
+    const dir = freeformProject();
     writeFileSync(join(dir, 'project.json'), JSON.stringify({ fps: 30, scenes: ['scenes/a.html', 'scenes/b.html'] }));
     const report = await importCommand({ source: dir }, io());
     expect(report.compatible).toBe(false);
@@ -104,7 +104,7 @@ describe('importCommand', () => {
   });
 
   it('copies into a destination and validates the copy', async () => {
-    const dir = motlabProject();
+    const dir = freeformProject();
     const dest = join(mkdtempSync(join(tmpdir(), 'moylabs-import-dest-')), 'copy');
     const report = await importCommand({ source: dir, dest }, io());
     expect(report.compatible).toBe(true);
@@ -126,7 +126,7 @@ Resolve `source` (directory → `project.json`), `loadProject`, and if `dest` is
 
 - [ ] **Step 4: Wire the CLI command**
 
-Add to `HELP`: `import <project> [dest]    import a motlab project (validates, optionally copies)`. Add the branch before `new`:
+Add to `HELP`: `import <project> [dest]    import a freeform project (validates, optionally copies)`. Add the branch before `new`:
 
 ```ts
 if (cmd === 'import') {
@@ -165,13 +165,13 @@ window.renderAt = (t) => { const x = document.getElementById('c').getContext('2d
 </script>`;
 
 describe('import + render', () => {
-  it('renders an imported motlab project unchanged', async () => {
-    const src = mkdtempSync(join(tmpdir(), 'moylabs-motlab-'));
+  it('renders an imported freeform project unchanged', async () => {
+    const src = mkdtempSync(join(tmpdir(), 'moylabs-freeform-'));
     mkdirSync(join(src, 'scenes'));
     writeFileSync(join(src, 'project.json'), JSON.stringify({ fps: 30, scenes: ['scenes/01.html', 'scenes/02.html'] }));
     writeFileSync(join(src, 'scenes', '01.html'), PAGE('one'));
     writeFileSync(join(src, 'scenes', '02.html'), PAGE('two'));
-    const dest = join(mkdtempSync(join(tmpdir(), 'moylabs-motlab-dest-')), 'copy');
+    const dest = join(mkdtempSync(join(tmpdir(), 'moylabs-freeform-dest-')), 'copy');
     const report = await importCommand({ source: src, dest }, { out: () => {}, err: () => {} });
     expect(report.compatible).toBe(true);
     const out = join(dest, 'out', 'video.mp4');
@@ -197,7 +197,7 @@ Expected: clean and green.
 
 ```bash
 git add packages/cli/src packages/cli/test/import.test.ts packages/cli/test/import-render.int.test.ts
-git commit -m "feat(cli): import motlab projects"
+git commit -m "feat(cli): import freeform projects"
 ```
 
 ---
@@ -361,7 +361,7 @@ git commit -m "feat(skill): add moylabs agent skill and interop docs"
 - `CHANGELOG.md`: add the skill and `import` command.
 - `AGENTS.md`: add `skills/` to Layout and `moylabs import` to Commands.
 - `docs/planning/task_plan.md`: tick M6, set next to M7.
-- `docs/planning/findings.md`: note that motlab's project format needs no translation (same contract) and that import is validation + optional copy.
+- `docs/planning/findings.md`: note that the freeform project format needs no translation (same contract) and that import is validation + optional copy.
 - `docs/planning/progress.md`: add the M6 ledger after the tasks.
 
 - [ ] **Step 2: Run the whole suite**
@@ -373,5 +373,5 @@ Expected: clean and green.
 
 ```bash
 git add -A
-git commit -m "docs: document the agent skill and motlab interop"
+git commit -m "docs: document the agent skill and freeform interop"
 ```

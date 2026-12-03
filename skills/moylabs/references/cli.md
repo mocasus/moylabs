@@ -11,7 +11,7 @@ moylabs cut    <srt> <out.json>           # remove pauses (--retimed out.srt)
 moylabs start  [project] [--port 4173]    # run the review viewer
 moylabs edit   [project]                  # open a project in the viewer
 moylabs studio [project]                  # visual studio for model scenes
-moylabs import <project> [dest]           # validate/copy a motlab project
+moylabs import <project> [dest]           # validate/copy a freeform project
 moylabs new    <folder>                   # create a sample project
 moylabs setup  [--dir .claude/skills]     # install this skill
 moylabs update                            # print the upgrade command

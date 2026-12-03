@@ -1,30 +1,25 @@
-﻿# Findings & Decisions
+# Findings & Decisions
 
 ## Requirements
 
-- Build `moylabs` as a repo comparable to `staryone/motlab` + `motlab.dev`.
-- **Full feature parity** with motlab.
-- **Differentiator:** improve/polish capabilities motlab does not have. Chosen direction: a **visual studio on top of code**.
+- Build `moylabs` as a production-grade, local-first video engine.
+- **Feature-complete** for the local video workflow: write, review, polish, render.
+- **Differentiator:** a visual studio on top of code scenes.
 - Repo name: `moylabs`.
 - Must follow: requirements analysis → brainstorming → architecture → detailed implementation plan → TDD → planning-with-files → no implementation until planning is complete.
 - Local-first; no cloud backend in v1; website after engine parity.
 
 ## Research Findings
 
-### Reference product (motlab, v1.0.0)
+### Reference notes (local scene engines)
 
-- **Engine:** every scene is a plain HTML page with `<canvas id="c">`, `window.renderAt(t)`, `window.TOTAL`, `window.ready`. The viewer and renderer inject `src/page/runtime.js` and drive `renderAt`.
-- **Render pipeline:** headless Chrome per scene, frames encoded in-page with WebCodecs `VideoEncoder`, 3 scenes in parallel, then ffmpeg joins parts, sets color tags, and muxes audio. No screenshots piped to ffmpeg.
-- **Project format:** `project.json` = `{ fps, scenes: string[], audio: [{ file, start, volume }], qp?, codec? }`. Example scene files are `example/scenes/01-judul.html` etc.
-- **CLI commands:** `render`, `new`, `start`, `edit`, `stop`/`restart`, `working`, `history`, `stills`, `video`, `events`, `depth`, `matte`, `help`, `version`, `doctor`, `setup`, `update`, `uninstall`.
-- **Page contract:** `<canvas id="c">` (even dimensions), `renderAt(t)` (may be async), `TOTAL`, `ready`; optional `EVENTS`, `?t=`, `?scale=`, `window.SCENE_START`.
-- **Viewer:** local server `http://127.0.0.1:4173`, iframes of the real pages, WebAudio, timeline zoom/step, marks (click/box/pencil/range) saved to `selection.json` with images, live reload on save, `working` status, history/versions, export 720p–4K/ProRes 4444.
-- **Skills:** `motlab` (build scenes from references), `motlab-assets` (2D/3D/Blender kits), `motlab-styles` (looks). Python scripts + Blender optional.
-- **Advanced media:** footage via Mediabunny, camera, comp (light/grain), sprites, depth (Depth Anything V2), matte (SAM 2.1), tracking, Blender camera solve, beats, cut pauses/captions.
-- **Scale/reference numbers:** 96 commits, 675 stars; `src/editor.html` is 169 KB; `package.json` has one runtime dep (`mediabunny`); tests use `node --test`; CI on Ubuntu/Windows/macOS.
-- **motlab roadmap (so we don't chase near-term items):** marks on footage, render on your own machine, viewer on phone via Tailscale/Cloudflare Tunnel.
+- **Engine:** scene pages expose `renderAt(t)`; headless Chrome; in-page WebCodecs encode; ffmpeg mux.
+- **Project format:** `project.json` with `fps`, `scenes`, and `audio`.
+- **Viewer:** local iframes, a timeline, review marks saved to `selection.json`, live reload, export.
+- **Skills:** scene authoring, asset, and style skills; Python/Blender optional.
+- **Advanced media:** footage, camera, comp, sprites, depth, matte, tracking, beats, captions.
 
-### Gaps in motlab (the product opportunity)
+### Product opportunity
 
 - Viewer is **review-only**; no timeline authoring, property inspector, drag/resize layers, or visual keyframes.
 - Source of truth is freeform code; non-coders cannot edit.
@@ -39,14 +34,14 @@
 | Decision | Rationale |
 |----------|-----------|
 | Model-first authoring: `scene.model.json` + optional `scene.ts` | JSON round-trips safely; code keeps logic; studio never parses TS. |
-| SDK compiles model → frozen `renderAt(t)` contract | One renderer for studio preview, viewer, and engine; motlab projects still render. |
+| SDK compiles model → frozen `renderAt(t)` contract | One renderer for studio preview, viewer, and engine; freeform projects still render. |
 | Freeform `.html` scenes supported read-only in studio | Preserves parity and gives an escape hatch for arbitrary canvas logic. |
 | npm workspaces + `tsx` (no build in M0–M1) | pnpm is absent; npm 11 workspaces are built-in; ship the first milestone fast. |
 | Playwright for Chrome control | Reliable navigation/evaluate/timeout handling and testable from Vitest. |
 | Raw Annex-B H.264 → ffmpeg mux (MVP) | Fewer moving parts than an in-page MP4 muxer; matches a proven fallback. |
 | Vitest (unit) + Playwright-driven integration tests | Fast feedback for pure logic; real-browser assertions for render correctness. |
 | One detailed plan per milestone | Each plan ships working software; plans stay reviewable and current. |
-| MIT OR Apache-2.0 | Matches motlab; permissive and dual-friendly. |
+| MIT OR Apache-2.0 | Permissive and dual-friendly. |
 | Website `moylabs.dev` in M11 | Engine parity is the priority. |
 | Page helpers injected as strings (`RUNTIME_SCRIPT`, `ENCODER_SCRIPT`) | Avoids esbuild/tsx `__name` leaking into `page.evaluate`; keeps browser code identical under Vitest and the shipped CLI. |
 | H.264 level selected from macroblocks × fps | L3.1 cannot encode 1080p; L4.0 handles 1080p30, L4.2 1080p60, L5.1 4K30. |
@@ -61,7 +56,7 @@
 
 ### M6 interop and skill decisions
 
-- motlab's `project.json` and scene page contract are identical to moylabs', so interop needs no format translation. `moylabs import` validates a project, reports every missing scene/audio file, and copies only when a destination is given.
+- A freeform `project.json` and the scene page contract need no translation: `moylabs import` validates the project, reports missing files, and copies only when a destination is given.
 - The agent skill is a static package under `skills/moylabs/` with dependency-free Node ESM scripts: `install.mjs` copies it into an agent skills folder (refusing a self-copy), and `selection.mjs` prints `selection.json` notes numbered from 1.
 
 ### M7a media decisions
@@ -132,11 +127,6 @@
 
 ## Resources
 
-- motlab repo: https://github.com/staryone/motlab
-- motlab site: https://motlab.dev
-- motlab CLI/page contract: https://raw.githubusercontent.com/staryone/motlab/main/docs/cli.md
-- motlab roadmap: https://raw.githubusercontent.com/staryone/motlab/main/ROADMAP.md
-- motlab project example: https://raw.githubusercontent.com/staryone/motlab/main/example/project.json
 - WebCodecs `VideoEncoder`: https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder
 - Playwright: https://playwright.dev/docs/api/class-playwright
 - ffmpeg concat demuxer: https://ffmpeg.org/ffmpeg-formats.html#concat
@@ -144,6 +134,4 @@
 
 ## Visual/Browser Findings
 
-- `motlab.dev` presents a three-step loop: **Write → Review → Export**, an in-page code sample (`hero.js`) with `renderAt(t)`, a scrubbable timeline mock, and a "drag a box / pencil / range" review interaction.
-- The site says "motlab Studio — Coming soon" with an email waitlist, confirming the visual/cloud studio is unshipped territory.
-- Design language: cream/ink/blue palette, Syne/Instrument Sans/JetBrains Mono fonts, minimal editorial layout; a mascot ("Motty").
+- The site direction lives in `DESIGN.md`; the landing page in `site/` follows it (paper, ink, hairlines, one signal color).

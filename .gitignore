@@ -1,6 +1,8 @@
 node_modules/
 packages/*/dist/
 packages/cli/skills/
+tools/.venv/
+tools/models/
 packages/app/studio-dist/
 out/
 .moylabs/
@@ -9,3 +11,6 @@ out/
 coverage/
 selection/
 selection.json
+
+tools/blender.zip
+tools/blender/

@@ -18,7 +18,7 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 
 **M5 shipped**: a visual studio (`moylabs studio`) with an inspector, canvas drag/resize/rotate, timeline clip and keyframe editing, layer CRUD, undo/redo, atomic save, read-only freeform scenes, and an SSIM parity test.
 
-**M6 shipped**: a `moylabs` agent skill (`SKILL.md`, references, install/selection scripts) and `moylabs import` for validating and copying existing motlab projects.
+**M6 shipped**: a `moylabs` agent skill (`SKILL.md`, references, install/selection scripts) and `moylabs import` for validating and copying existing freeform projects.
 
 **M7 shipped**: sprite-sheet layers and comp effects (deterministic grain, radial light), a model camera (target, zoom, rotation, keyframes) with a camera-aware studio overlay, and footage layers decoded in-page with mediabunny.
 
@@ -44,14 +44,14 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 | M3 | Review viewer | Local server, scene preview, playback, frame notes → `selection.json`, live reload, export (done) | 03 |
 | M4 | Scene model + SDK | `defineScene`, layers, keyframes, compile to the page contract (done) | 04 |
 | M5 | Visual studio | Inspector, timeline editing, canvas drag/resize/rotate, keyframes, undo/redo (done) | 05 |
-| M6 | Skill + interop | `moylabs` agent skill, motlab project import (done) | 06 |
+| M6 | Skill + interop | `moylabs` agent skill, project import (done) | 06 |
 | M7 | Media core | Footage, camera, comp, sprites | 07 |
 | M8 | Media advanced | Beats, cut/captions, depth/matte/tracking adapters (in progress) | 08 |
 | M9 | Asset/style skills | `moylabs-assets` (2D/3D/Blender), `moylabs-styles` (done) | 09 |
 | M10 | Distribution | setup/update/uninstall/bench, tsup builds, publish check; npm publish pending | 10 |
 | M11 | Website | `moylabs.dev` landing site (done) | 11 |
 
-**Parity target = end of M10.** The visual studio (M4–M5) is intentionally front-loaded because it is the part motlab does not have.
+**Parity target = end of M10.** The visual studio (M4–M5) is intentionally front-loaded because it is moylabs' main differentiator.
 
 ## Non-goals for v1
 

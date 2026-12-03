@@ -39,7 +39,7 @@ Commands:
   start  [project] [--port 4173]      run the review viewer
   edit   [project]                    open a project in the viewer
   studio [project] [--port 4173]      edit model scenes in the visual studio
-  import <project> [dest]      import a motlab project (validates, optionally copies)
+  import <project> [dest]      import a freeform project (validates, optionally copies)
   new    <folder>              create a sample project
   setup  [--dir .claude/skills]  install the agent skill
   update                        print the upgrade command

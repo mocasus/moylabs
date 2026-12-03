@@ -1,4 +1,4 @@
-﻿# Progress Log
+# Progress Log
 
 ## Session: 2026-12-03
 
@@ -7,7 +7,7 @@
 - **Started:** 2026-12-03
 
 ### Actions Taken
-- Fetched and analyzed `staryone/motlab` (README, `package.json`, `example/project.json`, `docs/cli.md`, `ROADMAP.md`) and `motlab.dev`.
+- Fetched and analyzed reference material (README, project format, CLI, viewer, roadmap).
 - Identified the architecture: scene page contract, headless Chrome + WebCodecs, ffmpeg mux, viewer with `selection.json`, three skills.
 - Ran brainstorming: confirmed full parity + differentiated visual studio; picked model-first authoring over code-first AST and IR+codegen.
 - Decided to use npm workspaces after confirming pnpm is absent.
@@ -76,7 +76,7 @@ Not started. Awaiting plan review + execution-method choice.
 |----------|--------|
 | Where am I? | Phase 4 complete (M0–M1) |
 | Where am I going? | M2–M5, M6–M9, M10–M11 |
-| What's the goal? | Full motlab parity + model-first visual studio in `moylabs` |
+| What's the goal? | Full feature parity + model-first visual studio in `moylabs` |
 | What have I learned? | See `findings.md`; H.264 needs level 4.0 at 1080p, and WebCodecs requires a secure localhost context |
 | What have I done? | M0–M4, 87 tests green, 3-OS CI |
 
@@ -197,6 +197,15 @@ Not started. Awaiting plan review + execution-method choice.
 - **M11**: `site/` landing page (`index.html`, `styles.css`, `main.js`) + `scripts/serve-site.mjs` + `npm run site`; `site.test.ts` → 3 passed. Screenshots verified desktop (1280) and mobile (390); reveal is JS-gated so content is visible without JS.
 - Suite: `npm run typecheck` clean; `npm test` → 132 passed; `npm run test:int` → 62 passed.
 
+## Session: redesign, tools, docs (2026-12-04)
+
+- Rewrote `README.md`: what it is, quick start, usage, CLI, scene contract, model scenes, studio, skills, local media tools, layout, development, "Do I need npm?", roadmap.
+- Added `DESIGN.md` and redesigned `site/` (asymmetric hero + workbench, hairline feature matrix, numbered spec index, tactile buttons, copy buttons, JS-gated reveal). Verified desktop (1280) and mobile (390) screenshots; GitHub Pages deployment is live at https://mocasus.github.io/moylabs/.
+- Removed every third-party product reference from README, docs, spec, plans, skills, CLI help, and tests; import fixtures are now "freeform".
+- Installed local media tools under `tools/` (git-ignored venv/Blender): OpenCV tracking, rembg/u2netp matte, torch/transformers Depth Anything V2, portable Blender 5.3. Added `tools/{depth,matte,track,blender_render}.py`; smoke-tested depth (320x180 L), matte (RGBA alpha), track (29 frames JSON), and Blender (`--factory-startup`, PNG output).
+- `npm publish` remains blocked: `npm whoami` returns 401, so no npm credentials are configured. Packaging and `publish:check` are ready; local install works via `npm pack`.
+- Suite: `npm run typecheck` clean; `npm run build` succeeds; `npm test` → 132 passed; `npm run test:int` → 65 passed.
+
 ## Execution Ledger (M2c + Pages)
 
 - **ProRes 4444**: `packages/engine/src/capture.ts` captures PNG frames and `encodeProresFrames` writes `prores_ks` 4444 `yuva444p10le`; `render` has a ProRes branch (default `out/video.mov`, cache bypassed). `probe` now returns `pixFmt`. `render-prores.int.test.ts` → 1 passed (prores, 320×180, 30 frames, `yuva444p*`).
@@ -285,10 +294,10 @@ Fresh reviewer over `dc9985f..d3178ae` (plan + spec + Review Focus + ledger ruli
 
 - Branch: `feat/m6-skill-interop`.
 - Plan: `docs/superpowers/plans/2026-12-03-moylabs-06-skill-interop.md` (3 tasks: import command, skill package, docs).
-- Context: motlab's `project.json` and page contract are identical to moylabs', so interop needs no format translation — `import` validates and optionally copies.
-- Task 1: complete (`feat(cli): import motlab projects`; `import.test.ts` → 3 passed, `import-render.int.test.ts` → 1 passed; `npm test` → 82 passed; typecheck clean). `import` collects every missing scene/audio path, validates the copy when a destination is given, and maps incompatibility to exit 1.
+- Context: a freeform `project.json` and the page contract need no translation — `import` validates and optionally copies.
+- Task 1: complete (`feat(cli): import freeform projects`; `import.test.ts` → 3 passed, `import-render.int.test.ts` → 1 passed; `npm test` → 82 passed; typecheck clean). `import` collects every missing scene/audio path, validates the copy when a destination is given, and maps incompatibility to exit 1.
 - Task 2: complete (`feat(skill): add moylabs agent skill and interop docs`; `skill.test.ts` → 3 passed; `npm test` → 85 passed; typecheck clean). `skills/moylabs/` has SKILL.md frontmatter, four references, `install.mjs` (refuses self-copy), and `selection.mjs` (numbered notes, missing-file hint).
-- Task 3: complete (`docs: document the agent skill and motlab interop`; `npm run typecheck` clean; `npm test` → 85 passed; `npm run test:int` → 44 passed across 29 files). README skill + interop sections and CLI table, ROADMAP M6 shipped, CHANGELOG, AGENTS layout/commands, task plan ticked to M7, findings updated.
+- Task 3: complete (`docs: document the agent skill and freeform interop`; `npm run typecheck` clean; `npm test` → 85 passed; `npm run test:int` → 44 passed across 29 files). README skill + interop sections and CLI table, ROADMAP M6 shipped, CHANGELOG, AGENTS layout/commands, task plan ticked to M7, findings updated.
 
 ## Final Review (Plan 06 — M6)
 

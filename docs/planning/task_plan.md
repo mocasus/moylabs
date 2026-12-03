@@ -1,8 +1,8 @@
-﻿# Task Plan: moylabs — video-as-code engine + visual studio
+# Task Plan: moylabs — video-as-code engine + visual studio
 
 ## Goal
 
-Build `moylabs`, a local-first video engine achieving full motlab feature parity while adding a model-first visual studio, shipped in milestone-sized plans with TDD.
+Build `moylabs`, a local-first video engine achieving full feature parity while adding a model-first visual studio, shipped in milestone-sized plans with TDD.
 
 ## Next Step
 
@@ -16,7 +16,7 @@ Phases 4 and M2a–M9 complete; M10 in progress (publish pending); M11 complete.
 
 ### Phase 1: Requirements & Discovery
 
-- [x] Capture the reference product (motlab repo + site + roadmap)
+- [x] Capture reference material (project format, CLI, viewer, roadmap)
 - [x] Confirm intent: full parity + visual studio differentiator
 - [x] Record requirements, constraints, and gaps in findings.md
 - **Status:** complete
@@ -56,7 +56,7 @@ Phases 4 and M2a–M9 complete; M10 in progress (publish pending); M11 complete.
 
 ### Phase 6: Skill, Media, Assets (M6–M9)
 
-- [x] M6 `moylabs` agent skill + motlab project import
+- [x] M6 `moylabs` agent skill + project import
 - [x] M7 media core: sprites + comp effects, camera, and footage via mediabunny
 - [x] M8 media advanced: beats, cut/captions, and depth/matte/tracking adapters (M8c). The adapters call user-provided local tools; no models are bundled.
 - [x] M9 `moylabs-assets` and `moylabs-styles`
@@ -71,7 +71,7 @@ Phases 4 and M2a–M9 complete; M10 in progress (publish pending); M11 complete.
 
 ## Key Questions
 
-1. ~~Do we clone motlab or build a differentiated product?~~ → Differentiated: full parity + visual studio. (answered)
+1. ~~Do we build a differentiated product?~~ → Yes: full parity + visual studio. (answered)
 2. ~~What is the authoring source of truth?~~ → Model-first (`scene.model.json` + optional `scene.ts`). (answered)
 3. Should the marketing website ship with v1? → Decided: after engine parity (M11).
 4. Which execution method for plans? → pending user choice.
@@ -80,7 +80,7 @@ Phases 4 and M2a–M9 complete; M10 in progress (publish pending); M11 complete.
 
 | Decision | Rationale |
 |----------|-----------|
-| Full parity + model-first visual studio | User's explicit direction; studio is the differentiator motlab lacks. |
+| Full parity + model-first visual studio | User's explicit direction; the studio is the main differentiator. |
 | Model-first (JSON model + SDK compile) | Safe round-trip, one renderer, agent + studio share the model, parity preserved. |
 | npm workspaces instead of pnpm | pnpm is not installed; npm 11 workspaces avoid extra global setup. |
 | Dev runs via `tsx`; no build in M0–M1 | Keeps the first milestone small; `tsup`/publish deferred to M10. |

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Reach full motlab feature parity while shipping a model-first visual studio that motlab does not have.
+**Goal:** Reach full feature parity while shipping a model-first visual studio.
 
 **Architecture:** One renderer. A structured scene model compiles to the frozen `renderAt(t)` page contract; the engine, viewer, and studio all drive that same contract. Packages are split by responsibility (`core`, `sdk`, `engine`, `cli`, `app`) under a npm workspace.
 
@@ -44,7 +44,7 @@ These are the failure modes most likely to bite a user and that no single task's
 | M3 | Viewer parity | Local server, iframes, timeline+audio, marks → `selection.json`, live reload, history/versions, export, dark mode, phone layout | Plan 03 |
 | M4 | Scene model + SDK | `defineScene`, layers, keyframes, compile→contract, freeform import | Plan 04 |
 | M5 | Studio v1 | Inspector, timeline editing, canvas handles, keyframes, layer CRUD, undo/redo | Plan 05 |
-| M6 | Skill + interop | `moylabs` SKILL.md + references + scripts; motlab project import | Plan 06 |
+| M6 | Skill + interop | `moylabs` SKILL.md + references + scripts; project import | Plan 06 |
 | M7 | Media core | Footage (mediabunny), camera, comp, sprite | Plan 07 |
 | M8 | Media advanced | Depth, beats, cut/captions, matte, tracking, Blender solve | Plan 08 |
 | M9 | Asset/style skills | `moylabs-assets` (2D/3D/Blender), `moylabs-styles` | Plan 09 |
@@ -85,7 +85,7 @@ These are the failure modes most likely to bite a user and that no single task's
 ### M4 — Scene model + SDK
 - `defineScene(model)` compiles to the page contract.
 - Layers, transforms, timing, and keyframes render identically in engine and viewer.
-- Existing motlab freeform `.html` projects render unchanged.
+- existing freeform `.html` projects render unchanged.
 
 ### M5 — Studio v1
 - Studio loads a model scene, renders a live preview, and edits the model.
@@ -96,7 +96,7 @@ These are the failure modes most likely to bite a user and that no single task's
 ### M6 — Skill + interop
 - `moylabs` skill installs into agent folders and builds a scene from a references folder.
 - Skill reads `selection.json` and iterates by note number.
-- A motlab example project renders unchanged.
+- A freeform example project renders unchanged.
 
 ### M7–M10
 - Each subsystem matches its row in the spec's parity matrix and ships with its own detailed plan and tests.

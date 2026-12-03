@@ -15,8 +15,8 @@ window.renderAt = (t) => { const x = document.getElementById('c').getContext('2d
 </script>`;
 
 describe('import + render', () => {
-  it('renders an imported motlab project unchanged', async () => {
-    const src = mkdtempSync(join(tmpdir(), 'moylabs-motlab-'));
+  it('renders an imported freeform project unchanged', async () => {
+    const src = mkdtempSync(join(tmpdir(), 'moylabs-freeform-'));
     mkdirSync(join(src, 'scenes'));
     writeFileSync(
       join(src, 'project.json'),
@@ -24,7 +24,7 @@ describe('import + render', () => {
     );
     writeFileSync(join(src, 'scenes', '01.html'), PAGE('one'));
     writeFileSync(join(src, 'scenes', '02.html'), PAGE('two'));
-    const dest = join(mkdtempSync(join(tmpdir(), 'moylabs-motlab-dest-')), 'copy');
+    const dest = join(mkdtempSync(join(tmpdir(), 'moylabs-freeform-dest-')), 'copy');
     const report = await importCommand({ source: src, dest }, { out: () => {}, err: () => {} });
     expect(report.compatible).toBe(true);
     const out = join(dest, 'out', 'video.mp4');

@@ -2,27 +2,26 @@
 
 - **Status:** Approved (2026-12-03)
 - **Repo:** `moylabs`
-- **Reference product:** [staryone/motlab](https://github.com/staryone/motlab) · [motlab.dev](https://motlab.dev)
-- **Differentiator:** a visual studio on top of code scenes (model-first authoring), which motlab does not have.
+- **Differentiator:** a visual studio on top of code scenes (model-first authoring).
 
 ---
 
 ## 1. Intent
 
-moylabs is a video engine where every scene is authored as data + code, rendered frame by frame in headless Chrome with WebCodecs, reviewed in a local viewer, and edited in a local visual studio. It targets **full feature parity with motlab** while adding the one thing motlab deliberately lacks: **a real visual authoring layer** so a non-coder can polish what an agent built, without giving up "scene is code."
+moylabs is a video engine where every scene is authored as data + code, rendered frame by frame in headless Chrome with WebCodecs, reviewed in a local viewer, and edited in a local visual studio. It is **feature-complete for the local video workflow** and adds **a real visual authoring layer** so a non-coder can polish what an agent built, without giving up "scene is code."
 
 Who it serves:
 - Creators and developers who want agent-assisted motion graphics but also want to nudge timing, position, and style visually.
 - Agents (Claude Code, Codex, Cursor, OpenCode, etc.) that write scenes from a folder of references and iterate on review notes.
 
-Why now: motlab proved the engine (fast in-page encode, review viewer, agent skills) but its authoring loop is review-only. The gap between "agent writes code" and "human refines the result" is the product opportunity.
+Why now: in-page encoding and local review are proven, but the authoring loop is still review-only. The gap between "agent writes code" and "human refines the result" is the product opportunity.
 
 ## 2. Goals
 
 1. **Parity core:** `project.json`, scene page contract, headless render (WebCodecs + ffmpeg), CLI, local viewer with frame notes (`selection.json`), live reload, history/versions, export 720p–4K and ProRes 4444 with alpha, audio muxing, transitions and overlays.
 2. **Model-first authoring:** a `defineScene` SDK compiles a structured scene model to the same `renderAt(t)` contract the engine already renders. The studio edits the model; agents edit the model and code; both produce identical frames.
 3. **Visual studio v1:** inspector, timeline, canvas drag/resize/rotate, keyframes, add/remove/reorder layers, text editing, undo/redo, save.
-4. **Interop:** import existing motlab projects (freeform `.html` scenes) and render them unchanged. Freeform scenes open read-only in the studio.
+4. **Interop:** import existing freeform projects (freeform `.html` scenes) and render them unchanged. Freeform scenes open read-only in the studio.
 5. **Agent skill:** one `moylabs` skill (SKILL.md + references + scripts) that builds scenes from references and reads `selection.json` notes.
 6. **Engineering quality:** TypeScript strict, TDD for core logic, cross-platform CI (Windows/macOS/Linux), deterministic frames.
 
@@ -45,7 +44,7 @@ Why now: motlab proved the engine (fast in-page encode, review viewer, agent ski
 - Node.js >= 24.
 - Google Chrome or Chromium available; `ffmpeg` and `ffprobe` on `PATH`.
 - Windows, macOS, and Linux.
-- The scene page contract (`<canvas id="c">`, `window.renderAt(t)`, `window.TOTAL`, `window.ready`, optional `window.EVENTS`, `?t=`, `?scale=`, `window.SCENE_START`) is **frozen** so motlab projects render unchanged.
+- The scene page contract (`<canvas id="c">`, `window.renderAt(t)`, `window.TOTAL`, `window.ready`, optional `window.EVENTS`, `?t=`, `?scale=`, `window.SCENE_START`) is **frozen** so freeform projects render unchanged.
 - Canvas width and height must be even (H.264/HEVC requirement).
 - Local-first: no network calls are required to render.
 
@@ -158,7 +157,7 @@ interface Keyframe { t: number; value: number | string; ease?: EaseName | [numbe
 
 ## 8. Parity matrix
 
-| motlab capability | moylabs milestone |
+| Capability | moylabs milestone |
 |---|---|
 | `project.json`, scene page contract, `stills`/`video`/`events` | M1 |
 | Headless render, WebCodecs encode, ffmpeg mux, audio, color tags | M1 |
@@ -167,7 +166,7 @@ interface Keyframe { t: number; value: number | string; ease?: EaseName | [numbe
 | Viewer: `start`/`edit`/`stop`, iframes, timeline zoom/step, WebAudio, marks (click/box/pencil/range), `selection.json` + images, live reload, `working`, history/versions, dark mode, phone layout, domain + password | M3 |
 | Scene model + SDK + compile to contract + freeform import | M4 |
 | **Studio v1 (differentiator)**: inspector, timeline editing, canvas drag/resize/rotate, keyframes, add/remove/reorder, text editing, undo/redo, save | M5 |
-| Agent skill `moylabs` + references + scripts; motlab project import | M6 |
+| Agent skill `moylabs` + references + scripts; project import | M6 |
 | Footage decode (Mediabunny), camera, comp (light/grain), sprite/sprite stacks | M7 |
 | Depth layers, beats detection, cut pauses/captions, matte, tracking, Blender camera solve | M8 |
 | `moylabs-assets` (2D/3D/Blender) and `moylabs-styles` skills | M9 |
@@ -201,7 +200,7 @@ interface Keyframe { t: number; value: number | string; ease?: EaseName | [numbe
 |---|---|
 | Repo and CLI binary: `moylabs` | User choice. |
 | npm scope `@moylabs/*` | Clean package boundaries. |
-| License: MIT OR Apache-2.0 | Matches motlab; permissive. |
+| License: MIT OR Apache-2.0 | Permissive and dual-friendly. |
 | Model = `scene.model.json` + optional `scene.ts` | Studio round-trips JSON; logic stays in code. |
 | Studio is local-first, no backend | Keeps v1 feasible; cloud was explicitly not chosen. |
 | Website `moylabs.dev` after engine (M11) | Engine parity is the priority. |

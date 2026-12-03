@@ -22,7 +22,7 @@ All notable changes to moylabs are recorded here.
 - Studio saves validated JSON atomically through `PUT /api/model`; freeform `.html` scenes open read-only and SSE reloads never overwrite unsaved edits.
 - Studio/engine parity is checked with an SSIM integration test (>= 0.98).
 - `skills/moylabs`: an agent skill with SKILL.md, four references, an install script (`.claude/skills`, `.codex/skills`, …), and a `selection.mjs` that prints review notes by number.
-- `moylabs import <project> [dest]`: validates a motlab project, reports every missing scene/audio file, optionally copies it, and exits non-zero when incompatible. Freeform pages render unchanged.
+- `moylabs import <project> [dest]`: validates a freeform project, reports every missing scene/audio file, optionally copies it, and exits non-zero when incompatible. Freeform pages render unchanged.
 - Sprite layers (`type: "sprite"`) play a frame from a sheet by time, with `frameWidth`/`frameHeight`/`frames`/`frameRate`/`columns`/`start`.
 - Model comp effects: deterministic grain and a radial light overlay (`SceneModel.comp`). Project-relative asset paths now resolve correctly under `.moylabs/generated/` and the studio preview (`<base href="/">`).
 - Model camera (`SceneModel.camera`): target, zoom, rotation, and keyframes, rendered by the shared runtime. The studio has camera fields and a camera-aware canvas overlay (projected bbox, zoom/rotation-scaled drags).
@@ -39,6 +39,9 @@ All notable changes to moylabs are recorded here.
 - `site/`: a dependency-free `moylabs.dev` landing page, served by `npm run site` and deployed to GitHub Pages by `.github/workflows/pages.yml`.
 - `--codec prores4444`: captures PNG frames from the scene page and encodes with ffmpeg `prores_ks` profile 4444 (`yuva444p10le`, alpha); default output is `out/video.mov`.
 - Layer fades: `fadeIn` / `fadeOut` seconds on any layer, applied around `timing.in`/`timing.out`.
+- Redesigned the landing page (`DESIGN.md`, `site/`) and rewrote the README with usage, tools, and npm guidance.
+- `tools/`: local scripts for Depth Anything V2 depth, rembg matte, OpenCV tracking, and headless Blender; the Python venv and portable Blender are git-ignored.
+- Removed third-party product references from the docs; moylabs is described on its own terms.
 
 ## [0.1.0] — 2026-12-03
 

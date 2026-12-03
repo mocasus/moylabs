@@ -42,7 +42,9 @@ Development runs TypeScript through `tsx`; no build step yet. `tsup` and npm pub
 - `packages/app` — review viewer server/UI and the visual studio (`studio/`, built to `studio-dist/`)
 - `packages/cli` — commands and CLI parsing
 - `skills/moylabs` — scene/review skill; `skills/moylabs-assets` and `skills/moylabs-styles` are companion skills
-- `site/` — the static `moylabs.dev` landing page (`npm run site`)
+- `site/` — the static `moylabs.dev` landing page (`npm run site`, deployed to GitHub Pages)
+- `tools/` — optional local media tools (Python venv, depth/matte/track scripts, portable Blender); artifacts are git-ignored
+- `DESIGN.md` — the visual direction for the site and viewer/studio
 - `example/` — runnable sample project
 - `test/fixtures/` — scene fixtures for integration tests
 - `docs/superpowers/specs/` — design spec (the authority)
