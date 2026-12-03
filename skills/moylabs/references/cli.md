@@ -13,6 +13,10 @@ moylabs edit   [project]                  # open a project in the viewer
 moylabs studio [project]                  # visual studio for model scenes
 moylabs import <project> [dest]           # validate/copy a motlab project
 moylabs new    <folder>                   # create a sample project
+moylabs setup  [--dir .claude/skills]     # install this skill
+moylabs update                            # print the upgrade command
+moylabs uninstall [--dir .claude/skills]  # remove this skill
+moylabs bench                             # small render benchmark
 moylabs doctor                            # check Node, Chrome, ffmpeg, ffprobe
 ```
 

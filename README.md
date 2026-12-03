@@ -94,6 +94,10 @@ npm run moylabs -- studio demo
 | `moylabs studio [project]` | Edit model scenes in the visual studio |
 | `moylabs import <project> [dest]` | Validate/copy a motlab project |
 | `moylabs new <folder>` | Create a sample project |
+| `moylabs setup [--dir .claude/skills]` | Install the agent skill |
+| `moylabs update` | Print the upgrade command |
+| `moylabs uninstall [--dir .claude/skills]` | Remove the installed skill |
+| `moylabs bench` | Render a small benchmark and report FPS |
 | `moylabs doctor` | Check Node, Chrome, ffmpeg, and ffprobe |
 
 Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel`, `--codec` (`h264`|`hevc`), `--bitrate`, `--only`.
@@ -215,10 +219,12 @@ Layers support transforms (`x`, `y`, `scale`, `rotation`, `opacity`), timing (`i
 ## Agent skill
 
 ```bash
+npm run moylabs -- setup
+# or copy it directly:
 node skills/moylabs/scripts/install.mjs .claude/skills
 ```
 
-The skill teaches an agent how to build scenes from a references folder, render, and iterate on review notes. It ships `references/` (page contract, model, CLI, review notes) and `scripts/selection.mjs`, which prints notes by number:
+`moylabs setup` installs the skill into `.claude/skills` by default; pass `--dir` for another agent. The skill teaches an agent how to build scenes from a references folder, render, and iterate on review notes. It ships `references/` (page contract, model, CLI, review notes) and `scripts/selection.mjs`, which prints notes by number:
 
 ```bash
 node skills/moylabs/scripts/selection.mjs demo

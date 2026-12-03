@@ -30,6 +30,8 @@ All notable changes to moylabs are recorded here.
 - `moylabs beats <audio> <out.json>`: short-time energy onset detection with BPM, plus a PCM WAV codec in `@moylabs/engine`. Non-WAV inputs are converted with ffmpeg.
 - `moylabs captions <srt> <out.model.json>`: SRT parsing and a timed caption model (centered text layers, editable in the studio).
 - `moylabs cut <srt> <out.json>`: pause removal (`keep`/`removed`/`duration`) plus a retimed SRT with `--retimed`.
+- `moylabs setup` / `uninstall` install and remove the agent skill; `moylabs update` prints the upgrade path.
+- `moylabs bench` renders a small model scene and reports frames, milliseconds, and FPS.
 
 ## [0.1.0] — 2026-12-03
 

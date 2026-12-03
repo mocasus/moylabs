@@ -64,7 +64,7 @@ Phases 4, M2a–M7 complete. Next: M8.
 
 ### Phase 7: Distribution, Docs, Website (M10–M11)
 
-- [ ] M10 setup/doctor/update/uninstall, npm publish, 3-OS CI, docs, example, bench
+- [ ] M10 distribution: setup/update/uninstall/bench shipped; tsup builds, npm publish, docs, and the full benchmark pending
 - [ ] M11 `moylabs.dev` marketing site
 - [ ] Verify parity matrix is fully green
 - **Status:** pending

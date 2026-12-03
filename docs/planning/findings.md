@@ -93,6 +93,12 @@
 - SRT parsing lives in `@moylabs/sdk` (`srt.ts`), captions build an ordinary `SceneModel` of centered text layers with `timing.in/out` (so the engine and studio render them unchanged), and `cut.ts` merges cues within `maxGap`, records the removed ranges, and retimes cues into the compacted timeline.
 - The CLI refuses an empty transcript rather than producing a 0-duration model.
 
+### M10a distribution decisions
+
+- `setup` copies the in-repo `skills/moylabs` into `<dir>/moylabs` (default `.claude/skills`) and refuses a destination inside the source; `uninstall` removes only that folder. A published package must include `skills/` next to the CLI for `setup` to resolve it (M10b packaging).
+- `update` is a printed upgrade path, not a network call, keeping the tool local-first.
+- `bench` generates a small model scene, renders it through the real CLI path, and reports frames/ms/FPS.
+
 ## Issues Encountered
 
 | Issue | Resolution |

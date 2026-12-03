@@ -9,6 +9,8 @@ import { eventsCommand } from './commands/events';
 import { beatsCommand } from './commands/beats';
 import { captionsCommand } from './commands/captions';
 import { cutCommand } from './commands/cut';
+import { setupCommand, uninstallCommand, updateCommand } from './commands/setup';
+import { benchCommand } from './commands/bench';
 import { renderCommand } from './commands/render';
 import { newCommand } from './commands/new';
 import { doctorCommand } from './commands/doctor';
@@ -38,6 +40,10 @@ Commands:
   studio [project] [--port 4173]      edit model scenes in the visual studio
   import <project> [dest]      import a motlab project (validates, optionally copies)
   new    <folder>              create a sample project
+  setup  [--dir .claude/skills]  install the agent skill
+  update                        print the upgrade command
+  uninstall [--dir .claude/skills]  remove the installed skill
+  bench                         render a small benchmark
   doctor                       check Node, Chrome, ffmpeg and ffprobe`;
 
 const VALUE_FLAGS = new Set([
@@ -56,7 +62,8 @@ const VALUE_FLAGS = new Set([
   '--retimed',
   '--width',
   '--height',
-  '--font-size'
+  '--font-size',
+  '--dir'
 ]);
 
 function flag(argv: string[], name: string): string | undefined {
@@ -224,6 +231,37 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
     }
     const report = await importCommand({ source, dest }, io);
     return report.compatible ? 0 : 1;
+  }
+  if (cmd === 'setup') {
+    try {
+      await setupCommand({ dir: flag(argv, '--dir') }, io);
+      return 0;
+    } catch (error) {
+      io.err(`moylabs setup: ${error instanceof Error ? error.message : String(error)}`);
+      return 1;
+    }
+  }
+  if (cmd === 'uninstall') {
+    try {
+      await uninstallCommand({ dir: flag(argv, '--dir') }, io);
+      return 0;
+    } catch (error) {
+      io.err(`moylabs uninstall: ${error instanceof Error ? error.message : String(error)}`);
+      return 1;
+    }
+  }
+  if (cmd === 'update') {
+    await updateCommand(io);
+    return 0;
+  }
+  if (cmd === 'bench') {
+    try {
+      await benchCommand({}, io);
+      return 0;
+    } catch (error) {
+      io.err(`moylabs bench: ${error instanceof Error ? error.message : String(error)}`);
+      return 1;
+    }
   }
   if (cmd === 'new') {
     const [folder] = positionals(argv.slice(1));
