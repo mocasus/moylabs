@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { chromium, type Browser, type Page } from 'playwright';
 import { MissingBinaryError, OddCanvasError, SceneLoadTimeoutError } from './errors';
 import { RUNTIME_SCRIPT } from './runtime';
@@ -35,6 +36,22 @@ export async function launchChrome(opts: { chromePath?: string } = {}): Promise<
     }
     throw error;
   }
+}
+
+export function findChromePath(): string | undefined {
+  const candidates = [
+    process.env.CHROME,
+    process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : undefined,
+    process.platform === 'win32' ? 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe' : undefined,
+    process.platform === 'win32' && process.env.LOCALAPPDATA
+      ? `${process.env.LOCALAPPDATA}/Google/Chrome/Application/chrome.exe`
+      : undefined,
+    process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined,
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser'
+  ].filter((candidate): candidate is string => Boolean(candidate));
+  return candidates.find((candidate) => existsSync(candidate));
 }
 
 export async function openScene(

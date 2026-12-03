@@ -3,6 +3,8 @@ import { videoCommand } from './commands/video';
 import { stillsCommand } from './commands/stills';
 import { eventsCommand } from './commands/events';
 import { renderCommand } from './commands/render';
+import { newCommand } from './commands/new';
+import { doctorCommand } from './commands/doctor';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json') as { version: string };
@@ -100,6 +102,19 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
     }
     await renderCommand({ project, out, scale: Number(flag(argv, '--scale') ?? 2) }, io);
     return 0;
+  }
+  if (cmd === 'new') {
+    const [folder] = positionals(argv.slice(1));
+    if (!folder) {
+      io.err('usage: moylabs new <folder>');
+      return 1;
+    }
+    await newCommand({ folder }, io);
+    return 0;
+  }
+  if (cmd === 'doctor') {
+    const report = await doctorCommand(io);
+    return report.node.ok && report.chrome.ok && report.ffmpeg.ok && report.ffprobe.ok ? 0 : 1;
   }
   io.err(`Unknown command: ${cmd}`);
   return 1;
