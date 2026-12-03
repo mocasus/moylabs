@@ -168,7 +168,14 @@ export function startViewer(opts: ViewerOptions): Promise<Viewer> {
   let watcher: ReturnType<typeof watch> | undefined;
   try {
     watcher = watch(projectDir, { recursive: true }, (_event, file) => {
-      if (file && /(^|[\\/])(\.moylabs|selection|out)([\\/]|$)|selection\.json$/.test(String(file))) return;
+      if (
+        file &&
+        /(^|[\\/])(\.moylabs|selection|out)([\\/]|$)|selection\.json$|\.(png|mp4|h264|tmp)$|manifest\.json$/i.test(
+          String(file)
+        )
+      ) {
+        return;
+      }
       broadcast();
     });
   } catch {

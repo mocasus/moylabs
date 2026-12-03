@@ -14,6 +14,8 @@ moylabs turns a project of scene pages into an MP4. Every scene is code; the eng
 
 > **Status: M0–M3** — the render engine, the scene page contract, the CLI, and a review viewer are working, including parallel rendering, H.264/HEVC, cached incremental renders, and frame notes saved to `selection.json`. The model-first SDK and visual studio are planned in [`docs/superpowers/plans/`](docs/superpowers/plans/).
 
+![moylabs review viewer: a scene preview with a boxed note in the sidebar](assets/viewer.png)
+
 ## Why
 
 Most video tools either give you a timeline you have to drive by hand, or a code API you can't see. moylabs is built the other way around: an agent writes scenes from your references, the engine renders the real pages, and a human reviews and (soon) edits visually. The scene is always code, so nothing is trapped in a proprietary project file.
