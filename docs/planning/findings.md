@@ -59,6 +59,11 @@
 - **Persistence:** `PUT /api/model` validates with `parseSceneModel` and writes via temp file + rename; invalid payloads never touch disk.
 - **Safety:** freeform `.html` scenes are read-only; SSE reloads do not overwrite a dirty model.
 
+### M6 interop and skill decisions
+
+- motlab's `project.json` and scene page contract are identical to moylabs', so interop needs no format translation. `moylabs import` validates a project, reports every missing scene/audio file, and copies only when a destination is given.
+- The agent skill is a static package under `skills/moylabs/` with dependency-free Node ESM scripts: `install.mjs` copies it into an agent skills folder (refusing a self-copy), and `selection.mjs` prints `selection.json` notes numbered from 1.
+
 ## Issues Encountered
 
 | Issue | Resolution |

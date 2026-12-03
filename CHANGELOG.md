@@ -21,6 +21,8 @@ All notable changes to moylabs are recorded here.
 - Studio inspector edits layer properties and text; canvas handles move, resize, and rotate; the timeline moves clips and adds/edits/deletes keyframes; layer CRUD and undo/redo.
 - Studio saves validated JSON atomically through `PUT /api/model`; freeform `.html` scenes open read-only and SSE reloads never overwrite unsaved edits.
 - Studio/engine parity is checked with an SSIM integration test (>= 0.98).
+- `skills/moylabs`: an agent skill with SKILL.md, four references, an install script (`.claude/skills`, `.codex/skills`, …), and a `selection.mjs` that prints review notes by number.
+- `moylabs import <project> [dest]`: validates a motlab project, reports every missing scene/audio file, optionally copies it, and exits non-zero when incompatible. Freeform pages render unchanged.
 
 ## [0.1.0] — 2026-12-03
 

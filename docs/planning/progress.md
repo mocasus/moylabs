@@ -122,6 +122,7 @@ Not started. Awaiting plan review + execution-method choice.
 - Context: motlab's `project.json` and page contract are identical to moylabs', so interop needs no format translation — `import` validates and optionally copies.
 - Task 1: complete (`feat(cli): import motlab projects`; `import.test.ts` → 3 passed, `import-render.int.test.ts` → 1 passed; `npm test` → 82 passed; typecheck clean). `import` collects every missing scene/audio path, validates the copy when a destination is given, and maps incompatibility to exit 1.
 - Task 2: complete (`feat(skill): add moylabs agent skill and interop docs`; `skill.test.ts` → 3 passed; `npm test` → 85 passed; typecheck clean). `skills/moylabs/` has SKILL.md frontmatter, four references, `install.mjs` (refuses self-copy), and `selection.mjs` (numbered notes, missing-file hint).
+- Task 3: complete (`docs: document the agent skill and motlab interop`; `npm run typecheck` clean; `npm test` → 85 passed; `npm run test:int` → 44 passed across 29 files). README skill + interop sections and CLI table, ROADMAP M6 shipped, CHANGELOG, AGENTS layout/commands, task plan ticked to M7, findings updated.
 
 ## Execution Ledger (Plan 05 — M5)
 

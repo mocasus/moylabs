@@ -15,7 +15,7 @@ moylabs turns a project of scene pages into an MP4. Every scene is code; the eng
 
 **Works with:** Claude Code · Codex · Cursor · OpenCode · GitHub Copilot · Gemini CLI · Amp · Windsurf · Muse Code · Antigravity · Hermes Agent. Any agent can write scenes and drive the CLI today; the packaged `moylabs` skill lands in M6.
 
-> **Status: M0–M5** — the render engine, the scene page contract, the CLI, a review viewer, the model-first scene SDK, and a visual studio are working, including parallel rendering, H.264/HEVC, cached incremental renders, frame notes saved to `selection.json`, and visual editing of model scenes. npm publishing lands in M10.
+> **Status: M0–M6** — the render engine, the scene page contract, the CLI, a review viewer, the model-first scene SDK, a visual studio, an agent skill, and motlab import are working, including parallel rendering, H.264/HEVC, cached incremental renders, frame notes saved to `selection.json`, and visual editing of model scenes. npm publishing lands in M10.
 
 ![moylabs review viewer: a scene preview with a boxed note in the sidebar](assets/viewer.png)
 
@@ -35,6 +35,8 @@ Most video tools either give you a timeline you have to drive by hand, or a code
 - **Review viewer**: play the real scene pages, step frames, and leave notes on the frame; notes save to `selection.json` with a snapshot.
 - **Model scenes**: author structured layers and keyframes; the SDK compiles them to the same `renderAt(t)` page.
 - **Visual studio**: preview a model, edit properties and text, drag/resize/rotate on canvas, move clips and keyframes on a timeline, and undo/redo. Save writes `scene.model.json`.
+- **Agent skill**: `skills/moylabs` builds scenes from a references folder and reads numbered `selection.json` notes.
+- **motlab interop**: `moylabs import` validates an existing motlab project; its freeform pages render unchanged.
 - **1080p ready**: level selection covers 720p, 1080p30, 1080p60, and 4K30.
 - **Honest failures**: odd canvas sizes, missing audio, page errors, missing binaries, and timeouts each get a typed error.
 - **Cross-platform**: Windows, macOS, and Linux in CI.
@@ -75,6 +77,27 @@ npm run moylabs -- studio demo
 
 The studio opens at `/studio`. It previews through the same runtime as the renderer and writes edits back to `scene.model.json`. Hand-written `.html` scenes open read-only.
 
+## Agent skill
+
+```bash
+node skills/moylabs/scripts/install.mjs .claude/skills
+```
+
+The skill tells an agent how to build scenes from a references folder, render, and iterate on review notes. The package ships `references/` (page contract, model, CLI, review notes) and `scripts/selection.mjs`, which prints `selection.json` notes by number:
+
+```bash
+node skills/moylabs/scripts/selection.mjs demo
+```
+
+## motlab interop
+
+A motlab project is already a moylabs project — same `project.json`, same frozen scene page contract. `moylabs import` validates it and, with a destination, copies it:
+
+```bash
+npm run moylabs -- import path/to/motlab-project
+npm run moylabs -- import path/to/motlab-project demo
+```
+
 ## CLI
 
 | Command | What it does |
@@ -86,6 +109,7 @@ The studio opens at `/studio`. It previews through the same runtime as the rende
 | `moylabs start [project]` | Run the review viewer |
 | `moylabs edit [project]` | Open a project in the viewer |
 | `moylabs studio [project]` | Edit model scenes in the visual studio |
+| `moylabs import <project> [dest]` | Validate/copy a motlab project |
 | `moylabs new <folder>` | Create a sample project |
 | `moylabs doctor` | Check Node, Chrome, ffmpeg, and ffprobe |
 
@@ -173,6 +197,7 @@ packages/
   cli/      command parsing and commands
   app/      review viewer (server + UI) and the visual studio (studio/)
   sdk/      model-first scenes: layers, keyframes, page runtime
+skills/     agent skill (SKILL.md, references, scripts)
 example/    runnable sample project
 test/       fixtures for integration tests
 docs/       design spec, roadmap, and milestone plans
@@ -200,7 +225,7 @@ TDD is the default: write the failing test, watch it fail, implement, watch it p
 | **M3** | Review viewer: frame notes, live reload, export (done) |
 | **M4** | Model-first scene SDK (`defineScene`) (done) |
 | **M5** | Visual studio — inspector, timeline, canvas handles (done) |
-| M6 | Agent skill + motlab project import |
+| **M6** | Agent skill + motlab import (done) |
 | M7–M8 | Footage, camera, sprites, depth, beats, matte, tracking |
 | M9 | Asset and style skills |
 | M10 | Distribution, docs, benchmark |

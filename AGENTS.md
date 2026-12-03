@@ -25,6 +25,7 @@ npm run build:studio
 npm run test:int
 npm run moylabs -- render example
 npm run moylabs -- studio example
+npm run moylabs -- import example
 ```
 
 The studio is the one built artifact: `npm run build:studio` writes `packages/app/studio-dist/` (gitignored), and `test:int` builds it first. `npm run dev:studio` proxies `/api` to a running viewer.
@@ -37,6 +38,7 @@ Development runs TypeScript through `tsx`; no build step yet. `tsup` and npm pub
 - `packages/engine` — static server, Playwright driver, page runtime, WebCodecs encoder, ffmpeg muxer
 - `packages/app` — review viewer server/UI and the visual studio (`studio/`, built to `studio-dist/`)
 - `packages/cli` — commands and CLI parsing
+- `skills/moylabs` — agent skill (SKILL.md, references, install/selection scripts)
 - `example/` — runnable sample project
 - `test/fixtures/` — scene fixtures for integration tests
 - `docs/superpowers/specs/` — design spec (the authority)
