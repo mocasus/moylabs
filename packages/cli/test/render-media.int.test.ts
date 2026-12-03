@@ -6,26 +6,34 @@ import { chromium } from 'playwright';
 import { launchChrome, openScene, startStaticServer } from '@moylabs/engine';
 import { writeModelPage, type SceneModel } from '@moylabs/sdk';
 
-async function writeSheet(dir: string): Promise<void> {
+const COLORS = ['#ff0000', '#00ff00', '#0000ff', '#ffffff'];
+
+async function writeSheet(dir: string, name: string, width: number, height: number, cells: string[]): Promise<void> {
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.setContent('<canvas id="s" width="20" height="10"></canvas>');
-  const dataUrl = await page.evaluate(() => {
-    const canvas = document.getElementById('s') as HTMLCanvasElement;
-    const context = canvas.getContext('2d')!;
-    context.fillStyle = '#ff0000';
-    context.fillRect(0, 0, 10, 10);
-    context.fillStyle = '#0000ff';
-    context.fillRect(10, 0, 10, 10);
-    return canvas.toDataURL('image/png');
-  });
-  writeFileSync(join(dir, 'sheet.png'), Buffer.from(dataUrl.split(',')[1], 'base64'));
+  await page.setContent(`<canvas id="s" width="${width}" height="${height}"></canvas>`);
+  const dataUrl = await page.evaluate(
+    ([w, h, fill]) => {
+      const canvas = document.getElementById('s') as HTMLCanvasElement;
+      const context = canvas.getContext('2d')!;
+      const cell = w / 2;
+      for (let index = 0; index < fill.length; index++) {
+        const col = index % 2;
+        const row = Math.floor(index / 2);
+        context.fillStyle = fill[index];
+        context.fillRect(col * cell, row * cell, cell, cell);
+      }
+      return canvas.toDataURL('image/png');
+    },
+    [width, height, cells] as [number, number, string[]]
+  );
+  writeFileSync(join(dir, name), Buffer.from(dataUrl.split(',')[1], 'base64'));
   await browser.close();
 }
 
-async function withModel(model: SceneModel, sheet: boolean) {
+async function withModel(model: SceneModel, sheet?: { name: string; width: number; height: number; cells: string[] }) {
   const dir = mkdtempSync(join(tmpdir(), 'moylabs-media-'));
-  if (sheet) await writeSheet(dir);
+  if (sheet) await writeSheet(dir, sheet.name, sheet.width, sheet.height, sheet.cells);
   const modelPath = join(dir, 'scene.model.json');
   writeFileSync(modelPath, JSON.stringify(model));
   writeModelPage(dir, modelPath, 0);
@@ -55,10 +63,12 @@ async function withModel(model: SceneModel, sheet: boolean) {
   };
 }
 
-const SPRITE: SceneModel = {
+const SHEET = { name: 'sheet.png', width: 20, height: 20, cells: COLORS };
+
+const QUAD: SceneModel = {
   version: 1,
-  canvas: { width: 20, height: 10 },
-  duration: 1,
+  canvas: { width: 20, height: 20 },
+  duration: 3,
   background: '#000000',
   layers: [
     {
@@ -67,11 +77,11 @@ const SPRITE: SceneModel = {
       x: 0,
       y: 0,
       width: 20,
-      height: 10,
+      height: 20,
       src: 'sheet.png',
       frameWidth: 10,
       frameHeight: 10,
-      frames: 2,
+      frames: 4,
       frameRate: 2,
       columns: 2
     }
@@ -79,11 +89,33 @@ const SPRITE: SceneModel = {
 };
 
 describe('media runtime', () => {
-  it('draws the sprite frame for the current time', async () => {
-    const scene = await withModel(SPRITE, true);
+  it('draws sprite frames, rows, and wraps modulo frames', async () => {
+    const scene = await withModel(QUAD, SHEET);
     try {
       expect(await scene.pixel(0, 5, 5)).toEqual([255, 0, 0]);
-      expect(await scene.pixel(0.6, 5, 5)).toEqual([0, 0, 255]);
+      expect(await scene.pixel(0.5, 15, 5)).toEqual([0, 255, 0]);
+      expect(await scene.pixel(1, 5, 15)).toEqual([0, 0, 255]);
+      expect(await scene.pixel(1.5, 15, 15)).toEqual([255, 255, 255]);
+      expect(await scene.pixel(2, 5, 5)).toEqual([255, 0, 0]);
+    } finally {
+      await scene.close();
+    }
+  });
+
+  it('clamps before the sprite start offset', async () => {
+    const scene = await withModel({ ...QUAD, duration: 3, layers: [{ ...QUAD.layers[0], start: 1 }] }, SHEET);
+    try {
+      expect(await scene.pixel(0.5, 5, 5)).toEqual([255, 0, 0]);
+      expect(await scene.pixel(1.5, 15, 5)).toEqual([0, 255, 0]);
+    } finally {
+      await scene.close();
+    }
+  });
+
+  it('does not throw on a missing sheet', async () => {
+    const scene = await withModel({ ...QUAD, background: '#123456', layers: [{ ...QUAD.layers[0], src: 'missing.png' }] }, SHEET);
+    try {
+      expect(await scene.pixel(0, 5, 5)).toEqual([0x12, 0x34, 0x56]);
     } finally {
       await scene.close();
     }
@@ -91,8 +123,7 @@ describe('media runtime', () => {
 
   it('makes grain deterministic and lets light brighten the frame', async () => {
     const grain = await withModel(
-      { version: 1, canvas: { width: 20, height: 10 }, duration: 1, background: '#808080', comp: { grain: 0.6 }, layers: [] },
-      false
+      { version: 1, canvas: { width: 20, height: 10 }, duration: 1, background: '#808080', comp: { grain: 0.6 }, layers: [] }
     );
     try {
       const a = await grain.dataUrl(0.3);
@@ -104,22 +135,48 @@ describe('media runtime', () => {
       await grain.close();
     }
 
-    const lit = await withModel(
-      {
-        version: 1,
-        canvas: { width: 20, height: 10 },
-        duration: 1,
-        background: '#000000',
-        comp: { light: { x: 10, y: 5, radius: 20, color: '#ffffff', strength: 1 } },
-        layers: []
-      },
-      false
-    );
+    const lit = await withModel({
+      version: 1,
+      canvas: { width: 20, height: 10 },
+      duration: 1,
+      background: '#000000',
+      comp: { light: { x: 10, y: 5, radius: 20, color: '#ffffff', strength: 1 } },
+      layers: []
+    });
     try {
-      const center = await lit.pixel(0, 10, 5);
-      expect(center[0]).toBeGreaterThan(150);
+      expect((await lit.pixel(0, 10, 5))[0]).toBeGreaterThan(150);
     } finally {
       await lit.close();
+    }
+  });
+
+  it('leaves the frame untouched for zero-strength or out-of-radius light', async () => {
+    const off = await withModel({
+      version: 1,
+      canvas: { width: 20, height: 10 },
+      duration: 1,
+      background: '#336699',
+      comp: { light: { x: 10, y: 5, radius: 10, color: '#ffffff', strength: 0 } },
+      layers: []
+    });
+    try {
+      expect(await off.pixel(0, 10, 5)).toEqual([0x33, 0x66, 0x99]);
+    } finally {
+      await off.close();
+    }
+
+    const far = await withModel({
+      version: 1,
+      canvas: { width: 20, height: 10 },
+      duration: 1,
+      background: '#336699',
+      comp: { light: { x: 0, y: 0, radius: 2, color: '#ffffff', strength: 1 } },
+      layers: []
+    });
+    try {
+      expect(await far.pixel(0, 18, 9)).toEqual([0x33, 0x66, 0x99]);
+    } finally {
+      await far.close();
     }
   });
 });

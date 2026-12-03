@@ -109,31 +109,37 @@ export function Inspector() {
             label="Frame W"
             testId="prop-frame-width"
             value={layer.frameWidth}
-            onChange={(value) => updateLayer(id, { frameWidth: value })}
+            onChange={(value) => updateLayer(id, { frameWidth: Math.max(1, Math.round(value)) })}
           />
           <NumberField
             label="Frame H"
             testId="prop-frame-height"
             value={layer.frameHeight}
-            onChange={(value) => updateLayer(id, { frameHeight: value })}
+            onChange={(value) => updateLayer(id, { frameHeight: Math.max(1, Math.round(value)) })}
           />
           <NumberField
             label="Frames"
             testId="prop-frames"
             value={layer.frames}
-            onChange={(value) => updateLayer(id, { frames: value })}
+            onChange={(value) => updateLayer(id, { frames: Math.max(1, Math.round(value)) })}
           />
           <NumberField
             label="Rate"
             testId="prop-frame-rate"
             value={layer.frameRate}
-            onChange={(value) => updateLayer(id, { frameRate: value })}
+            onChange={(value) => updateLayer(id, { frameRate: Math.max(0.01, value) })}
           />
           <NumberField
             label="Columns"
             testId="prop-columns"
             value={layer.columns}
-            onChange={(value) => updateLayer(id, { columns: value })}
+            onChange={(value) => updateLayer(id, { columns: Math.max(1, Math.round(value)) })}
+          />
+          <NumberField
+            label="Start"
+            testId="prop-start"
+            value={layer.start}
+            onChange={(value) => updateLayer(id, { start: value })}
           />
         </>
       )}

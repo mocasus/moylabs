@@ -126,6 +126,30 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: Ruling: the sidebar now gives the layer tree its own scroll (`max-height: 45%`) and the inspector its own scroll, because the taller sprite inspector covered the layer controls. Cost if wrong: on very short viewports the layer list scrolls sooner.
 - Task 4: complete (`docs: document sprites and comp effects`; `npm run typecheck` clean; `npm test` → 93 passed; `npm run test:int` → 46 passed across 30 files). README/skill/changelog document sprite + comp; ROADMAP marks M7 in progress (M7a shipped).
 
+## Final Review (Plan 07 — M7a)
+
+Fresh reviewer over `dc9985f..d3178ae` (plan + spec + Review Focus + ledger rulings). No Critical findings.
+
+### Fixed (Important/Minor), each RED→GREEN
+
+- **Important — the runtime's sprite math was untested (and duplicated the exported helper).** Added browser coverage for rows/`columns`, modulo wrap, pre-`start` clamp, missing sheet (no throw), `strength: 0` byte-unchanged, and out-of-radius light. `render-media.int.test.ts` → 5 tests.
+- **Important — the studio could author unsavable sprite fields (0/negative/fraction).** Sprite inspector fields now clamp to positive integers (frame rate > 0) and expose `start`; the layer-CRUD e2e fills `frames` with `0` and asserts the store holds `1`.
+- **Minor — a sprite authored with only frame dimensions had a 0×0 hit box.** `layerBox` now falls back to `frameWidth`/`frameHeight`; `geometry.test.ts` covers it.
+- Suite after the fix pass: `npm run typecheck` clean; `npm test` → 94 passed; `npm run test:int` → 49 passed across 30 files.
+
+### Rulings on the reviewer's remaining Important item
+
+- **`<base href="/">` and `stills`/`video`/`events` on a generated model page.** Re-graded to Minor/deferred: the primary paths (`render`, studio preview) are correct and now covered by the sprite integration test; only pointing those single-page commands at a `.moylabs/generated` model page misresolves relative assets. Cost if wrong: that minority workflow renders without its relative images/sprites until the page is served from the project root.
+
+### Deferred minors
+
+- `dev:studio` proxies `/api`, `/project.json`, `/scenes` only; project-root assets (e.g. `/walk.png`) 404 in the Vite dev server.
+- `comp` is previewed but not editable in the studio (edit the JSON).
+- Grain opacity is capped at `amount * 0.25`; document or make it linear.
+- Grain allocates a fresh `ImageData` each frame (~230k loop at 1080p); reuse the buffer for 4K.
+- Spec §7.3 `LayerType` and `SceneModel` shape still lag the implemented model (`sprite`, `comp`, flat transforms).
+- Sprite phase uses absolute `t`; a sprite with `timing.in > 0` shows mid-animation unless `start` is set.
+
 ## Execution Ledger (Plan 06 — M6)
 
 - Branch: `feat/m6-skill-interop`.

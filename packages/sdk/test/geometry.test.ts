@@ -10,6 +10,11 @@ describe('geometry', () => {
     expect(layerBox(layer, 0.5)).toEqual({ x: 25, y: 20, width: 200, height: 100 });
   });
 
+  it('uses the frame size for a sprite without width or height', () => {
+    const layer: Layer = { id: 's', type: 'sprite', src: 's.png', frameWidth: 32, frameHeight: 48, x: 5, y: 6 };
+    expect(layerBox(layer, 0)).toEqual({ x: 5, y: 6, width: 32, height: 48 });
+  });
+
   it('does not hit a layer before its in-time', () => {
     const layer: Layer = { ...rect, timing: { in: 1 } };
     expect(hitTest([layer], 20, 30, 0)).toBeNull();

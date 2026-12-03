@@ -42,7 +42,10 @@ export function layerBox(layer: Layer, t: number): Box {
   const size =
     layer.type === 'text' && (layer.width === undefined || layer.height === undefined)
       ? estimateTextSize(layer)
-      : { width: layer.width ?? 0, height: layer.height ?? 0 };
+      : {
+          width: layer.width ?? (layer.type === 'sprite' ? layer.frameWidth ?? 0 : 0),
+          height: layer.height ?? (layer.type === 'sprite' ? layer.frameHeight ?? 0 : 0)
+        };
 
   return { x, y, width: size.width * scale, height: size.height * scale };
 }

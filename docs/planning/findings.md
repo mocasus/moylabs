@@ -64,6 +64,13 @@
 - motlab's `project.json` and scene page contract are identical to moylabs', so interop needs no format translation. `moylabs import` validates a project, reports every missing scene/audio file, and copies only when a destination is given.
 - The agent skill is a static package under `skills/moylabs/` with dependency-free Node ESM scripts: `install.mjs` copies it into an agent skills folder (refusing a self-copy), and `selection.mjs` prints `selection.json` notes numbered from 1.
 
+### M7a media decisions
+
+- Sprite layers pick a frame with `floor(max(0, t - start) * frameRate) % frames`; `columns` controls row wrapping. The runtime has its own copy of this math (it is an injected string), so integration tests exercise the shipped path directly.
+- Comp grain is seeded from `t` only, so the same time renders byte-identical frames; light is a radial gradient drawn with `lighter`.
+- Generated model pages and the studio preview use `<base href="/">`, so a project-relative `src` resolves against the served project root. This also fixes M4 image layers, which previously resolved under `.moylabs/generated/`.
+- Studio clamps sprite numeric fields to positive integers (frames/columns/frame size) and exposes `start`, so the inspector cannot author a model that fails `parseSceneModel` on save.
+
 ## Issues Encountered
 
 | Issue | Resolution |
