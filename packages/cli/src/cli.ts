@@ -10,6 +10,7 @@ import { beatsCommand } from './commands/beats';
 import { captionsCommand } from './commands/captions';
 import { cutCommand } from './commands/cut';
 import { setupCommand, uninstallCommand, updateCommand } from './commands/setup';
+import { depthCommand, matteCommand, trackCommand } from './commands/tool';
 import { benchCommand } from './commands/bench';
 import { renderCommand } from './commands/render';
 import { newCommand } from './commands/new';
@@ -44,6 +45,9 @@ Commands:
   update                        print the upgrade command
   uninstall [--dir .claude/skills]  remove the installed skill
   bench                         render a small benchmark
+  depth  <in> <out.png> [--cmd] run a depth tool on an image
+  matte  <in> <out.png> [--cmd] run a matte tool on an image
+  track  <in> <out.json> [--cmd] run a tracking tool
   doctor                       check Node, Chrome, ffmpeg and ffprobe`;
 
 const VALUE_FLAGS = new Set([
@@ -63,7 +67,8 @@ const VALUE_FLAGS = new Set([
   '--width',
   '--height',
   '--font-size',
-  '--dir'
+  '--dir',
+  '--cmd'
 ]);
 
 function flag(argv: string[], name: string): string | undefined {
@@ -260,6 +265,21 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       return 0;
     } catch (error) {
       io.err(`moylabs bench: ${error instanceof Error ? error.message : String(error)}`);
+      return 1;
+    }
+  }
+  if (cmd === 'depth' || cmd === 'matte' || cmd === 'track') {
+    const [input, out] = positionals(argv.slice(1));
+    if (!input || !out) {
+      io.err(`usage: moylabs ${cmd} <input> <output> [--cmd "...{in}...{out}..."]`);
+      return 1;
+    }
+    const run = cmd === 'depth' ? depthCommand : cmd === 'matte' ? matteCommand : trackCommand;
+    try {
+      await run({ input, out, cmd: flag(argv, '--cmd') }, io);
+      return 0;
+    } catch (error) {
+      io.err(`moylabs ${cmd}: ${error instanceof Error ? error.message : String(error)}`);
       return 1;
     }
   }
