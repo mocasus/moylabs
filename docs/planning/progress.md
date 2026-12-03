@@ -1,5 +1,14 @@
 # Progress Log
 
+## Session: 2026-12-04 — scene-first Phase A
+
+- Approved the scene-first design: one full ElevenLabs dialogue file + timestamps, per-scene review, renderer VFX.
+- Moved `selection.json` to a scene-keyed v2 file with a v1 read fallback; the viewer saves notes per scene.
+- Added `/__model` so the viewer previews `.model.json` as a canvas instead of raw JSON.
+- Added `moylabs edit <project> --scene N` (one-based); the viewer reads `?scene=N`.
+- Updated the `moylabs` skill, review-notes reference, and guide to the scene-by-scene loop.
+- Tests: typecheck clean; **139 unit**, **72 integration** passed.
+
 ## Session: 2026-12-04
 
 ### Current Status
