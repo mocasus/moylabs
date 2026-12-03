@@ -115,6 +115,13 @@ Not started. Awaiting plan review + execution-method choice.
 - Key decisions: studio builds to `packages/app/studio-dist/` (gitignored) and is served at `/studio`; browser code imports `@moylabs/sdk/browser` so `page.ts`/`node:fs` never enters the bundle; `markSaved` clears only the dirty flag; all model writes validate with `parseSceneModel` then atomic replace.
 - Not started: awaiting plan review + execution method.
 
+## Execution Ledger (Plan 06 — M6)
+
+- Branch: `feat/m6-skill-interop`.
+- Plan: `docs/superpowers/plans/2026-12-03-moylabs-06-skill-interop.md` (3 tasks: import command, skill package, docs).
+- Context: motlab's `project.json` and page contract are identical to moylabs', so interop needs no format translation — `import` validates and optionally copies.
+- Task 1: complete (`feat(cli): import motlab projects`; `import.test.ts` → 3 passed, `import-render.int.test.ts` → 1 passed; `npm test` → 82 passed; typecheck clean). `import` collects every missing scene/audio path, validates the copy when a destination is given, and maps incompatibility to exit 1.
+
 ## Execution Ledger (Plan 05 — M5)
 
 - Branch: `feat/m5-studio`.

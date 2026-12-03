@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { importCommand } from '../src/commands/import';
+import { runCli } from '../src/cli';
+
+function motlabProject() {
+  const dir = mkdtempSync(join(tmpdir(), 'moylabs-import-'));
+  mkdirSync(join(dir, 'scenes'));
+  writeFileSync(join(dir, 'project.json'), JSON.stringify({ fps: 30, scenes: ['scenes/a.html'] }));
+  writeFileSync(join(dir, 'scenes', 'a.html'), '<canvas id="c" width="320" height="180"></canvas>');
+  return dir;
+}
+
+const io = () => ({ out: () => {}, err: () => {} });
+
+describe('importCommand', () => {
+  it('reports a compatible motlab project', async () => {
+    const dir = motlabProject();
+    const report = await importCommand({ source: dir }, io());
+    expect(report.fps).toBe(30);
+    expect(report.scenes).toEqual([{ path: 'scenes/a.html', kind: 'freeform', exists: true }]);
+    expect(report.compatible).toBe(true);
+    expect(await runCli(['import', dir], io())).toBe(0);
+  });
+
+  it('reports every missing file and exits 1', async () => {
+    const dir = motlabProject();
+    writeFileSync(join(dir, 'project.json'), JSON.stringify({ fps: 30, scenes: ['scenes/a.html', 'scenes/b.html'] }));
+    const report = await importCommand({ source: dir }, io());
+    expect(report.compatible).toBe(false);
+    expect(report.errors).toHaveLength(1);
+    expect(report.errors[0]).toContain('b.html');
+    expect(await runCli(['import', dir], io())).toBe(1);
+  });
+
+  it('copies into a destination and validates the copy', async () => {
+    const dir = motlabProject();
+    const dest = join(mkdtempSync(join(tmpdir(), 'moylabs-import-dest-')), 'copy');
+    const report = await importCommand({ source: dir, dest }, io());
+    expect(report.compatible).toBe(true);
+    expect(existsSync(join(dest, 'project.json'))).toBe(true);
+    expect(existsSync(join(dest, 'scenes', 'a.html'))).toBe(true);
+    expect(report.project).toBe(join(dest, 'project.json'));
+  });
+});

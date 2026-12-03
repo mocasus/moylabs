@@ -9,6 +9,7 @@ import { eventsCommand } from './commands/events';
 import { renderCommand } from './commands/render';
 import { newCommand } from './commands/new';
 import { doctorCommand } from './commands/doctor';
+import { importCommand } from './commands/import';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json') as { version: string };
@@ -29,6 +30,7 @@ Commands:
   start  [project] [--port 4173]      run the review viewer
   edit   [project]                    open a project in the viewer
   studio [project] [--port 4173]      edit model scenes in the visual studio
+  import <project> [dest]      import a motlab project (validates, optionally copies)
   new    <folder>              create a sample project
   doctor                       check Node, Chrome, ffmpeg and ffprobe`;
 
@@ -147,6 +149,15 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       io
     );
     return 0;
+  }
+  if (cmd === 'import') {
+    const [source, dest] = positionals(argv.slice(1));
+    if (!source) {
+      io.err('usage: moylabs import <project> [dest]');
+      return 1;
+    }
+    const report = await importCommand({ source, dest }, io);
+    return report.compatible ? 0 : 1;
   }
   if (cmd === 'new') {
     const [folder] = positionals(argv.slice(1));
