@@ -21,6 +21,9 @@ export function LayerTree() {
           <button data-testid="add-text" onClick={() => addLayer('text')}>
             + Text
           </button>
+          <button data-testid="add-sprite" onClick={() => addLayer('sprite')}>
+            + Sprite
+          </button>
           <button
             data-testid="delete-layer"
             disabled={!selectedId}

@@ -91,6 +91,12 @@ button {
   flex-direction: column;
   gap: 16px;
   min-height: 0;
+  overflow: hidden;
+}
+
+.layers {
+  flex: 0 1 auto;
+  max-height: 45%;
   overflow: auto;
 }
 
@@ -98,6 +104,9 @@ button {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
 }
 
 .inspector h2 {

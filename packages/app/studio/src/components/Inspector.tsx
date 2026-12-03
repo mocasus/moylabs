@@ -94,6 +94,49 @@ export function Inspector() {
           onChange={(event) => updateLayer(id, { text: event.target.value })}
         />
       </label>
+      {layer.type === 'sprite' && (
+        <>
+          <label className="field">
+            <span>Sheet</span>
+            <input
+              data-testid="prop-src"
+              type="text"
+              value={layer.src ?? ''}
+              onChange={(event) => updateLayer(id, { src: event.target.value })}
+            />
+          </label>
+          <NumberField
+            label="Frame W"
+            testId="prop-frame-width"
+            value={layer.frameWidth}
+            onChange={(value) => updateLayer(id, { frameWidth: value })}
+          />
+          <NumberField
+            label="Frame H"
+            testId="prop-frame-height"
+            value={layer.frameHeight}
+            onChange={(value) => updateLayer(id, { frameHeight: value })}
+          />
+          <NumberField
+            label="Frames"
+            testId="prop-frames"
+            value={layer.frames}
+            onChange={(value) => updateLayer(id, { frames: value })}
+          />
+          <NumberField
+            label="Rate"
+            testId="prop-frame-rate"
+            value={layer.frameRate}
+            onChange={(value) => updateLayer(id, { frameRate: value })}
+          />
+          <NumberField
+            label="Columns"
+            testId="prop-columns"
+            value={layer.columns}
+            onChange={(value) => updateLayer(id, { columns: value })}
+          />
+        </>
+      )}
       <NumberField
         label="In"
         testId="prop-in"

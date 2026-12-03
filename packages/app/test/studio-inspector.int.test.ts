@@ -90,5 +90,21 @@ describe('studio inspector', () => {
       before,
       { timeout: 5000 }
     );
+
+    await page.getByTestId('add-sprite').click();
+    await page.waitForFunction(
+      (count) => {
+        const layers = window.__moylabsStudio!.getState().model!.layers;
+        return layers.length === count + 1 && layers[layers.length - 1].type === 'sprite';
+      },
+      before,
+      { timeout: 5000 }
+    );
+    await page.getByTestId('delete-layer').click();
+    await page.waitForFunction(
+      (count) => window.__moylabsStudio!.getState().model!.layers.length === count,
+      before,
+      { timeout: 5000 }
+    );
   });
 });
