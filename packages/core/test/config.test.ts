@@ -22,4 +22,12 @@ describe('resolveConfig', () => {
   it('clamps parallel to at least 1', () => {
     expect(resolveConfig(project, { parallel: 0 }, 8).parallel).toBe(1);
   });
+
+  it('normalizes only to unique positive scene numbers', () => {
+    expect(resolveConfig(project, { only: [2, 2, 1, 0, -1] }, 8).only).toEqual([1, 2]);
+  });
+
+  it('leaves only undefined when omitted', () => {
+    expect(resolveConfig(project, {}, 8).only).toBeUndefined();
+  });
 });

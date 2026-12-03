@@ -9,6 +9,7 @@ export interface RenderOverrides {
   codec?: Codec | 'auto';
   bitrate?: number;
   parallel?: number;
+  only?: number[];
 }
 
 export interface RenderConfig {
@@ -17,6 +18,7 @@ export interface RenderConfig {
   codec: Codec;
   bitrate?: number;
   parallel: number;
+  only?: number[];
 }
 
 export function resolveConfig(
@@ -26,11 +28,15 @@ export function resolveConfig(
 ): RenderConfig {
   const chosen = overrides.codec ?? project.codec ?? 'h264';
   const codec: Codec = chosen === 'auto' ? 'h264' : chosen;
+  const only = overrides.only
+    ? [...new Set(overrides.only.filter((n) => Number.isInteger(n) && n > 0))].sort((a, b) => a - b)
+    : undefined;
   return {
     fps: overrides.fps ?? project.fps,
     scale: overrides.scale ?? 2,
     codec,
     bitrate: overrides.bitrate,
-    parallel: Math.max(1, overrides.parallel ?? Math.min(3, cpuCount))
+    parallel: Math.max(1, overrides.parallel ?? Math.min(3, cpuCount)),
+    ...(only ? { only } : {})
   };
 }
