@@ -24,7 +24,7 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 
 **M8 in progress**: M8a shipped — beat detection (`moylabs beats`). M8b shipped — SRT captions (`moylabs captions`) and pause removal (`moylabs cut`). The depth/matte/tracking/Blender adapters (M8c) remain.
 
-**M10 in progress**: `setup`, `update`, `uninstall`, and `bench` shipped. Package builds (`tsup`), npm publishing, and the full benchmark remain.
+**M10 in progress**: `setup`, `update`, `uninstall`, `bench`, and the `tsup` package builds shipped. Actual npm publishing, the full benchmark, and docs polish remain.
 
 ## Milestones
 

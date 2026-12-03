@@ -181,6 +181,14 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: complete — `bench` (`bench.int.test.ts` → 1 passed).
 - Task 4: complete — docs. `npm run typecheck` clean; `npm test` → 126 passed; `npm run test:int` → 61 passed. README/skill/changelog updated; ROADMAP marks M10 in progress.
 
+## Execution Ledger (Plan 10b — packaging)
+
+- Added `tsup` builds for `core`, `sdk` (index + browser), `engine`, `app`, and `cli` (index + bin); packages point at `dist` and list `files` for packing.
+- `@moylabs/app` ships `public/` + `studio-dist/`; `@moylabs/cli` ships a build-time copy of `skills/moylabs` (via `scripts/copy-skill.mjs`), and `setup` resolves the skill from source or a built package.
+- Development remains source-first: `tsconfig` paths map `@moylabs/*` to source (verified `tsx` resolves source with `dist` removed).
+- Verified: `npm run build` succeeds; `node packages/cli/dist/bin.js --version` and packaged `setup`/`uninstall` work; `npm pack --dry-run` includes `dist`/`public`/`studio-dist`/`skills`; `npm run typecheck` clean; `npm test` → 126 passed; `npm run test:int` → 61 passed.
+- Remaining: actual `npm publish` (credentials), full benchmark, docs polish.
+
 ## Final Review (Plan 08 — M8a)
 
 - **Critical — the detector emitted a beat every `minGap` for any sustained/steady/noisy audio.** On the bundled steady tone it reported 5 beats / 500 BPM. Rewrote `detectBeats` as onset flux (per-frame rise over a 50 ms local mean) and fixed the even-count BPM median. `example/audio/click.wav` now yields 1 beat / `bpm: null`. Added a steady-tone regression test (RED→GREEN).

@@ -21,6 +21,7 @@ npm install
 npx playwright install chromium
 npm run typecheck
 npm test
+npm run build
 npm run build:studio
 npm run test:int
 npm run moylabs -- render example
@@ -28,7 +29,7 @@ npm run moylabs -- studio example
 npm run moylabs -- import example
 ```
 
-The studio is the one built artifact: `npm run build:studio` writes `packages/app/studio-dist/` (gitignored), and `test:int` builds it first. `npm run dev:studio` proxies `/api` to a running viewer.
+`npm run build` runs `tsup` for every package (output `packages/*/dist/`) and bundles the studio. Development still runs `tsx` against source: `tsconfig` paths map `@moylabs/*` to `packages/*/src`, so no build is needed to run the CLI or tests. Published packages point at `dist/`.
 
 Development runs TypeScript through `tsx`; no build step yet. `tsup` and npm publishing land in M10.
 

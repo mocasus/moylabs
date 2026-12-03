@@ -4,9 +4,13 @@
   "type": "module",
   "description": "Project schema, scene/audio resolution, and errors for moylabs.",
   "license": "MIT OR Apache-2.0",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean"
+  },
+  "files": ["dist"],
   "dependencies": {
     "zod": "^3.24.0"
   }

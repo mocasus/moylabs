@@ -4,15 +4,17 @@
   "type": "module",
   "description": "Review viewer and (later) visual studio for moylabs.",
   "license": "MIT OR Apache-2.0",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
   },
   "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
     "build:studio": "vite build",
     "dev:studio": "vite"
   },
+  "files": ["dist", "public", "studio-dist"],
   "dependencies": {
     "@moylabs/core": "^0.1.0",
     "@moylabs/sdk": "^0.1.0",

@@ -99,6 +99,13 @@
 - `update` is a printed upgrade path, not a network call, keeping the tool local-first.
 - `bench` generates a small model scene, renders it through the real CLI path, and reports frames/ms/FPS.
 
+### M10b packaging decisions
+
+- Each workspace package builds with `tsup` to `dist/` (ESM + d.ts) and its `main`/`types`/`exports`/`bin` point at `dist`. `npm pack` includes `dist`; `@moylabs/app` also ships `public/` and `studio-dist/`, and `@moylabs/cli` ships the copied `skills/moylabs`.
+- Development stays build-free: `tsconfig` `paths` map `@moylabs/*` to source (verified that `tsx` honors them), while tests keep the Vitest aliases. The built CLI resolves its internal deps through the package exports (`dist`).
+- `setup` finds the skill from both source (`src/commands` → repo `skills/`) and a built package (`dist/index.js` → `packages/cli/skills/`).
+- Publish order is core → sdk → engine → app → cli; actual `npm publish` is not run from the agent.
+
 ## Issues Encountered
 
 | Issue | Resolution |

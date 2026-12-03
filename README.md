@@ -273,9 +273,14 @@ docs/       design spec, roadmap, and milestone plans
 ```bash
 npm run typecheck     # tsc --noEmit
 npm test              # unit tests (Vitest)
+npm run build         # tsup every package + bundle the studio
 npm run build:studio  # bundle the studio to packages/app/studio-dist/
 npm run test:int      # build the studio, then browser + render integration tests
 ```
+
+Development resolves the workspace packages to their TypeScript source through `tsconfig` paths, so `tsx` runs without a build. Published packages point at `dist/`, and `npm pack` includes the viewer assets and the agent skill.
+
+Publishing order (version them together): `@moylabs/core` → `@moylabs/sdk` → `@moylabs/engine` → `@moylabs/app` → `@moylabs/cli`.
 
 TDD is the default: write the failing test, watch it fail, implement, watch it pass, commit. See [`AGENTS.md`](AGENTS.md) for repo conventions.
 

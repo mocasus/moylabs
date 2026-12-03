@@ -3,16 +3,26 @@ import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CliIO } from '../cli';
 
-const skillDir = fileURLToPath(new URL('../../../../skills/moylabs', import.meta.url));
+const candidates = [
+  new URL('../../../../skills/moylabs', import.meta.url),
+  new URL('../skills/moylabs', import.meta.url),
+  new URL('../../skills/moylabs', import.meta.url)
+];
+
+function findSkillDir(): string {
+  for (const candidate of candidates) {
+    const dir = fileURLToPath(candidate);
+    if (existsSync(join(dir, 'SKILL.md'))) return dir;
+  }
+  throw new Error(`skill package not found near ${fileURLToPath(import.meta.url)}`);
+}
 
 export interface DirArgs {
   dir?: string;
 }
 
 export async function setupCommand(args: DirArgs, io: CliIO): Promise<string> {
-  if (!existsSync(join(skillDir, 'SKILL.md'))) {
-    throw new Error(`skill package not found at ${skillDir}`);
-  }
+  const skillDir = findSkillDir();
   const targetRoot = resolve(args.dir ?? '.claude/skills');
   const target = join(targetRoot, 'moylabs');
   if (target === skillDir || target.startsWith(skillDir + sep)) {
