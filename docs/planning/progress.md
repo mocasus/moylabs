@@ -143,6 +143,7 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 1: complete (`feat(sdk): add video layers and serve mediabunny`; `media.test.ts`/`model-ops.test.ts` → 13 passed; typecheck clean). Added `videoTime`, the `video` layer type/default, and `GET /moylabs-media.mjs` on the engine and app servers (Vite dev proxies it).
 - Task 1: Ruling: the runtime will fetch a clip fully and decode via `BlobSource` instead of `UrlSource`, because the dev/static server has no HTTP Range support and mediabunny's `UrlSource` expects 206 responses. Cost if wrong: whole clips are held in memory (fine for short footage; add Range support later for large files).
 - Task 2: complete (`feat(sdk): decode footage with mediabunny`; `render-video.int.test.ts` → 2 passed; `render-model/media/camera` → 13 passed; `npm test` → 103 passed; typecheck clean). The runtime lazily imports `/moylabs-media.mjs`, decodes via `Input` + `BlobSource` + `CanvasSink.getCanvas(start + t)`, and `render`/`renderAt` are async (engine awaits; studio preview awaits with a stale-result guard). Missing/undecodable footage draws nothing and `ready` still resolves.
+- Task 3: complete (`feat(studio): add video layers`; `studio-inspector.int.test.ts` → 2 passed, `studio-video.int.test.ts` → 1 passed; `npm test` → 103 passed; typecheck clean). Add Video button, video clip/start inspector fields, and a studio e2e that previews a generated clip at two playhead times (validates the app-server media route and async preview).
 
 ## Final Review (Plan 07b — M7b)
 

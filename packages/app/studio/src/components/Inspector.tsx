@@ -110,6 +110,25 @@ export function Inspector() {
               onChange={(event) => updateLayer(layer.id, { text: event.target.value })}
             />
           </label>
+          {layer.type === 'video' && (
+            <>
+              <label className="field">
+                <span>Clip</span>
+                <input
+                  data-testid="prop-src"
+                  type="text"
+                  value={layer.src ?? ''}
+                  onChange={(event) => updateLayer(layer.id, { src: event.target.value })}
+                />
+              </label>
+              <NumberField
+                label="Start"
+                testId="prop-start"
+                value={layer.start}
+                onChange={(value) => updateLayer(layer.id, { start: value })}
+              />
+            </>
+          )}
           {layer.type === 'sprite' && (
             <>
               <label className="field">
