@@ -1,0 +1,19 @@
+:root {
+  color-scheme: light;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  background: #f4f2ed;
+  color: #1d1d1f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+[data-testid='studio'] {
+  min-height: 100vh;
+  padding: 24px;
+}

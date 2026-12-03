@@ -16,6 +16,7 @@ export interface Viewer {
 }
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+const studioDir = fileURLToPath(new URL('../studio-dist', import.meta.url));
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -140,6 +141,20 @@ export function startViewer(opts: ViewerOptions): Promise<Viewer> {
       }
 
       if (req.method === 'GET') {
+        if (pathname === '/studio' || pathname === '/studio/') {
+          serveFile(res, join(studioDir, 'index.html'));
+          return;
+        }
+        if (pathname.startsWith('/studio/')) {
+          const file = safeJoin(studioDir, pathname.slice('/studio'.length));
+          if (!file) {
+            res.writeHead(404);
+            res.end();
+            return;
+          }
+          serveFile(res, file);
+          return;
+        }
         if (pathname === '/' || pathname === '/index.html') {
           serveFile(res, join(publicDir, 'index.html'));
           return;

@@ -115,6 +115,15 @@ Not started. Awaiting plan review + execution-method choice.
 - Key decisions: studio builds to `packages/app/studio-dist/` (gitignored) and is served at `/studio`; browser code imports `@moylabs/sdk/browser` so `page.ts`/`node:fs` never enters the bundle; `markSaved` clears only the dirty flag; all model writes validate with `parseSceneModel` then atomic replace.
 - Not started: awaiting plan review + execution method.
 
+## Execution Ledger (Plan 05 — M5)
+
+- Branch: `feat/m5-studio`.
+- Pre-flight: shared-interface scan found no conflicts (store ← UI, `@moylabs/sdk/browser` ← preview, model-ops ← inspector/timeline); geometry/keyframe helpers are staged across Tasks 3–4 with matching signatures.
+- Ruling: the SDD helper scripts (`sdd-workspace`, `task-start`, `task-done`) need `sh`/WSL, absent on this machine (same as Plan 01); this progress file plus `git log` is the ledger.
+- Ruling: Vitest has no Playwright matchers (`toBeVisible`, `toHaveValue`, …). All integration tests use `locator.waitFor()` plus plain `textContent()`/`inputValue()`/`isDisabled()` assertions. Cost if wrong: assertions are slightly more verbose.
+- Task 1: complete (`feat(studio): serve a built react shell at /studio`; `studio-host.int.test.ts` → 1 passed; `npm test` → 57 passed; typecheck clean). Vite 8 + React 19.3 + Zustand 5.1; studio builds to gitignored `packages/app/studio-dist/` and is served at `/studio`.
+- Task 1: Ruling: `studioDir` must not keep a trailing separator (a trailing `\` broke `safeJoin`'s prefix check and 404'd every asset). Cost if wrong: none.
+
 ## Execution Ledger (Plan 02 — M2a)
 
 - Task 1: complete — `resolveConfig` with fps/scale/codec/bitrate/parallel (`config.test.ts` 4 passed).

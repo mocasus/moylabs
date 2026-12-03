@@ -9,6 +9,7 @@ export default defineConfig({
       '@moylabs/core': r('./packages/core/src/index.ts'),
       '@moylabs/engine': r('./packages/engine/src/index.ts'),
       '@moylabs/app': r('./packages/app/src/index.ts'),
+      '@moylabs/sdk/browser': r('./packages/sdk/src/browser.ts'),
       '@moylabs/sdk': r('./packages/sdk/src/index.ts')
     }
   },

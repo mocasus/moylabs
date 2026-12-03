@@ -29,7 +29,10 @@
     "moylabs": "tsx packages/cli/src/bin.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:int": "vitest run --config vitest.integration.config.ts"
+    "pretest:int": "npm run build:studio",
+    "test:int": "vitest run --config vitest.integration.config.ts",
+    "build:studio": "npm -w @moylabs/app run build:studio",
+    "dev:studio": "npm -w @moylabs/app run dev:studio"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
