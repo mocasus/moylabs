@@ -15,7 +15,7 @@ moylabs turns a project of scene pages into an MP4. Every scene is code; the eng
 
 **Works with:** Claude Code · Codex · Cursor · OpenCode · GitHub Copilot · Gemini CLI · Amp · Windsurf · Muse Code · Antigravity · Hermes Agent. Any agent can write scenes and drive the CLI; the packaged `moylabs` skill is in `skills/moylabs`.
 
-> **Status: M0–M6** — the render engine, the scene page contract, the CLI, a review viewer, the model-first scene SDK, a visual studio, an agent skill, and motlab import are working, including parallel rendering, H.264/HEVC, cached incremental renders, frame notes saved to `selection.json`, and visual editing of model scenes. npm publishing lands in M10.
+> **Status: M0–M7 in progress** — the render engine, the scene page contract, the CLI, a review viewer, the model-first scene SDK, a visual studio, an agent skill, motlab import, sprites, comp effects, and a camera are working. Footage decode (M7c) and npm publishing (M10) remain.
 
 ![moylabs review viewer: a scene preview with a boxed note in the sidebar](assets/viewer.png)
 
@@ -186,6 +186,13 @@ A model can add comp effects. Grain is deterministic for a given time:
 
 ```json
 "comp": { "grain": 0.3, "light": { "x": 320, "y": 180, "radius": 260, "color": "#ffffff", "strength": 0.4 } }
+```
+
+A model camera looks at a point (default: the canvas center) with zoom and rotation; its numeric props can be keyframed like layer props:
+
+```json
+"camera": { "x": 320, "y": 180, "zoom": 1.4, "rotation": 0,
+  "keyframes": { "zoom": [ { "t": 0, "value": 1 }, { "t": 2, "value": 1.6, "ease": "easeInOut" }, { "t": 4, "value": 1 } ] } }
 ```
 
 ## How it works

@@ -57,7 +57,7 @@ Phases 4, M2a–M6 complete. Next: M7.
 ### Phase 6: Skill, Media, Assets (M6–M9)
 
 - [x] M6 `moylabs` agent skill + motlab project import
-- [ ] M7 media core: sprites + comp effects shipped (M7a); camera (M7b) and footage via mediabunny (M7c) pending
+- [ ] M7 media core: sprites + comp effects (M7a) and camera (M7b) shipped; footage via mediabunny (M7c) pending
 - [ ] M8 depth, beats, cut/captions, matte, tracking, Blender solve
 - [ ] M9 `moylabs-assets` and `moylabs-styles`
 - **Status:** pending

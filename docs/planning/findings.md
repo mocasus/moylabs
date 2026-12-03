@@ -71,6 +71,12 @@
 - Generated model pages and the studio preview use `<base href="/">`, so a project-relative `src` resolves against the served project root. This also fixes M4 image layers, which previously resolved under `.moylabs/generated/`.
 - Studio clamps sprite numeric fields to positive integers (frames/columns/frame size) and exposes `start`, so the inspector cannot author a model that fails `parseSceneModel` on save.
 
+### M7b camera decisions
+
+- The camera target defaults to the canvas center, so `cameraAt(camera, t, canvas)` is the identity view when no camera is set (`x=cw/2, y=ch/2, zoom=1, rotation=0`). This keeps existing models pixel-identical.
+- Projection is `screen = center + zoom * R(-rotation) * (point - target)`; `unprojectPoint` inverts it. The studio overlay projects the bbox and unprojects pointer input, and scales drag deltas by `1/zoom` with the camera rotation.
+- Camera keyframes are supported by the schema and runtime (`cameraAt` uses `valueAt`); the studio edits the static camera. A camera row in the timeline is deferred.
+
 ## Issues Encountered
 
 | Issue | Resolution |

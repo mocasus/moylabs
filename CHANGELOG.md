@@ -25,6 +25,7 @@ All notable changes to moylabs are recorded here.
 - `moylabs import <project> [dest]`: validates a motlab project, reports every missing scene/audio file, optionally copies it, and exits non-zero when incompatible. Freeform pages render unchanged.
 - Sprite layers (`type: "sprite"`) play a frame from a sheet by time, with `frameWidth`/`frameHeight`/`frames`/`frameRate`/`columns`/`start`.
 - Model comp effects: deterministic grain and a radial light overlay (`SceneModel.comp`). Project-relative asset paths now resolve correctly under `.moylabs/generated/` and the studio preview (`<base href="/">`).
+- Model camera (`SceneModel.camera`): target, zoom, rotation, and keyframes, rendered by the shared runtime. The studio has camera fields and a camera-aware canvas overlay (projected bbox, zoom/rotation-scaled drags).
 
 ## [0.1.0] — 2026-12-03
 

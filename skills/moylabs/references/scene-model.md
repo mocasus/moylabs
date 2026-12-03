@@ -20,6 +20,7 @@ A model scene is structured JSON. The SDK compiles it to the same `renderAt(t)` 
 - Layer types v1: `rect`, `ellipse`, `text`, `image`, `sprite`, `group`.
 - `sprite` layers draw from a sheet: `src`, `frameWidth`, `frameHeight`, `frames`, `frameRate`, `columns`, `start`.
 - `comp` adds frame effects: `{ "grain": 0..1, "light": { "x", "y", "radius", "color", "strength" } }`. Grain is deterministic per time.
+- `camera` looks at `(x, y)` (default: canvas center) with `zoom` and `rotation`; numeric props can be keyframed. The studio edits the static camera.
 - Keyframeable numeric props: `x`, `y`, `scale`, `rotation`, `opacity`.
 - `timing`: `{ "in": seconds, "out": seconds }` controls visibility.
 - `ease`: `linear`, `easeIn`, `easeOut`, `easeInOut`, or a cubic-bezier array `[x1, y1, x2, y2]`.
