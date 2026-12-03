@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { videoCommand } from './commands/video';
+import { stillsCommand } from './commands/stills';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json') as { version: string };
@@ -20,9 +21,24 @@ Commands:
   new    <folder>              create a sample project
   doctor                       check Node, Chrome, ffmpeg and ffprobe`;
 
+const VALUE_FLAGS = new Set(['--fps', '--scale', '--format', '--audio', '--chrome', '--root']);
+
 function flag(argv: string[], name: string): string | undefined {
   const index = argv.indexOf(name);
   return index >= 0 ? argv[index + 1] : undefined;
+}
+
+function positionals(argv: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (VALUE_FLAGS.has(argv[i])) {
+      i++;
+      continue;
+    }
+    if (argv[i].startsWith('--')) continue;
+    out.push(argv[i]);
+  }
+  return out;
 }
 
 export async function runCli(argv: string[], io: CliIO): Promise<number> {
@@ -36,13 +52,31 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
     return 0;
   }
   if (cmd === 'video') {
-    const [page, out] = argv.slice(1);
+    const [page, out] = positionals(argv.slice(1));
     if (!page || !out) {
       io.err('usage: moylabs video <page.html> <out.mp4>');
       return 1;
     }
     await videoCommand(
       { page, out, fps: Number(flag(argv, '--fps') ?? 24), scale: Number(flag(argv, '--scale') ?? 2) },
+      io
+    );
+    return 0;
+  }
+  if (cmd === 'stills') {
+    const [page, outDir, ...times] = positionals(argv.slice(1));
+    if (!page || !outDir || times.length === 0) {
+      io.err('usage: moylabs stills <page.html> <outDir> <t...>');
+      return 1;
+    }
+    await stillsCommand(
+      {
+        page,
+        outDir,
+        times: times.map(Number),
+        format: (flag(argv, '--format') as 'png' | 'jpg') ?? 'png',
+        scale: Number(flag(argv, '--scale') ?? 1)
+      },
       io
     );
     return 0;
