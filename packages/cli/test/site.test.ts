@@ -10,7 +10,7 @@ describe('site', () => {
     for (const file of ['index.html', 'styles.css', 'main.js', '.nojekyll']) {
       expect(existsSync(join(site, file))).toBe(true);
     }
-    for (const asset of ['studio.png', 'studio-inspector.png', 'timeline.png', 'viewer.png']) {
+    for (const asset of ['studio.png', 'studio-inspector.png', 'timeline.png', 'viewer.png', 'demo.mp4', 'demo-poster.png']) {
       expect(existsSync(join(site, 'assets', asset))).toBe(true);
     }
     expect(existsSync(join(root, 'scripts', 'serve-site.mjs'))).toBe(true);
@@ -21,9 +21,11 @@ describe('site', () => {
     const html = readFileSync(join(site, 'index.html'), 'utf8');
     expect(html).toContain('<html lang="en">');
     expect(html).toContain('<title>moylabs');
-    for (const id of ['what', 'loop', 'how', 'studio', 'install', 'roadmap']) {
+    for (const id of ['what', 'demo', 'loop', 'how', 'studio', 'install', 'roadmap']) {
       expect(html).toContain(`id="${id}"`);
     }
+    expect(html).toContain('assets/demo.mp4');
+    expect(html).toContain('poster="assets/demo-poster.png"');
     expect(html).toContain('href="styles.css"');
     expect(html).toContain('src="main.js"');
     expect(html).toContain('src="assets/studio.png"');

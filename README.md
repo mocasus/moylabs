@@ -17,6 +17,8 @@ Local-first video engine. Scenes are code; the browser renders them; you review 
 
 moylabs turns a project of scenes into an MP4. A scene is an HTML canvas page with `renderAt(t)`, or a JSON model that compiles to the same page. The engine renders frame by frame in headless Chrome, encodes with **WebCodecs**, and muxes with **ffmpeg**. Agents write scenes; you leave review notes in the viewer and polish layers, keyframes, and camera in the studio. Nothing leaves your machine.
 
+[![A 6-second moylabs render: "Code in. Video out." with a moving dot and progress bar](site/assets/demo-poster.png)](https://mocasus.github.io/moylabs/#demo)
+
 **New here?** [Read the full guide](docs/guide.md).
 
 ## Quick start

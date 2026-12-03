@@ -10,6 +10,7 @@ packages/app/studio-dist/
 out/
 .moylabs/
 *.mp4
+!site/assets/demo.mp4
 *.h264
 coverage/
 selection/
