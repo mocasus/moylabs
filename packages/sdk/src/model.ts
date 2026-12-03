@@ -59,12 +59,14 @@ export interface Comp {
   light?: Light;
 }
 
+export type CameraProp = 'x' | 'y' | 'zoom' | 'rotation';
+
 export interface Camera {
   x?: number;
   y?: number;
   zoom?: number;
   rotation?: number;
-  keyframes?: Record<string, Keyframe[]>;
+  keyframes?: Partial<Record<CameraProp, Keyframe[]>>;
 }
 
 export interface SceneModel {
@@ -138,12 +140,25 @@ const CompSchema = z.object({
   light: LightSchema.optional()
 });
 
+const CameraKeyframesSchema = z
+  .object({
+    x: z.array(KeyframeSchema).optional(),
+    y: z.array(KeyframeSchema).optional(),
+    zoom: z.array(KeyframeSchema).optional(),
+    rotation: z.array(KeyframeSchema).optional()
+  })
+  .superRefine((frames, ctx) => {
+    if (frames.zoom?.some((frame) => frame.value <= 0)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'camera zoom keyframes must be positive', path: ['zoom'] });
+    }
+  });
+
 const CameraSchema = z.object({
   x: z.number().optional(),
   y: z.number().optional(),
   zoom: z.number().positive().optional(),
   rotation: z.number().optional(),
-  keyframes: z.record(z.string(), z.array(KeyframeSchema)).optional()
+  keyframes: CameraKeyframesSchema.optional()
 });
 
 export const SceneModelSchema = z.object({

@@ -50,6 +50,36 @@ describe('camera runtime', () => {
     }
   });
 
+  it('applies camera rotation', async () => {
+    const scene = await withModel({
+      ...BASE,
+      camera: { x: 100, y: 50, zoom: 1, rotation: 90 },
+      layers: [{ id: 'box', type: 'rect', x: 110, y: 50, width: 20, height: 10, fill: '#ff0000' }]
+    });
+    try {
+      expect(await scene.pixel(0, 105, 30)).toEqual([255, 0, 0]);
+      expect(await scene.pixel(0, 120, 55)).toEqual([0, 0, 0]);
+    } finally {
+      await scene.close();
+    }
+  });
+
+  it('moves the frame with keyframed camera values', async () => {
+    const scene = await withModel({
+      ...BASE,
+      duration: 1,
+      camera: { x: 100, y: 50, keyframes: { x: [{ t: 0, value: 100 }, { t: 1, value: 80 }] } },
+      layers: [{ id: 'box', type: 'rect', x: 100, y: 45, width: 20, height: 10, fill: '#ff0000' }]
+    });
+    try {
+      expect(await scene.pixel(0, 110, 50)).toEqual([255, 0, 0]);
+      expect(await scene.pixel(1, 130, 50)).toEqual([255, 0, 0]);
+      expect(await scene.pixel(1, 110, 50)).toEqual([0, 0, 0]);
+    } finally {
+      await scene.close();
+    }
+  });
+
   it('is identity without a camera', async () => {
     const scene = await withModel(BASE);
     try {

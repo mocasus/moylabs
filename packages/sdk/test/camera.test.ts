@@ -32,6 +32,25 @@ describe('camera', () => {
     expect(rotated.y).toBeCloseTo(10);
   });
 
+  it('rejects non-positive zoom keyframes and clamps defensive input', () => {
+    expect(() =>
+      parseSceneModel({
+        version: 1,
+        canvas: { width: 200, height: 100 },
+        duration: 1,
+        camera: { keyframes: { zoom: [{ t: 0, value: 0 }] } },
+        layers: []
+      })
+    ).toThrow();
+
+    const camera = cameraAt({ keyframes: { zoom: [{ t: 0, value: 0 }] } }, 0, canvas);
+    expect(camera.zoom).toBeGreaterThan(0);
+
+    const back = unprojectPoint({ x: 10, y: 10 }, { x: 0, y: 0, zoom: 0, rotation: 0 }, canvas);
+    expect(Number.isFinite(back.x)).toBe(true);
+    expect(Number.isFinite(back.y)).toBe(true);
+  });
+
   it('accepts a camera in the model schema', () => {
     const model = parseSceneModel({
       version: 1,

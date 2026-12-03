@@ -175,10 +175,11 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
   }
   function camAt(camera, t, canvas) {
     var frames = camera && camera.keyframes;
+    var zoom = valueAt(frames && frames.zoom, t, camera && camera.zoom !== undefined ? camera.zoom : 1);
     return {
       x: valueAt(frames && frames.x, t, camera && camera.x !== undefined ? camera.x : canvas.width / 2),
       y: valueAt(frames && frames.y, t, camera && camera.y !== undefined ? camera.y : canvas.height / 2),
-      zoom: valueAt(frames && frames.zoom, t, camera && camera.zoom !== undefined ? camera.zoom : 1),
+      zoom: zoom > 0 ? zoom : 1,
       rotation: valueAt(frames && frames.rotation, t, camera && camera.rotation !== undefined ? camera.rotation : 0)
     };
   }

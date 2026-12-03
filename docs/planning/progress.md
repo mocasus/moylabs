@@ -136,6 +136,25 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: Ruling: camera keyframe *editing UI* (a camera timeline row) is deferred; the schema/runtime support camera keyframes and `cameraAt` unit tests cover them, while the studio edits the static camera. Cost if wrong: keyframed camera moves are authored in JSON for now.
 - Task 4: complete (`docs: document the camera`; `npm run typecheck` clean; `npm test` → 100 passed; `npm run test:int` → 52 passed across 32 files). README/skill/changelog document the camera; ROADMAP keeps M7 in progress (footage remains).
 
+## Final Review (Plan 07b — M7b)
+
+Fresh reviewer over `0547980..ea56520`. No Critical findings.
+
+### Fixed (Important)
+
+- **Important — keyframed camera `zoom` could be ≤ 0, producing NaN.** `Camera keyframes` are now a typed `{x,y,zoom,rotation}` object with a refinement rejecting `zoom ≤ 0` keyframes; `cameraAt`, `projectPoint`, `unprojectPoint`, `screenDeltaToModel`, and the runtime `camAt` clamp a non-positive zoom to a safe value. `camera.test.ts` "rejects non-positive zoom keyframes and clamps defensive input" RED→GREEN.
+- **Important — the runtime camera path was untested for rotation and keyframes.** Added `render-camera.int.test.ts` cases "applies camera rotation" (pins the `-rotation` sign) and "moves the frame with keyframed camera values".
+- Also typed `Camera.keyframes` keys (`CameraProp`) so typos no longer pass the type checker.
+- Suite after the fix pass: `npm run typecheck` clean; `npm test` → 101 passed; `npm run test:int` → 54 passed across 32 files.
+
+### Deferred minors
+
+- Camera inspector shows blank values for an unset camera and maps a cleared field to `0` (effective target is the canvas center); show effective values or treat empty as unset.
+- No automated test for camera-aware click-to-select or resize (move is covered).
+- The "no camera is identity" render test samples one pixel; a region comparison would be stronger.
+- Layer resize still ignores layer rotation (pre-existing), and the runtime duplicates `cameraAt` as `camAt` (a parity test or shared source would prevent drift).
+- Camera keyframe editing UI (timeline row) remains deferred per the Task 3 ruling.
+
 ## Final Review (Plan 07 — M7a)
 
 Fresh reviewer over `dc9985f..d3178ae` (plan + spec + Review Focus + ledger rulings). No Critical findings.
