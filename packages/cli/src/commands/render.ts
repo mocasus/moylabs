@@ -10,7 +10,14 @@ import {
   muxEncoded,
   muxVideoWithAudio,
   concatParts,
-  mapConcurrent
+  mapConcurrent,
+  sceneKey,
+  readManifest,
+  mergeManifest,
+  cachePartPath,
+  storePart,
+  isUsable,
+  type CacheEntry
 } from '@moylabs/engine';
 import type { CliIO } from '../cli';
 
@@ -21,10 +28,17 @@ export interface RenderArgs {
   codec?: Codec | 'auto';
   bitrate?: number;
   parallel?: number;
+  only?: number[];
   chromePath?: string;
 }
 
-export async function renderCommand(args: RenderArgs, io: CliIO): Promise<string> {
+export interface RenderResult {
+  out: string;
+  rendered: number[];
+  reused: number[];
+}
+
+export async function renderCommand(args: RenderArgs, io: CliIO): Promise<RenderResult> {
   const target = resolve(args.project);
   const projectPath = statSync(target).isDirectory() ? join(target, 'project.json') : target;
   const projectDir = dirname(projectPath);
@@ -35,7 +49,8 @@ export async function renderCommand(args: RenderArgs, io: CliIO): Promise<string
     scale: args.scale,
     codec: args.codec,
     bitrate: args.bitrate,
-    parallel: args.parallel
+    parallel: args.parallel,
+    only: args.only
   });
   if (config.codec === 'prores4444') {
     throw new Error('prores4444 is not available yet; use h264 or hevc.');
@@ -43,53 +58,96 @@ export async function renderCommand(args: RenderArgs, io: CliIO): Promise<string
   const out = args.out ? resolve(args.out) : join(projectDir, 'out', 'video.mp4');
   mkdirSync(dirname(out), { recursive: true });
 
+  const manifest = readManifest(projectDir);
+  const jobs = scenes.map((scene) => {
+    const key = sceneKey(scene.path, {
+      fps: config.fps,
+      scale: config.scale,
+      codec: config.codec,
+      bitrate: config.bitrate
+    });
+    const cached = manifest[key] && isUsable(projectDir, manifest[key]) ? manifest[key] : undefined;
+    const selected = config.only ? config.only.includes(scene.index + 1) : false;
+    return { scene, key, cached, render: selected || !cached };
+  });
+  const toRender = jobs.filter((job) => job.render);
+  const toReuse = jobs.filter((job) => !job.render);
+  const parts = new Array<{ part: string; width: number; height: number }>(scenes.length);
+
   const workDir = mkdtempSync(join(tmpdir(), 'moylabs-render-'));
+  let server: Awaited<ReturnType<typeof startStaticServer>> | undefined;
   try {
-    const server = await startStaticServer(projectDir, { port: 0 });
-    let rendered: { part: string; width: number; height: number }[];
-    try {
-      rendered = await mapConcurrent(scenes, config.parallel, async (scene) => {
+    for (const job of toReuse) {
+      const cached = job.cached!;
+      parts[job.scene.index] = {
+        part: cachePartPath(projectDir, cached.key),
+        width: cached.width,
+        height: cached.height
+      };
+      io.out(`Scene ${job.scene.index + 1}/${scenes.length}: reused`);
+    }
+
+    if (toRender.length > 0) {
+      server = await startStaticServer(projectDir, { port: 0 });
+      const rendered = await mapConcurrent(toRender, config.parallel, async (job) => {
         const session = await launchChrome({ chromePath: args.chromePath });
         try {
-          const rel = relative(projectDir, scene.path).split(/[\\/]/).map(encodeURIComponent).join('/');
-          io.out(`Scene ${scene.index + 1}/${scenes.length}: ${scene.path}`);
-          const handle = await openScene(session, `${server.url}/${rel}`, { scale: config.scale });
+          const rel = relative(projectDir, job.scene.path).split(/[\\/]/).map(encodeURIComponent).join('/');
+          io.out(`Scene ${job.scene.index + 1}/${scenes.length}: ${job.scene.path}`);
+          const handle = await openScene(session, `${server!.url}/${rel}`, { scale: config.scale });
           const video = await encodeScene(handle, {
             fps: config.fps,
             codec: config.codec === 'hevc' ? 'hevc' : 'h264',
             bitrate: config.bitrate
           });
-          const part = join(workDir, `scene-${scene.index + 1}.mp4`);
+          const part = join(workDir, `scene-${job.scene.index + 1}.mp4`);
           await muxEncoded(video, [], part);
-          return { part, width: video.width, height: video.height };
+          return { index: job.scene.index, key: job.key, part, width: video.width, height: video.height };
         } finally {
           await session.close();
         }
       });
-    } finally {
-      await server.close();
+
+      const entries: Record<string, CacheEntry> = {};
+      for (const item of rendered) {
+        storePart(item.part, projectDir, item.key);
+        entries[item.key] = {
+          key: item.key,
+          width: item.width,
+          height: item.height,
+          fps: config.fps,
+          codec: config.codec
+        };
+        parts[item.index] = { part: cachePartPath(projectDir, item.key), width: item.width, height: item.height };
+      }
+      mergeManifest(projectDir, entries);
     }
 
-    const first = rendered[0];
-    for (const [index, scene] of rendered.entries()) {
-      if (scene.width !== first.width || scene.height !== first.height) {
+    const first = parts[0];
+    for (const [index, part] of parts.entries()) {
+      if (part.width !== first.width || part.height !== first.height) {
         throw new Error(
-          `All scenes must have the same width and height: scene 1 is ${first.width}x${first.height}, scene ${index + 1} is ${scene.width}x${scene.height}`
+          `All scenes must have the same width and height: scene 1 is ${first.width}x${first.height}, scene ${index + 1} is ${part.width}x${part.height}`
         );
       }
     }
 
-    const parts = rendered.map((scene) => scene.part);
-    if (parts.length === 1) {
-      await muxVideoWithAudio(parts[0], audio, out);
+    const partPaths = parts.map((part) => part.part);
+    if (partPaths.length === 1) {
+      await muxVideoWithAudio(partPaths[0], audio, out);
     } else {
       const joined = join(workDir, 'joined.mp4');
-      await concatParts(parts, joined);
+      await concatParts(partPaths, joined);
       await muxVideoWithAudio(joined, audio, out);
     }
     io.out(`Wrote ${out}`);
-    return out;
+    return {
+      out,
+      rendered: toRender.map((job) => job.scene.index + 1),
+      reused: toReuse.map((job) => job.scene.index + 1)
+    };
   } finally {
+    await server?.close();
     rmSync(workDir, { recursive: true, force: true });
   }
 }
