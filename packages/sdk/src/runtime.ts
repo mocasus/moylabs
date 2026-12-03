@@ -40,7 +40,7 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
     function walk(layers) {
       for (var i = 0; i < layers.length; i++) {
         var layer = layers[i];
-        if (layer.type === 'image' && layer.src && !images[layer.src]) {
+        if ((layer.type === 'image' || layer.type === 'sprite') && layer.src && !images[layer.src]) {
           pending.push(new Promise((function (src) {
             return function (resolve) {
               var img = new Image();
@@ -105,10 +105,72 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
     } else if (layer.type === 'image') {
       var img = images[layer.src];
       if (img) ctx.drawImage(img, 0, 0, w || img.width, h || img.height);
+    } else if (layer.type === 'sprite') {
+      var sheet = images[layer.src];
+      var fw = layer.frameWidth || layer.width || 0;
+      var fh = layer.frameHeight || layer.height || 0;
+      var count = layer.frames || 1;
+      var rate = layer.frameRate || 12;
+      if (sheet && fw > 0 && fh > 0) {
+        var index = 0;
+        if (count > 1 && rate > 0) {
+          index = Math.floor(Math.max(0, t - (layer.start || 0)) * rate) % count;
+        }
+        var cols = layer.columns || count;
+        if (cols < 1) cols = 1;
+        var col = index % cols;
+        var row = Math.floor(index / cols);
+        ctx.drawImage(sheet, col * fw, row * fh, fw, fh, 0, 0, w || fw, h || fh);
+      }
     } else if (layer.type === 'group') {
       var children = layer.children || [];
       for (var j = 0; j < children.length; j++) draw(ctx, children[j], t);
     }
+    ctx.restore();
+  }
+  var noise = null;
+  function drawGrain(ctx, canvas, amount, t) {
+    if (!amount || amount <= 0) return;
+    var seed = (Math.floor(Math.max(0, t) * 1000) + 1) >>> 0;
+    var w = Math.max(1, Math.floor(canvas.width / 3));
+    var h = Math.max(1, Math.floor(canvas.height / 3));
+    if (!noise || noise.width !== w || noise.height !== h) {
+      noise = document.createElement('canvas');
+      noise.width = w;
+      noise.height = h;
+    }
+    var nctx = noise.getContext('2d');
+    var image = nctx.createImageData(w, h);
+    for (var i = 0; i < image.data.length; i += 4) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      var value = seed & 255;
+      image.data[i] = value;
+      image.data[i + 1] = value;
+      image.data[i + 2] = value;
+      image.data[i + 3] = 255;
+    }
+    nctx.putImageData(image, 0, 0);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, amount * 0.25);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(noise, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+  function drawLight(ctx, canvas, light) {
+    if (!light) return;
+    var x = light.x === undefined ? canvas.width / 2 : light.x;
+    var y = light.y === undefined ? canvas.height / 2 : light.y;
+    var radius = light.radius || Math.max(canvas.width, canvas.height) / 2;
+    var strength = light.strength === undefined ? 0.3 : light.strength;
+    if (strength <= 0 || radius <= 0) return;
+    var gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, light.color || '#ffffff');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, strength);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
   }
   function render(model, t) {
@@ -125,6 +187,10 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
     }
     var layers = model.layers || [];
     for (var i = 0; i < layers.length; i++) draw(ctx, layers[i], t);
+    if (model.comp) {
+      drawLight(ctx, canvas, model.comp.light);
+      drawGrain(ctx, canvas, model.comp.grain, t);
+    }
   }
   window.__moylabsModel = { preload: preload, render: render };
 })();`;

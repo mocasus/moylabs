@@ -120,6 +120,8 @@ Not started. Awaiting plan review + execution-method choice.
 - Working directly on `main` (user direction).
 - Plan: `docs/superpowers/plans/2026-12-03-moylabs-07-media-core.md`. M7 is sliced: **M7a** sprites + comp grain/light (this plan), **M7b** camera, **M7c** footage via mediabunny.
 - Task 1: complete (`feat(sdk): add sprite and comp schema`; `media.test.ts` → 2 passed, `model-ops.test.ts` → 8 passed; `npm test` → 93 passed; typecheck clean). Added `spriteFrame`, the `sprite` layer type/fields, `SceneModel.comp` (`grain`, `light`), and the sprite layer default.
+- Task 2: complete (`feat(sdk): render sprites and comp effects`; `render-media.int.test.ts` → 2 passed; studio load/parity/inspector → 4 passed; typecheck clean). Runtime preloads/draws sprite sub-rects, then draws a seeded grain (deterministic per `t`) and a radial light.
+- Task 2: Ruling: generated model pages and the studio preview carry `<base href="/">`, so project-relative asset `src` resolves against the served project root. This also fixes a latent M4 image-layer bug (images under `.moylabs/generated/` previously resolved one directory too deep). Cost if wrong: a page served from a non-project-root base would misresolve relative assets.
 
 ## Execution Ledger (Plan 06 — M6)
 
