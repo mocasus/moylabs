@@ -6,7 +6,7 @@
 - `dialogue sync --apply` writes `.moylabs/timeline.json`, sets model scene durations, and puts one voice track at `start: 0` while preserving music.
 - Added the `moylabs-voice` skill and CLI/guide references.
 - Viewer now reads the timeline and offsets global audio from the selected scene.
-- Tests: typecheck clean; **144 unit**; targeted integration green; full CI pending.
+- Tests: typecheck clean; **144 unit**, **74 integration**; CI Windows/macOS/Ubuntu green.
 
 ## Session: 2026-12-04 — scene-first Phase A
 
