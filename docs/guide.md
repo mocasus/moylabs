@@ -148,7 +148,7 @@ Common props: `x`, `y`, `width`, `height`, `scale`, `rotation`, `opacity`, `fill
   "keyframes": { "zoom": [ { "t": 0, "value": 1 }, { "t": 2, "value": 1.6, "ease": "easeInOut" } ] } }
 ```
 
-**Comp** (model-level): deterministic grain and a radial light.
+**Comp** (model-level): deterministic grain, a radial light, and renderer effects (`vignette`, `blur`, `bloom`, `chromatic`, `scanlines`, `glitch`).
 
 ```json
 "comp": { "grain": 0.3, "light": { "x": 320, "y": 180, "radius": 260, "color": "#ffffff", "strength": 0.4 } }
@@ -257,13 +257,14 @@ moylabs setup                 # .claude/skills
 moylabs setup --dir .opencode/skills
 ```
 
-Five skills are installed:
+Six skills are installed:
 
 - **moylabs** — build scenes from a references folder, render, read numbered review notes.
 - **moylabs-assets** — 2D/3D/Blender assets.
 - **moylabs-styles** — palettes, type, motion, grain, and camera recipes.
 - **moylabs-pixel** — motion smoothness, edge and type sharpness, compositing, grain, and encode quality.
 - **moylabs-voice** — import one full ElevenLabs dialogue file with timing and sync scene durations.
+- **moylabs-vfx** — deterministic bloom, vignette, blur, chromatic, scanlines, and glitch.
 
 `moylabs-styles` chooses the look; `moylabs-pixel` checks whether that look survives playback. Use it after the style pass: it fixes stutter, shimmering edges, soft text, muddy contrast, banding, and codec artifacts without changing the story, assets, or palette.
 

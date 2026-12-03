@@ -175,6 +175,114 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
     }
     ctx.restore();
   }
+  function copyCanvas(canvas) {
+    var copy = document.createElement('canvas');
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    copy.getContext('2d').drawImage(canvas, 0, 0);
+    return copy;
+  }
+  function resetCanvas(ctx, canvas) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  function tintCanvas(source, color) {
+    var copy = document.createElement('canvas');
+    copy.width = source.width;
+    copy.height = source.height;
+    var c = copy.getContext('2d');
+    c.drawImage(source, 0, 0);
+    c.globalCompositeOperation = 'multiply';
+    c.fillStyle = color;
+    c.fillRect(0, 0, copy.width, copy.height);
+    return copy;
+  }
+  function effectRandom(seed) {
+    var state = seed >>> 0;
+    return function () {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  }
+  function applyEffects(ctx, canvas, effects, t) {
+    var w = canvas.width;
+    var h = canvas.height;
+    for (var i = 0; i < effects.length; i++) {
+      var effect = effects[i] || {};
+      if (effect.type === 'vignette') {
+        var amount = effect.amount === undefined ? 0.35 : effect.amount;
+        var radius = effect.radius === undefined ? 0.75 : effect.radius;
+        var softness = effect.softness === undefined ? 0.5 : effect.softness;
+        var inner = Math.min(w, h) * 0.5 * radius;
+        var outer = Math.max(w, h) * (radius + softness * 0.5);
+        var gradient = ctx.createRadialGradient(w / 2, h / 2, inner, w / 2, h / 2, outer);
+        gradient.addColorStop(0, 'rgba(0,0,0,0)');
+        gradient.addColorStop(1, 'rgba(0,0,0,' + amount + ')');
+        ctx.save();
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      } else if (effect.type === 'scanlines') {
+        var strength = effect.amount === undefined ? 0.2 : effect.amount;
+        var spacing = effect.spacing === undefined ? 3 : effect.spacing;
+        var speed = effect.speed || 0;
+        var offset = ((t * speed * spacing) % spacing + spacing) % spacing;
+        ctx.save();
+        ctx.globalAlpha = strength;
+        ctx.fillStyle = '#000';
+        for (var y = offset; y < h; y += spacing) ctx.fillRect(0, y, w, 1);
+        ctx.restore();
+      } else if (effect.type === 'blur') {
+        var blurRadius = effect.radius === undefined ? 8 : effect.radius;
+        var mix = effect.amount === undefined ? 1 : effect.amount;
+        var blurCopy = copyCanvas(canvas);
+        ctx.save();
+        ctx.globalAlpha = mix;
+        ctx.filter = 'blur(' + blurRadius + 'px)';
+        ctx.drawImage(blurCopy, 0, 0);
+        ctx.restore();
+        ctx.filter = 'none';
+      } else if (effect.type === 'bloom') {
+        var glow = effect.strength === undefined ? 0.35 : effect.strength;
+        var glowRadius = effect.radius === undefined ? 18 : effect.radius;
+        var glowCopy = copyCanvas(canvas);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = glow;
+        ctx.filter = 'blur(' + glowRadius + 'px)';
+        ctx.drawImage(glowCopy, 0, 0);
+        ctx.restore();
+        ctx.filter = 'none';
+      } else if (effect.type === 'chromatic') {
+        var shift = effect.amount === undefined ? 2 : effect.amount;
+        var angle = ((effect.angle || 0) * Math.PI) / 180;
+        var base = copyCanvas(canvas);
+        var red = tintCanvas(base, '#ff0000');
+        var green = tintCanvas(base, '#00ff00');
+        var blue = tintCanvas(base, '#0000ff');
+        var dx = Math.cos(angle) * shift;
+        var dy = Math.sin(angle) * shift;
+        resetCanvas(ctx, canvas);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(red, -dx, -dy);
+        ctx.drawImage(green, 0, 0);
+        ctx.drawImage(blue, dx, dy);
+        ctx.restore();
+      } else if (effect.type === 'glitch') {
+        var glitchAmount = effect.amount === undefined ? 0.2 : effect.amount;
+        var bands = effect.bands === undefined ? 8 : effect.bands;
+        var random = effectRandom((effect.seed === undefined ? 1 : effect.seed) + Math.floor(t * 1000));
+        var source = copyCanvas(canvas);
+        for (var band = 0; band < bands; band++) {
+          var bandY = Math.floor(random() * h);
+          var bandH = Math.max(2, Math.floor(random() * (h / bands)));
+          var bandX = (random() * 2 - 1) * glitchAmount * Math.min(40, w * 0.08);
+          ctx.drawImage(source, 0, bandY, w, bandH, bandX, bandY, w, bandH);
+        }
+      }
+    }
+  }
   var noise = null;
   function drawGrain(ctx, canvas, amount, t) {
     if (!amount || amount <= 0) return;
@@ -280,6 +388,9 @@ export const MODEL_RUNTIME_SCRIPT = `(function () {
       for (var i = 0; i < layers.length; i++) draw(ctx, layers[i], t, frames);
       ctx.restore();
       if (model.comp) {
+        if (Array.isArray(model.comp.effects) && model.comp.effects.length > 0) {
+          applyEffects(ctx, canvas, model.comp.effects, t);
+        }
         drawLight(ctx, canvas, model.comp.light);
         drawGrain(ctx, canvas, model.comp.grain, t);
       }

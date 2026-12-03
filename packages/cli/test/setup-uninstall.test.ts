@@ -6,7 +6,7 @@ import { setupCommand, uninstallCommand } from '../src/commands/setup';
 import { runCli } from '../src/cli';
 
 const io = () => ({ out: () => {}, err: () => {} });
-const names = ['moylabs', 'moylabs-assets', 'moylabs-styles', 'moylabs-pixel', 'moylabs-voice'];
+const names = ['moylabs', 'moylabs-assets', 'moylabs-styles', 'moylabs-pixel', 'moylabs-voice', 'moylabs-vfx'];
 
 describe('setup and uninstall', () => {
   it('installs every skill and removes them', async () => {
@@ -28,7 +28,7 @@ describe('setup and uninstall', () => {
 
   it('gives the companion skills frontmatter', () => {
     const root = resolve(import.meta.dirname, '../../../skills');
-    for (const name of ['moylabs-assets', 'moylabs-styles', 'moylabs-pixel', 'moylabs-voice']) {
+    for (const name of ['moylabs-assets', 'moylabs-styles', 'moylabs-pixel', 'moylabs-voice', 'moylabs-vfx']) {
       const text = readFileSync(join(root, name, 'SKILL.md'), 'utf8');
       expect(text).toContain(`name: ${name}`);
       expect(existsSync(join(root, name, 'scripts', 'install.mjs'))).toBe(true);

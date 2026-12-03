@@ -56,9 +56,26 @@ export interface Light {
   strength?: number;
 }
 
+export type EffectType = 'vignette' | 'blur' | 'bloom' | 'chromatic' | 'scanlines' | 'glitch';
+
+export interface Effect {
+  type: EffectType;
+  amount?: number;
+  radius?: number;
+  softness?: number;
+  strength?: number;
+  threshold?: number;
+  angle?: number;
+  spacing?: number;
+  speed?: number;
+  seed?: number;
+  bands?: number;
+}
+
 export interface Comp {
   grain?: number;
   light?: Light;
+  effects?: Effect[];
 }
 
 export type CameraProp = 'x' | 'y' | 'zoom' | 'rotation';
@@ -139,9 +156,47 @@ const LightSchema = z.object({
   strength: z.number().min(0).max(1).optional()
 });
 
+const EffectSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('vignette'),
+    amount: z.number().min(0).max(1).default(0.35),
+    radius: z.number().min(0).max(1).default(0.75),
+    softness: z.number().min(0).max(1).default(0.5)
+  }),
+  z.object({
+    type: z.literal('blur'),
+    radius: z.number().min(0).max(100).default(8),
+    amount: z.number().min(0).max(1).default(1)
+  }),
+  z.object({
+    type: z.literal('bloom'),
+    strength: z.number().min(0).max(1).default(0.35),
+    radius: z.number().min(0).max(100).default(18),
+    threshold: z.number().min(0).max(1).default(0.55)
+  }),
+  z.object({
+    type: z.literal('chromatic'),
+    amount: z.number().min(0).max(20).default(2),
+    angle: z.number().default(0)
+  }),
+  z.object({
+    type: z.literal('scanlines'),
+    amount: z.number().min(0).max(1).default(0.2),
+    spacing: z.number().positive().default(3),
+    speed: z.number().default(0)
+  }),
+  z.object({
+    type: z.literal('glitch'),
+    amount: z.number().min(0).max(1).default(0.2),
+    seed: z.number().default(1),
+    bands: z.number().int().min(1).max(60).default(8)
+  })
+]);
+
 const CompSchema = z.object({
   grain: z.number().min(0).max(1).optional(),
-  light: LightSchema.optional()
+  light: LightSchema.optional(),
+  effects: z.array(EffectSchema).default([])
 });
 
 const CameraKeyframesSchema = z

@@ -135,7 +135,7 @@ Layer types: `rect`, `ellipse`, `text`, `image`, `sprite`, `video`, `group`. Pro
 
 - **Footage** (`type: "video"`): `src` and `start`; decoded in-page with mediabunny.
 - **Camera**: `x`, `y`, `zoom`, `rotation`, and keyframes.
-- **Comp**: deterministic `grain` and a radial `light`.
+- **Comp**: deterministic `grain`, a radial `light`, and `effects` (`vignette`, `blur`, `bloom`, `chromatic`, `scanlines`, `glitch`).
 - **Sprite**: `src`, `frameWidth`, `frameHeight`, `frames`, `frameRate`, `columns`.
 
 ## Studio
@@ -160,7 +160,7 @@ moylabs matte in.png out/matte.png --cmd "python tools/matte.py {in} {out}"
 moylabs track in.mp4 out/track.json --cmd "python tools/track.py {in} {out}"
 ```
 
-The repo ships a local toolchain under `tools/` (Depth Anything V2, rembg, OpenCV, portable Blender). Install the agent skills with `moylabs setup`: `moylabs` (scene + review loop), `moylabs-assets` (2D/3D/Blender), `moylabs-styles` (palettes, type, motion), `moylabs-pixel` (smoothness, edges, type, compositing, encode), and `moylabs-voice` (one full ElevenLabs dialogue file with timing).
+The repo ships a local toolchain under `tools/` (Depth Anything V2, rembg, OpenCV, portable Blender). Install the agent skills with `moylabs setup`: `moylabs` (scene + review loop), `moylabs-assets` (2D/3D/Blender), `moylabs-styles` (palettes, type, motion), `moylabs-pixel` (smoothness, edges, type, compositing, encode), and `moylabs-voice` (one full ElevenLabs dialogue file with timing), and `moylabs-vfx` (deterministic model effects).
 
 ## How it works
 

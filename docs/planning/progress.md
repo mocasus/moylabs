@@ -1,5 +1,13 @@
 # Progress Log
 
+## Session: 2026-12-04 — scene-first Phase C
+
+- Added `comp.effects` to the model schema: `vignette`, `blur`, `bloom`, `chromatic`, `scanlines`, `glitch`.
+- Effects run in the shared SDK runtime after layers and before light/grain, so viewer, studio, and render match.
+- Added deterministic seed/frame handling for glitch and schema defaults for every effect.
+- Added the `moylabs-vfx` skill with recipes and guardrails.
+- Tests: deterministic same-frame render + changed-frame integration; full unit suite green.
+
 ## Session: 2026-12-04 — scene-first Phase B
 
 - Added `moylabs dialogue import/sync/check`: one full audio file plus SRT or ElevenLabs timing JSON.

@@ -33,6 +33,7 @@ Other agents use their own folder (`.codex/skills`, `.cursor/skills`, `.opencode
 - `moylabs-styles` — apply a coherent palette, type, motion, grain, and camera recipe.
 - `moylabs-pixel` — finish motion, edges, type, compositing, grain, and encoding so the render holds up at 100%.
 - `moylabs-voice` — import one full ElevenLabs dialogue file with timing and sync scene durations.
+- `moylabs-vfx` — add deterministic model effects (bloom, vignette, blur, chromatic, scanlines, glitch).
 
 ## Rules
 

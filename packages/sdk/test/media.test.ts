@@ -21,7 +21,18 @@ describe('media', () => {
       version: 1,
       canvas: { width: 320, height: 180 },
       duration: 1,
-      comp: { grain: 0.4, light: { x: 160, y: 90, radius: 120, color: '#fff', strength: 0.5 } },
+      comp: {
+        grain: 0.4,
+        light: { x: 160, y: 90, radius: 120, color: '#fff', strength: 0.5 },
+        effects: [
+          { type: 'vignette', amount: 0.4, radius: 0.7, softness: 0.5 },
+          { type: 'blur', radius: 4, amount: 0.5 },
+          { type: 'bloom', strength: 0.3, radius: 12 },
+          { type: 'chromatic', amount: 2, angle: 10 },
+          { type: 'scanlines', amount: 0.2, spacing: 4, speed: 1 },
+          { type: 'glitch', amount: 0.3, seed: 7, bands: 6 }
+        ]
+      },
       layers: [
         {
           id: 'walk',
@@ -37,5 +48,7 @@ describe('media', () => {
     });
     expect(model.layers[0].type).toBe('sprite');
     expect(model.comp?.grain).toBe(0.4);
+    expect(model.comp?.effects).toHaveLength(6);
+    expect(model.comp?.effects?.[3]).toMatchObject({ type: 'chromatic', amount: 2 });
   });
 });
