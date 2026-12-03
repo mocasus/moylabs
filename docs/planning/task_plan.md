@@ -6,11 +6,11 @@ Build `moylabs`, a local-first video engine achieving full motlab feature parity
 
 ## Next Step
 
-M6 agent skill + motlab import is shipped on branch `feat/m6-skill-interop`. Next: write Plan 07 (M7 media core: footage, camera, comp, sprite), then implement it.
+M7 media core is shipped on `main` (sprites + comp, camera, footage). Next: write Plan 08 (M8: depth, beats, cut/captions, matte, tracking, Blender solve), then implement it.
 
 ## Current Phase
 
-Phases 4, M2a–M6 complete. Next: M7.
+Phases 4, M2a–M7 complete. Next: M8.
 
 ## Phases
 
@@ -57,7 +57,7 @@ Phases 4, M2a–M6 complete. Next: M7.
 ### Phase 6: Skill, Media, Assets (M6–M9)
 
 - [x] M6 `moylabs` agent skill + motlab project import
-- [ ] M7 media core: sprites + comp effects (M7a) and camera (M7b) shipped; footage via mediabunny (M7c) pending
+- [x] M7 media core: sprites + comp effects, camera, and footage via mediabunny
 - [ ] M8 depth, beats, cut/captions, matte, tracking, Blender solve
 - [ ] M9 `moylabs-assets` and `moylabs-styles`
 - **Status:** pending

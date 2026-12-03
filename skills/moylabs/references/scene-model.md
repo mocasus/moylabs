@@ -17,7 +17,8 @@ A model scene is structured JSON. The SDK compiles it to the same `renderAt(t)` 
 }
 ```
 
-- Layer types v1: `rect`, `ellipse`, `text`, `image`, `sprite`, `group`.
+- Layer types v1: `rect`, `ellipse`, `text`, `image`, `sprite`, `video`, `group`.
+- `video` layers decode a local clip in-page (mediabunny) and draw the frame at `start + t`.
 - `sprite` layers draw from a sheet: `src`, `frameWidth`, `frameHeight`, `frames`, `frameRate`, `columns`, `start`.
 - `comp` adds frame effects: `{ "grain": 0..1, "light": { "x", "y", "radius", "color", "strength" } }`. Grain is deterministic per time.
 - `camera` looks at `(x, y)` (default: canvas center) with `zoom` and `rotation`; numeric props can be keyframed. The studio edits the static camera.

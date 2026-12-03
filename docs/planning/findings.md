@@ -77,6 +77,12 @@
 - Projection is `screen = center + zoom * R(-rotation) * (point - target)`; `unprojectPoint` inverts it. The studio overlay projects the bbox and unprojects pointer input, and scales drag deltas by `1/zoom` with the camera rotation.
 - Camera keyframes are supported by the schema and runtime (`cameraAt` uses `valueAt`); the studio edits the static camera. A camera row in the timeline is deferred.
 
+### M7c footage decisions
+
+- mediabunny ships a self-contained ESM bundle; both servers expose it at `/moylabs-media.mjs`, and the runtime imports it lazily only when a `video` layer exists (models without footage never load 1.6 MB).
+- Clips are fetched fully and decoded through `BlobSource` because the local static server has no HTTP Range support; `UrlSource` requires 206 responses. Memory cost scales with clip size; Range support is a later optimization.
+- `renderAt(t)` is now async (the frozen contract allows it). The engine already awaited it; the studio preview awaits and discards stale results. A missing/undecodable clip draws nothing and never rejects `ready`.
+
 ## Issues Encountered
 
 | Issue | Resolution |

@@ -20,7 +20,7 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 
 **M6 shipped**: a `moylabs` agent skill (`SKILL.md`, references, install/selection scripts) and `moylabs import` for validating and copying existing motlab projects.
 
-**M7 in progress**: M7a shipped — sprite-sheet layers and comp effects (deterministic grain, radial light). M7b shipped — a model camera (target, zoom, rotation, keyframes) and a camera-aware studio overlay. Footage via mediabunny (M7c) remains.
+**M7 shipped**: sprite-sheet layers and comp effects (deterministic grain, radial light), a model camera (target, zoom, rotation, keyframes) with a camera-aware studio overlay, and footage layers decoded in-page with mediabunny.
 
 ## Milestones
 

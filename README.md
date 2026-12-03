@@ -15,7 +15,7 @@ moylabs turns a project of scene pages into an MP4. Every scene is code; the eng
 
 **Works with:** Claude Code · Codex · Cursor · OpenCode · GitHub Copilot · Gemini CLI · Amp · Windsurf · Muse Code · Antigravity · Hermes Agent. Any agent can write scenes and drive the CLI; the packaged `moylabs` skill is in `skills/moylabs`.
 
-> **Status: M0–M7 in progress** — the render engine, the scene page contract, the CLI, a review viewer, the model-first scene SDK, a visual studio, an agent skill, motlab import, sprites, comp effects, and a camera are working. Footage decode (M7c) and npm publishing (M10) remain.
+> **Status: M0–M7** — the render engine, the scene page contract, the CLI, a review viewer, the model-first scene SDK, a visual studio, an agent skill, motlab import, sprites, comp effects, a camera, and footage decode (mediabunny) are working. npm publishing lands in M10.
 
 ![moylabs review viewer: a scene preview with a boxed note in the sidebar](assets/viewer.png)
 
@@ -34,6 +34,7 @@ Most video tools either give you a timeline you have to drive by hand, or a code
 - **Incremental renders**: a content-addressed cache reuses unchanged scene parts; `--only` re-renders just the scenes you name.
 - **Review viewer**: play the real scene pages, step frames, and leave notes on the frame; notes save to `selection.json` with a snapshot.
 - **Model scenes**: author structured layers and keyframes; the SDK compiles them to the same `renderAt(t)` page.
+- **Footage layers**: a `video` layer decodes a local clip in the page with mediabunny and draws the frame at `start + t`.
 - **Visual studio**: preview a model, edit properties and text, drag/resize/rotate on canvas, move clips and keyframes on a timeline, and undo/redo. Save writes `scene.model.json`.
 - **Agent skill**: `skills/moylabs` builds scenes from a references folder and reads numbered `selection.json` notes.
 - **motlab interop**: `moylabs import` validates an existing motlab project; its freeform pages render unchanged.
@@ -186,6 +187,12 @@ A model can add comp effects. Grain is deterministic for a given time:
 
 ```json
 "comp": { "grain": 0.3, "light": { "x": 320, "y": 180, "radius": 260, "color": "#ffffff", "strength": 0.4 } }
+```
+
+A `video` layer draws the footage frame at `start + t`. Footage is decoded in-page by mediabunny (served locally, no CDN):
+
+```json
+{ "id": "clip", "type": "video", "x": 0, "y": 0, "width": 1280, "height": 720, "src": "footage/clip.mp4", "start": 0 }
 ```
 
 A model camera looks at a point (default: the canvas center) with zoom and rotation; its numeric props can be keyframed like layer props:
