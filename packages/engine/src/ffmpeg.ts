@@ -13,8 +13,13 @@ interface Audio {
 
 const FFMPEG_HINT = 'Install ffmpeg and ensure it is on PATH, or run `moylabs doctor`.';
 
-export function buildMuxArgs(input: { width: number; height: number; fps: number }, audio: Audio[], out: string): string[] {
-  const args = ['-y', '-f', 'h264', '-framerate', String(input.fps), '-i', 'pipe:0'];
+export function buildMuxArgs(
+  input: { width: number; height: number; fps: number; codec?: 'h264' | 'hevc' },
+  audio: Audio[],
+  out: string
+): string[] {
+  const codec = input.codec ?? 'h264';
+  const args = ['-y', '-f', codec, '-framerate', String(input.fps), '-i', 'pipe:0'];
   for (const track of audio) args.push('-i', track.file);
   args.push('-map', '0:v');
   if (audio.length > 0) {
@@ -25,7 +30,9 @@ export function buildMuxArgs(input: { width: number; height: number; fps: number
     const mix = audio.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${audio.length}:normalize=0[aout]`;
     args.push('-filter_complex', [...filters, mix].join(';'), '-map', '[aout]', '-c:a', 'aac', '-b:a', '320k');
   }
-  args.push('-c:v', 'copy', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', out);
+  args.push('-c:v', 'copy');
+  if (codec === 'hevc') args.push('-tag:v', 'hvc1');
+  args.push('-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', out);
   return args;
 }
 
@@ -46,8 +53,12 @@ function run(binary: string, args: string[], stdin?: Uint8Array): Promise<void> 
   });
 }
 
-export async function muxH264(video: EncodedVideo, audio: Audio[], out: string): Promise<void> {
+export async function muxEncoded(video: EncodedVideo, audio: Audio[], out: string): Promise<void> {
   await run('ffmpeg', buildMuxArgs(video, audio, out), video.data);
+}
+
+export async function muxH264(video: EncodedVideo, audio: Audio[], out: string): Promise<void> {
+  await muxEncoded({ ...video, codec: 'h264' }, audio, out);
 }
 
 export async function muxVideoWithAudio(videoPath: string, audio: Audio[], out: string): Promise<void> {

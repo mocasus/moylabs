@@ -1,5 +1,5 @@
 import { basename, dirname, resolve } from 'node:path';
-import { startStaticServer, launchChrome, openScene, encodeSceneToH264, muxH264 } from '@moylabs/engine';
+import { startStaticServer, launchChrome, openScene, encodeSceneToH264, muxEncoded } from '@moylabs/engine';
 import type { CliIO } from '../cli';
 
 export interface VideoArgs {
@@ -23,7 +23,7 @@ export async function videoCommand(args: VideoArgs, io: CliIO): Promise<string> 
     io.out(`Rendering ${page} (${scene.width}x${scene.height}, ${fps} fps)`);
     const video = await encodeSceneToH264(scene, { fps });
     const audio = args.audio ? [{ file: resolve(args.audio), start: 0, volume: 1 }] : [];
-    await muxH264(video, audio, out);
+    await muxEncoded(video, audio, out);
     io.out(`Wrote ${out}`);
     return out;
   } finally {

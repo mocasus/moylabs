@@ -15,12 +15,24 @@ window.__moylabsEncode = async function (options) {
   var fps = options.fps;
   var bitrate = options.bitrate;
   var codec = options.codec;
+  var container = options.container;
   var EncoderCtor = window.VideoEncoder;
   var FrameCtor = window.VideoFrame;
   if (!EncoderCtor || !FrameCtor) {
-    return { chunks: [], error: { frame: 0, detail: 'WebCodecs is not available on this page' } };
+    return { unsupported: false, chunks: [], error: { frame: 0, detail: 'WebCodecs is not available on this page' } };
   }
   var canvas = document.getElementById('c');
+  var config = {
+    codec: codec,
+    width: canvas.width,
+    height: canvas.height,
+    bitrate: bitrate || 6000000,
+    framerate: fps
+  };
+  if (container === 'hevc') config.hevc = { format: 'annexb' };
+  else config.avc = { format: 'annexb' };
+  var support = await EncoderCtor.isConfigSupported(config).catch(function () { return { supported: false }; });
+  if (!support || !support.supported) return { unsupported: true, chunks: [], error: null };
   var toBase64 = function (buf) {
     var binary = '';
     for (var i = 0; i < buf.length; i += 0x8000) {
@@ -38,17 +50,10 @@ window.__moylabsEncode = async function (options) {
     },
     error: function (e) { encodeError = e; }
   });
-  encoder.configure({
-    codec: codec,
-    width: canvas.width,
-    height: canvas.height,
-    bitrate: bitrate || 6000000,
-    framerate: fps,
-    avc: { format: 'annexb' }
-  });
+  encoder.configure(config);
   for (var i = 0; i < frames; i++) {
     var rendered = await window.__moylabs.renderFrame(i / fps);
-    if (!rendered.ok) return { chunks: chunks, error: { frame: i, detail: String(rendered.error) } };
+    if (!rendered.ok) return { unsupported: false, chunks: chunks, error: { frame: i, detail: String(rendered.error) } };
     var frame = new FrameCtor(canvas, {
       timestamp: Math.round((i / fps) * 1000000),
       duration: Math.round(1000000 / fps)
@@ -61,8 +66,8 @@ window.__moylabsEncode = async function (options) {
   }
   await encoder.flush();
   encoder.close();
-  if (encodeError) return { chunks: chunks, error: { frame: -1, detail: String(encodeError) } };
-  return { chunks: chunks, error: null };
+  if (encodeError) return { unsupported: false, chunks: chunks, error: { frame: -1, detail: String(encodeError) } };
+  return { unsupported: false, chunks: chunks, error: null };
 };`;
 
 export async function renderFrame(page: Page, t: number, frame = Math.round(t * 30)): Promise<void> {

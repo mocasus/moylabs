@@ -6,7 +6,7 @@ import {
   launchChrome,
   openScene,
   encodeSceneToH264,
-  muxH264,
+  muxEncoded,
   muxVideoWithAudio,
   concatParts
 } from '@moylabs/engine';
@@ -48,7 +48,7 @@ export async function renderCommand(args: RenderArgs, io: CliIO): Promise<string
       const video = await encodeSceneToH264(handle, { fps: project.fps });
       const part = join(projectDir, '.moylabs', 'parts', `scene-${scene.index + 1}.mp4`);
       mkdirSync(dirname(part), { recursive: true });
-      await muxH264(video, [], part);
+      await muxEncoded(video, [], part);
       parts.push(part);
     }
   } finally {

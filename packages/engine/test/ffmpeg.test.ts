@@ -24,6 +24,12 @@ describe('buildMuxArgs', () => {
     expect(args).toContain('0:v');
     expect(args).not.toContain('-filter_complex');
   });
+
+  it('uses the hevc demuxer and hvc1 tag', () => {
+    const args = buildMuxArgs({ width: 640, height: 360, fps: 30, codec: 'hevc' }, [], 'out.mp4');
+    expect(args[args.indexOf('-f') + 1]).toBe('hevc');
+    expect(args).toContain('hvc1');
+  });
 });
 
 describe('probe', () => {

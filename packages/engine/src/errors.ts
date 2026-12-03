@@ -25,3 +25,10 @@ export class MissingBinaryError extends Error {
     this.name = 'MissingBinaryError';
   }
 }
+
+export class UnsupportedCodecError extends Error {
+  constructor(public readonly codec: string) {
+    super(`This browser cannot encode ${codec}. Try --codec h264.`);
+    this.name = 'UnsupportedCodecError';
+  }
+}
