@@ -146,6 +146,14 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 3: complete (`feat(studio): add video layers`; `studio-inspector.int.test.ts` → 2 passed, `studio-video.int.test.ts` → 1 passed; `npm test` → 103 passed; typecheck clean). Add Video button, video clip/start inspector fields, and a studio e2e that previews a generated clip at two playhead times (validates the app-server media route and async preview).
 - Task 4: complete (`docs: document footage`; typecheck clean; `npm test` → 103 passed; `npm run test:int` → 57 passed). README/skill/changelog document footage; ROADMAP marks M7 shipped; next is M8.
 
+## Execution Ledger (Plan 08 — M8a: beats)
+
+- Plan: `docs/superpowers/plans/2026-12-03-moylabs-08-media-advanced.md`.
+- Task 1: complete — `encodeWav`/`parseWav` PCM codec (`wav.test.ts` → 2 passed).
+- Task 2: complete — `detectBeats`/`bpmFromBeats` (`beats.test.ts` → 2 passed).
+- Task 3: complete — `moylabs beats` (`beats.test.ts` → 1 passed, `beats.int.test.ts` → 1 passed; ffmpeg conversion covered).
+- Task 4: complete (`docs: document beats`). `npm run typecheck` clean; `npm test` → 110 passed; `npm run test:int` → 59 passed. README/skill/changelog document beats; ROADMAP marks M8 in progress.
+
 ## Final Review (Plan 07c — M7c)
 
 Fresh reviewer over `945a0c6..e145d76`. No Critical findings.

@@ -6,3 +6,5 @@ export * from './encode';
 export * from './ffmpeg';
 export * from './pool';
 export * from './cache';
+export * from './wav';
+export * from './beats';

@@ -6,6 +6,7 @@ import { startViewer } from '@moylabs/app';
 import { videoCommand } from './commands/video';
 import { stillsCommand } from './commands/stills';
 import { eventsCommand } from './commands/events';
+import { beatsCommand } from './commands/beats';
 import { renderCommand } from './commands/render';
 import { newCommand } from './commands/new';
 import { doctorCommand } from './commands/doctor';
@@ -27,6 +28,7 @@ Commands:
   video  <page.html> <out.mp4> one page as an MP4
   stills <page.html> <outDir> <t...>  single frames as PNG or JPEG
   events <page.html> <out.json>       the page's window.EVENTS
+  beats  <audio> <out.json>    detect beats and bpm in an audio file
   start  [project] [--port 4173]      run the review viewer
   edit   [project]                    open a project in the viewer
   studio [project] [--port 4173]      edit model scenes in the visual studio
@@ -127,6 +129,15 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       return 1;
     }
     await eventsCommand({ page, out, chromePath: flag(argv, '--chrome') }, io);
+    return 0;
+  }
+  if (cmd === 'beats') {
+    const [audio, out] = positionals(argv.slice(1));
+    if (!audio || !out) {
+      io.err('usage: moylabs beats <audio> <out.json>');
+      return 1;
+    }
+    await beatsCommand({ audio, out }, io);
     return 0;
   }
   if (cmd === 'render') {
