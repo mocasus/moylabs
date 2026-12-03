@@ -1,0 +1,15 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="320" height="180"></canvas>
+<script>
+  window.TOTAL = 0.5;
+  window.ready = Promise.resolve();
+  window.EVENTS = [{ name: 'outro', t: 0 }];
+  window.renderAt = (t) => {
+    const ctx = document.getElementById('c').getContext('2d');
+    ctx.fillStyle = '#2C6FE0';
+    ctx.fillRect(0, 0, 320, 180);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '600 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('this frame is code', 160, 98);
+  };
+</script></body></html>

@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import { videoCommand } from './commands/video';
 import { stillsCommand } from './commands/stills';
 import { eventsCommand } from './commands/events';
+import { renderCommand } from './commands/render';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json') as { version: string };
@@ -89,6 +90,15 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
       return 1;
     }
     await eventsCommand({ page, out }, io);
+    return 0;
+  }
+  if (cmd === 'render') {
+    const [project, out] = positionals(argv.slice(1));
+    if (!project) {
+      io.err('usage: moylabs render <project> [out.mp4]');
+      return 1;
+    }
+    await renderCommand({ project, out, scale: Number(flag(argv, '--scale') ?? 2) }, io);
     return 0;
   }
   io.err(`Unknown command: ${cmd}`);

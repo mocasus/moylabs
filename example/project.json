@@ -1,0 +1,5 @@
+{
+  "fps": 30,
+  "scenes": ["scenes/01-title.html", "scenes/02-outro.html"],
+  "audio": [{ "file": "audio/click.wav", "start": 0, "volume": 0.8 }]
+}
