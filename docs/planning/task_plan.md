@@ -51,7 +51,7 @@ Phases 4, M2a–M4 complete. M5 plan written; implementation not started.
 - [ ] M2c render polish: transitions, ProRes 4444
 - [x] M3 review viewer: scene preview, playback, marks → `selection.json`, live reload, export
 - [x] M4 model-first scene SDK: layers, keyframes, compiled `renderAt(t)` page
-- [ ] M5 studio v1: inspector, timeline editing, canvas handles, keyframes, undo/redo
+- [x] M5 studio v1: inspector, timeline editing, canvas handles, keyframes, undo/redo
 - **Status:** pending
 
 ### Phase 6: Skill, Media, Assets (M6–M9)

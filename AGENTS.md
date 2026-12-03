@@ -21,9 +21,13 @@ npm install
 npx playwright install chromium
 npm run typecheck
 npm test
+npm run build:studio
 npm run test:int
 npm run moylabs -- render example
+npm run moylabs -- studio example
 ```
+
+The studio is the one built artifact: `npm run build:studio` writes `packages/app/studio-dist/` (gitignored), and `test:int` builds it first. `npm run dev:studio` proxies `/api` to a running viewer.
 
 Development runs TypeScript through `tsx`; no build step yet. `tsup` and npm publishing land in M10.
 
@@ -31,6 +35,7 @@ Development runs TypeScript through `tsx`; no build step yet. `tsup` and npm pub
 
 - `packages/core` — project schema, scene/audio resolution, errors
 - `packages/engine` — static server, Playwright driver, page runtime, WebCodecs encoder, ffmpeg muxer
+- `packages/app` — review viewer server/UI and the visual studio (`studio/`, built to `studio-dist/`)
 - `packages/cli` — commands and CLI parsing
 - `example/` — runnable sample project
 - `test/fixtures/` — scene fixtures for integration tests

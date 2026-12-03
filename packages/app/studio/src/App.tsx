@@ -74,6 +74,8 @@ function Studio({ project, initial }: { project: ProjectInfo; initial: StudioIni
       }
       try {
         const model = await fetchModel(state.scenePath);
+        const current = store.getState().model;
+        if (current && JSON.stringify(current) === JSON.stringify(model)) return;
         store.getState().replaceModel(model);
         store.getState().setStatus('Reloaded from disk');
       } catch (error) {

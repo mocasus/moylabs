@@ -15,7 +15,7 @@ moylabs turns a project of scene pages into an MP4. Every scene is code; the eng
 
 **Works with:** Claude Code · Codex · Cursor · OpenCode · GitHub Copilot · Gemini CLI · Amp · Windsurf · Muse Code · Antigravity · Hermes Agent. Any agent can write scenes and drive the CLI today; the packaged `moylabs` skill lands in M6.
 
-> **Status: M0–M4** — the render engine, the scene page contract, the CLI, a review viewer, and the model-first scene SDK are working, including parallel rendering, H.264/HEVC, cached incremental renders, and frame notes saved to `selection.json`. The visual studio is planned in [`docs/superpowers/plans/`](docs/superpowers/plans/).
+> **Status: M0–M5** — the render engine, the scene page contract, the CLI, a review viewer, the model-first scene SDK, and a visual studio are working, including parallel rendering, H.264/HEVC, cached incremental renders, frame notes saved to `selection.json`, and visual editing of model scenes. npm publishing lands in M10.
 
 ![moylabs review viewer: a scene preview with a boxed note in the sidebar](assets/viewer.png)
 
@@ -34,6 +34,7 @@ Most video tools either give you a timeline you have to drive by hand, or a code
 - **Incremental renders**: a content-addressed cache reuses unchanged scene parts; `--only` re-renders just the scenes you name.
 - **Review viewer**: play the real scene pages, step frames, and leave notes on the frame; notes save to `selection.json` with a snapshot.
 - **Model scenes**: author structured layers and keyframes; the SDK compiles them to the same `renderAt(t)` page.
+- **Visual studio**: preview a model, edit properties and text, drag/resize/rotate on canvas, move clips and keyframes on a timeline, and undo/redo. Save writes `scene.model.json`.
 - **1080p ready**: level selection covers 720p, 1080p30, 1080p60, and 4K30.
 - **Honest failures**: odd canvas sizes, missing audio, page errors, missing binaries, and timeouts each get a typed error.
 - **Cross-platform**: Windows, macOS, and Linux in CI.
@@ -66,6 +67,14 @@ npm run moylabs -- edit demo
 
 The viewer plays the real pages, steps frames, and saves notes to `demo/selection.json`.
 
+Edit a model scene visually:
+
+```bash
+npm run moylabs -- studio demo
+```
+
+The studio opens at `/studio`. It previews through the same runtime as the renderer and writes edits back to `scene.model.json`. Hand-written `.html` scenes open read-only.
+
 ## CLI
 
 | Command | What it does |
@@ -76,6 +85,7 @@ The viewer plays the real pages, steps frames, and saves notes to `demo/selectio
 | `moylabs events <page.html> <out.json>` | Dump the page's `window.EVENTS` |
 | `moylabs start [project]` | Run the review viewer |
 | `moylabs edit [project]` | Open a project in the viewer |
+| `moylabs studio [project]` | Edit model scenes in the visual studio |
 | `moylabs new <folder>` | Create a sample project |
 | `moylabs doctor` | Check Node, Chrome, ffmpeg, and ffprobe |
 
@@ -161,7 +171,7 @@ packages/
   core/     project schema, scene/audio resolution, errors
   engine/   static server, Playwright driver, page runtime, WebCodecs, ffmpeg, cache
   cli/      command parsing and commands
-  app/      review viewer (server + UI)
+  app/      review viewer (server + UI) and the visual studio (studio/)
   sdk/      model-first scenes: layers, keyframes, page runtime
 example/    runnable sample project
 test/       fixtures for integration tests
@@ -171,9 +181,10 @@ docs/       design spec, roadmap, and milestone plans
 ## Development
 
 ```bash
-npm run typecheck   # tsc --noEmit
-npm test            # unit tests (Vitest)
-npm run test:int    # browser + render integration tests
+npm run typecheck     # tsc --noEmit
+npm test              # unit tests (Vitest)
+npm run build:studio  # bundle the studio to packages/app/studio-dist/
+npm run test:int      # build the studio, then browser + render integration tests
 ```
 
 TDD is the default: write the failing test, watch it fail, implement, watch it pass, commit. See [`AGENTS.md`](AGENTS.md) for repo conventions.
@@ -188,7 +199,7 @@ TDD is the default: write the failing test, watch it fail, implement, watch it p
 | M2c | Transitions, ProRes 4444 |
 | **M3** | Review viewer: frame notes, live reload, export (done) |
 | **M4** | Model-first scene SDK (`defineScene`) (done) |
-| M5 | **Visual studio** — inspector, timeline editing, canvas handles |
+| **M5** | Visual studio — inspector, timeline, canvas handles (done) |
 | M6 | Agent skill + motlab project import |
 | M7–M8 | Footage, camera, sprites, depth, beats, matte, tracking |
 | M9 | Asset and style skills |

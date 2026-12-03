@@ -17,6 +17,10 @@ All notable changes to moylabs are recorded here.
 - CLI `start` and `edit` commands.
 - `@moylabs/sdk`: `scene.model.json` with `rect`, `ellipse`, `text`, `image`, and `group` layers, transforms, timing, numeric keyframes with easing, a browser runtime, and a page builder.
 - `render` compiles model scenes and renders them like any other page.
+- Visual studio (`moylabs studio`): a React + Vite + Zustand SPA served at `/studio` that previews a model through the same `MODEL_RUNTIME_SCRIPT` as the engine.
+- Studio inspector edits layer properties and text; canvas handles move, resize, and rotate; the timeline moves clips and adds/edits/deletes keyframes; layer CRUD and undo/redo.
+- Studio saves validated JSON atomically through `PUT /api/model`; freeform `.html` scenes open read-only and SSE reloads never overwrite unsaved edits.
+- Studio/engine parity is checked with an SSIM integration test (>= 0.98).
 
 ## [0.1.0] — 2026-12-03
 
