@@ -4,10 +4,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const packages = ['@moylabs/core', '@moylabs/sdk', '@moylabs/engine', '@moylabs/app', '@moylabs/cli'];
+const packages = ['@moylabs/core', '@moylabs/sdk', '@moylabs/engine', '@moylabs/app', '@moylabs/cli', 'moylabs'];
 
 for (const name of packages) {
-  const dir = join(root, 'packages', name.split('/')[1]);
+  const dir = join(root, 'packages', name.includes('/') ? name.split('/')[1] : name);
   if (!existsSync(join(dir, 'dist'))) {
     console.error(`Missing dist for ${name}. Run: npm run build`);
     process.exit(1);

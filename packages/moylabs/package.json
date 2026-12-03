@@ -1,0 +1,21 @@
+{
+  "name": "moylabs",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local-first video engine: scenes as code, rendered in the browser.",
+  "license": "MIT OR Apache-2.0",
+  "bin": { "moylabs": "dist/bin.js" },
+  "files": ["dist", "skills", "public", "studio-dist"],
+  "scripts": {
+    "build": "tsup && node ../../scripts/prepare-package.mjs"
+  },
+  "dependencies": {
+    "mediabunny": "^1.66.5",
+    "playwright": "^1.49.0",
+    "zod": "^3.24.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@moylabs/cli": "0.1.0"
+  }
+}

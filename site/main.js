@@ -1,7 +1,5 @@
-document.documentElement.classList.add('js');
-
-const toggle = document.querySelector('.nav-toggle');
-const nav = document.getElementById('primary-nav');
+const toggle = document.querySelector('.menu');
+const nav = document.getElementById('nav');
 
 if (toggle && nav) {
   toggle.addEventListener('click', () => {
@@ -15,26 +13,6 @@ if (toggle && nav) {
       toggle.setAttribute('aria-expanded', 'false');
     });
   }
-}
-
-const sections = document.querySelectorAll('.reveal');
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-if (reduced || !('IntersectionObserver' in window)) {
-  for (const section of sections) section.classList.add('in');
-} else {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          observer.unobserve(entry.target);
-        }
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
-  );
-  for (const section of sections) observer.observe(section);
 }
 
 for (const button of document.querySelectorAll('[data-copy]')) {

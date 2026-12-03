@@ -42,6 +42,8 @@ All notable changes to moylabs are recorded here.
 - Redesigned the landing page (`DESIGN.md`, `site/`) and rewrote the README with usage, tools, and npm guidance.
 - `tools/`: local scripts for Depth Anything V2 depth, rembg matte, OpenCV tracking, and headless Blender; the Python venv and portable Blender are git-ignored.
 - Removed third-party product references from the docs; moylabs is described on its own terms.
+- Single-package release: `packages/moylabs` bundles the CLI, viewer, studio, and skills into one `moylabs-<version>.tgz`, with a `Release` workflow that attaches it to GitHub Releases. This gives a working install path without npm publishing.
+- `docs/guide.md`: a complete guide covering install, first project, scenes, model scenes, review, studio, media tools, skills, import, CLI, and troubleshooting.
 
 ## [0.1.0] — 2026-12-03
 

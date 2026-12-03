@@ -41,6 +41,7 @@ Development runs TypeScript through `tsx`; no build step yet. `tsup` and npm pub
 - `packages/engine` — static server, Playwright driver, page runtime, WebCodecs encoder, ffmpeg muxer
 - `packages/app` — review viewer server/UI and the visual studio (`studio/`, built to `studio-dist/`)
 - `packages/cli` — commands and CLI parsing
+- `packages/moylabs` — single-package release bundle (`npm run build && npm pack -w moylabs`)
 - `skills/moylabs` — scene/review skill; `skills/moylabs-assets` and `skills/moylabs-styles` are companion skills
 - `site/` — the static `moylabs.dev` landing page (`npm run site`, deployed to GitHub Pages)
 - `tools/` — optional local media tools (Python venv, depth/matte/track scripts, portable Blender); artifacts are git-ignored

@@ -1,6 +1,9 @@
 node_modules/
 packages/*/dist/
 packages/cli/skills/
+packages/moylabs/skills/
+packages/moylabs/public/
+packages/moylabs/studio-dist/
 tools/.venv/
 tools/models/
 packages/app/studio-dist/
@@ -14,3 +17,5 @@ selection.json
 
 tools/blender.zip
 tools/blender/
+
+*.tgz

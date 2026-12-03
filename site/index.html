@@ -3,244 +3,265 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>moylabs — video as code, rendered locally</title>
+    <title>moylabs — code in, video out</title>
     <meta
       name="description"
-      content="moylabs renders canvas scenes in headless Chrome with WebCodecs, muxes them with ffmpeg, and gives agents and humans one model to edit. Local-first."
+      content="moylabs is a local-first video engine: write a scene as an HTML canvas or JSON model, render it frame by frame in headless Chrome, and polish it in a visual studio."
     />
-    <meta name="theme-color" content="#F4F1EA" />
+    <meta name="theme-color" content="#e7e9ec" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
 
-    <header class="topbar">
-      <a class="brand" href="#top" aria-label="moylabs home">moylabs<span>/</span></a>
-      <p class="topbar-status"><i aria-hidden="true"></i> local-first · v0.1</p>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+    <header class="bar">
+      <a class="mark" href="#top">moylabs</a>
+      <p class="status"><span class="rec" aria-hidden="true"></span><span class="mono">tc 00:00:00:00</span><span class="status-text">local render</span></p>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="nav">
         <span></span><span></span>
         <span class="sr">Menu</span>
       </button>
-      <nav class="nav" id="primary-nav" aria-label="Primary">
-        <a href="#why">Why</a>
-        <a href="#cli">Engine</a>
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a href="#what">What</a>
+        <a href="#loop">Loop</a>
+        <a href="#how">How</a>
         <a href="#studio">Studio</a>
-        <a href="#skills">Skills</a>
-        <a href="#roadmap">Roadmap</a>
-        <a class="nav-github" href="https://github.com/mocasus/moylabs">GitHub ↗</a>
+        <a href="#install">Install</a>
+        <a class="nav-github" href="https://github.com/mocasus/moylabs">GitHub</a>
       </nav>
-      <a class="btn btn-secondary btn-sm" href="https://github.com/mocasus/moylabs">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="btn ghost small" href="https://github.com/mocasus/moylabs">GitHub</a>
     </header>
 
     <main id="main">
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">Video as code — rendered locally</p>
-          <h1>Scenes are code.<br />Reviews are visual.<br /><em>The render is real.</em></h1>
+          <p class="kicker"><span class="rec" aria-hidden="true"></span>video as code, local-first</p>
+          <h1>Code in.<br />Video out.</h1>
           <p class="lede">
-            moylabs renders canvas scenes in headless Chrome with WebCodecs, muxes them with ffmpeg, and gives agents
-            and humans one model to edit. No cloud. No proprietary timeline.
+            moylabs is a local-first video engine. You write a scene as an HTML canvas or a JSON model; it renders
+            frame by frame in headless Chrome, encodes with WebCodecs, and muxes an MP4 with ffmpeg. Agents write it.
+            You review and polish it in the studio.
           </p>
-          <div class="actions">
-            <a class="btn btn-primary" href="#start">Start a project</a>
-            <a class="btn btn-secondary" href="#contract">Read the contract</a>
+          <div class="cta">
+            <a class="btn signal" href="#install">Install</a>
+            <a class="btn ghost" href="https://github.com/mocasus/moylabs/blob/main/docs/guide.md">Read the guide</a>
           </div>
-          <dl class="spec-strip">
-            <div><dt>Runtime</dt><dd>Node 24</dd></div>
-            <div><dt>Engine</dt><dd>Chrome · WebCodecs</dd></div>
-            <div><dt>Mux</dt><dd>ffmpeg</dd></div>
-            <div><dt>Storage</dt><dd>Local</dd></div>
-          </dl>
+          <pre class="snippet"><code><b>$</b> npm run moylabs -- new demo
+<b>$</b> npm run moylabs -- render demo</code></pre>
         </div>
 
-        <aside class="workbench" aria-label="Example render workbench">
-          <div class="wb-bar">
-            <span class="wb-dot" aria-hidden="true"></span>
-            <span class="wb-title">render · demo</span>
-            <span class="wb-time">00:00:00:12</span>
+        <figure class="monitor">
+          <div class="monitor-head">
+            <span class="rec" aria-hidden="true"></span>
+            <span class="mono">studio / hello.model.json</span>
+            <span class="mono time">00:00:01:12</span>
           </div>
-          <div class="wb-terminal">
-            <pre><code><b>$</b> moylabs render demo
-<b>$</b> moylabs studio demo</code></pre>
-          </div>
-          <div class="wb-timeline" aria-hidden="true">
-            <div class="wb-ruler"><span>0s</span><span>1s</span><span>2s</span><span>3s</span></div>
-            <div class="wb-track"><span class="clip c1">01-title</span><span class="clip c2">02-outro</span></div>
-            <div class="wb-track"><span class="clip c3">audio · click.wav</span></div>
-            <div class="wb-playhead"></div>
-          </div>
-          <div class="wb-status"><span>H.264 · 1080p30</span><span class="ok">30 / 30 frames</span></div>
-        </aside>
+          <img
+            src="assets/studio.png"
+            width="2560"
+            height="1600"
+            alt="moylabs studio: a scene preview, a selected layer, the camera and layer inspector, and the timeline"
+            fetchpriority="high"
+          />
+          <figcaption class="monitor-foot"><span>preview, inspector, timeline</span><span class="mono">1280 × 800</span></figcaption>
+        </figure>
       </section>
 
-      <section class="loop reveal" id="why">
+      <div class="ruler" aria-hidden="true">
+        <div class="ruler-ticks"></div>
+        <div class="ruler-labels mono"><span>00:00</span><span>00:03</span><span>00:06</span><span>00:09</span><span>00:12</span></div>
+        <div class="playhead"></div>
+      </div>
+
+      <section class="what" id="what">
         <div class="section-head">
-          <p class="eyebrow">The loop</p>
-          <h2>Write. Review. Polish.</h2>
+          <h2>What it is</h2>
+          <p>
+            One renderer behind everything. The studio preview, the review viewer, stills, and the final render all
+            drive the same <code>renderAt(t)</code> page.
+          </p>
         </div>
-        <ol class="spec-index">
+        <div class="three">
+          <div>
+            <h3>Code, not a timeline file</h3>
+            <p>Every scene is an HTML canvas or a JSON model. Version it, diff it, and let an agent edit it.</p>
+          </div>
+          <div>
+            <h3>Rendered locally</h3>
+            <p>Headless Chrome draws the frames, WebCodecs encodes in-page, ffmpeg muxes. Nothing is uploaded.</p>
+          </div>
+          <div>
+            <h3>Reviewed and polished</h3>
+            <p>Leave numbered notes in the viewer, then shape layers, keyframes, and the camera in the studio.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="loop" id="loop">
+        <div class="section-head">
+          <h2>The loop</h2>
+          <p>Write, review, polish. The scene stays code the whole way.</p>
+        </div>
+        <ol class="filmstrip">
           <li>
-            <span class="num">01</span>
-            <div><h3>Write</h3><p>An agent reads your references and authors scenes as pages or a structured model. The scene stays code.</p></div>
-            <span class="meta">agent + code</span>
+            <span class="tc mono">00:00:00</span>
+            <h3>Write</h3>
+            <pre class="mini"><code><span class="k">window</span>.renderAt = (t) =&gt; {
+  <span class="k">const</span> c = document.getElementById(<span class="s">'c'</span>);
+  c.getContext(<span class="s">'2d'</span>).fillRect(0, 0, 1920, 1080);
+};</code></pre>
+            <p>An agent writes a page or a model from your references. The contract is tiny and frozen.</p>
           </li>
           <li>
-            <span class="num">02</span>
-            <div><h3>Review</h3><p>The viewer plays the real pages. Click or drag to leave numbered notes in <code>selection.json</code>.</p></div>
-            <span class="meta">viewer + notes</span>
+            <span class="tc mono">00:00:04</span>
+            <h3>Review</h3>
+            <figure class="thumb"><img src="assets/viewer.png" width="1440" height="900" loading="lazy" alt="moylabs review viewer with a boxed note and a notes list" /></figure>
+            <p>Play the real pages, step frames, and leave numbered notes in <code>selection.json</code>.</p>
           </li>
           <li>
-            <span class="num">03</span>
-            <div><h3>Polish</h3><p>Open the studio, nudge properties, drag on the canvas, move keyframes. Save writes the model back.</p></div>
-            <span class="meta">studio + model</span>
+            <span class="tc mono">00:00:08</span>
+            <h3>Polish</h3>
+            <figure class="thumb wide"><img src="assets/timeline.png" width="1536" height="348" loading="lazy" alt="moylabs studio timeline with clip bars, a playhead, and keyframe dots" /></figure>
+            <p>Move clips and keyframes, drag on the canvas, edit the camera. Save writes the model.</p>
           </li>
         </ol>
       </section>
 
-      <section class="engine reveal" id="cli">
-        <div class="engine-intro">
-          <p class="eyebrow">One engine</p>
-          <h2>Every frame comes from the same runtime.</h2>
-          <p>
-            Preview, stills, and render open the same scene page and step the same <code>renderAt(t)</code>. There is no
-            second renderer to drift.
-          </p>
+      <section class="how" id="how">
+        <div class="section-head">
+          <h2>From folder to file</h2>
+          <p>The page encodes its own frames. Node only collects the compressed chunks.</p>
         </div>
-        <div class="matrix">
-          <article><span class="num">01</span><h3>Scene pages</h3><p>A canvas, a total length, a ready promise, and one draw function.</p></article>
-          <article><span class="num">02</span><h3>In-page encode</h3><p>WebCodecs encodes inside Chrome; frames never leave the page as images.</p></article>
-          <article><span class="num">03</span><h3>Bounded parallel</h3><p>Scenes render concurrently; output order still follows the project.</p></article>
-          <article><span class="num">04</span><h3>Codecs</h3><p>H.264, HEVC, and ProRes 4444 with alpha, chosen from format and intent.</p></article>
-          <article><span class="num">05</span><h3>Model scenes</h3><p>Layers, keyframes, camera, comp, sprites, footage, and fades.</p></article>
-          <article><span class="num">06</span><h3>Local media tools</h3><p>Depth, matte, and tracking run through your own local commands.</p></article>
+        <div class="pipeline">
+          <div class="node"><span class="mono">project.json</span><p>scenes + audio</p></div>
+          <div class="node"><span class="mono">renderAt(t)</span><p>headless Chrome</p></div>
+          <div class="node"><span class="mono">WebCodecs</span><p>H.264 / HEVC parts</p></div>
+          <div class="node"><span class="mono">ffmpeg</span><p>concat + AAC</p></div>
+          <div class="node"><span class="mono">out.mp4</span><p>ProRes 4444 too</p></div>
         </div>
       </section>
 
-      <section class="contract reveal" id="contract">
+      <section class="studio" id="studio">
+        <figure class="inspector">
+          <img src="assets/studio-inspector.png" width="480" height="1600" loading="lazy" alt="moylabs studio inspector showing the layer tree, camera, and layer properties" />
+        </figure>
         <div class="copy">
-          <p class="eyebrow">The contract</p>
-          <h2>A scene is a page</h2>
+          <h2>A studio, not a timeline file</h2>
           <p>
-            A canvas, a total length, a ready promise, and one function that draws the frame at a time. That is the whole
-            contract, and it is frozen so hand-written pages keep working.
+            The studio edits the same model the renderer uses, so the preview is the output. Hand-written pages open
+            read-only; model scenes round-trip as JSON.
           </p>
-          <ul class="ticks">
-            <li>Preview and render share one runtime</li>
-            <li>Even canvas sizes for video codecs</li>
-            <li>Assets stay local to the project</li>
-          </ul>
-        </div>
-        <div class="code-panel">
-          <div class="code-bar">
-            <span>scenes/01-title.html</span>
-            <button class="btn btn-secondary btn-xs copy" type="button" data-copy="contract-code">Copy</button>
-          </div>
-          <pre><code id="contract-code"><span class="c">&lt;canvas id="c" width="1920" height="1080"&gt;&lt;/canvas&gt;</span>
-<span class="k">window</span>.TOTAL = 3;
-<span class="k">window</span>.ready = Promise.resolve();
-
-<span class="k">window</span>.renderAt = (t) =&gt; {
-  <span class="k">const</span> ctx = document.getElementById(<span class="s">'c'</span>).getContext(<span class="s">'2d'</span>);
-  ctx.fillStyle = <span class="s">'#F4F1EA'</span>;
-  ctx.fillRect(0, 0, 1920, 1080);
-};</code></pre>
-        </div>
-      </section>
-
-      <section class="studio reveal" id="studio">
-        <div class="studio-mock" aria-hidden="true">
-          <div class="mock-bar"><span class="wb-dot"></span><span>studio · demo</span><span>model</span></div>
-          <div class="mock-body">
-            <div class="mock-layers">
-              <b>Layers</b>
-              <span class="on">title</span>
-              <span>dot</span>
-              <span>caption-1</span>
-              <span class="add">+ Video</span>
-            </div>
-            <div class="mock-stage"><div class="mock-caption">Scenes are code.</div><div class="mock-box"></div></div>
-            <div class="mock-inspector">
-              <b>Camera</b>
-              <span>X <i>320</i></span>
-              <span>Zoom <i>1.4</i></span>
-              <b>title</b>
-              <span>Fade <i>0.4s</i></span>
-            </div>
-          </div>
-        </div>
-        <div class="copy">
-          <p class="eyebrow">Differentiator</p>
-          <h2>The studio edits the same model</h2>
-          <p>
-            A visual layer on top of code. The preview runs the same runtime as the renderer, so what you arrange is what
-            ffmpeg gets. Hand-written pages open read-only; model scenes round-trip as JSON.
-          </p>
-          <ul class="ticks">
-            <li>Inspector, camera, text, sprite and footage fields</li>
-            <li>Canvas drag, resize, rotate with camera-aware handles</li>
+          <ul class="notes">
+            <li>Layer tree with add, delete, and reorder</li>
+            <li>Canvas drag, resize, and rotate with camera-aware handles</li>
             <li>Timeline clips and keyframes, undo/redo, atomic save</li>
           </ul>
         </div>
       </section>
 
-      <section class="skills reveal" id="skills">
+      <section class="capabilities">
         <div class="section-head">
-          <p class="eyebrow">Agent skills</p>
-          <h2>Install once, then just ask.</h2>
+          <h2>Beyond the loop</h2>
+          <p>Media tools run locally; agents get skills for the scene contract, assets, and looks.</p>
         </div>
-        <div class="skill-table">
-          <div class="skill-row">
-            <span class="name">moylabs</span>
-            <p>Builds scenes from a references folder, renders, and iterates on numbered review notes.</p>
-            <code>moylabs setup</code>
-          </div>
-          <div class="skill-row">
-            <span class="name">moylabs-assets</span>
-            <p>2D, 3D, and Blender recipes for icons, sprite sheets, textures, and rendered stills.</p>
-            <code>assets</code>
-          </div>
-          <div class="skill-row">
-            <span class="name">moylabs-styles</span>
-            <p>Palettes, type, motion, grain, and camera recipes: editorial, cinematic, brutalist, soft.</p>
-            <code>styles</code>
-          </div>
+        <div class="console">
+          <div class="console-head"><span class="mono">capabilities</span><span class="mono">local</span></div>
+          <ul>
+            <li><span class="tag mono">footage</span><p>decode clips in-page with mediabunny</p></li>
+            <li><span class="tag mono">beats</span><p>beat times and BPM from an audio file</p></li>
+            <li><span class="tag mono">captions</span><p>SRT to a timed caption scene; cut pauses</p></li>
+            <li><span class="tag mono">depth</span><p>run Depth Anything V2 through a local command</p></li>
+            <li><span class="tag mono">matte</span><p>background removal with rembg</p></li>
+            <li><span class="tag mono">track</span><p>sparse point tracking with OpenCV</p></li>
+          </ul>
         </div>
-        <p class="note"><code>moylabs setup</code> installs all three into <code>.claude/skills</code>; <code>--dir</code> targets another agent.</p>
       </section>
 
-      <section class="start reveal" id="start">
-        <div class="start-copy">
-          <p class="eyebrow">Quick start</p>
-          <h2>Four commands to a file</h2>
-          <p class="note">Requires Node 24+, Chrome/Chromium, and ffmpeg + ffprobe on <code>PATH</code>.</p>
+      <section class="contract">
+        <div class="copy">
+          <h2>A scene is a page</h2>
+          <p>
+            Preview, stills, and render all drive the same page. The contract is frozen so hand-written scenes keep
+            working.
+          </p>
+          <ul class="notes">
+            <li>Even canvas sizes for video codecs</li>
+            <li>Assets live inside the project folder</li>
+            <li>No network at render time</li>
+          </ul>
         </div>
-        <div class="code-panel">
-          <div class="code-bar">
-            <span>bash</span>
-            <button class="btn btn-secondary btn-xs copy" type="button" data-copy="start-code">Copy</button>
+        <div class="code">
+          <div class="code-head">
+            <span class="mono">scenes/01-title.html</span>
+            <button class="btn ghost small copy" type="button" data-copy="scene-code">Copy</button>
           </div>
-          <pre><code id="start-code">git clone https://github.com/mocasus/moylabs
+          <pre><code id="scene-code"><span class="c">&lt;canvas id="c" width="1920" height="1080"&gt;&lt;/canvas&gt;</span>
+<span class="k">window</span>.TOTAL = 3;
+<span class="k">window</span>.ready = Promise.resolve();
+
+<span class="k">window</span>.renderAt = (t) =&gt; {
+  <span class="k">const</span> ctx = document.getElementById(<span class="s">'c'</span>).getContext(<span class="s">'2d'</span>);
+  ctx.fillStyle = <span class="s">'#f4f1ea'</span>;
+  ctx.fillRect(0, 0, 1920, 1080);
+};</code></pre>
+        </div>
+      </section>
+
+      <section class="install" id="install">
+        <div class="install-copy">
+          <h2>Install</h2>
+          <p>You do not need an npm account. Run from a clone, or install a packaged build from a GitHub Release.</p>
+          <ol class="steps">
+            <li>
+              <span class="step">1</span>
+              <div>
+                <h3>Run from the repo</h3>
+                <pre class="mini"><code>git clone https://github.com/mocasus/moylabs
 cd moylabs &amp;&amp; npm install
 npx playwright install chromium
-npm run moylabs -- new demo &amp;&amp; npm run moylabs -- render demo</code></pre>
+npm run moylabs -- new demo</code></pre>
+              </div>
+            </li>
+            <li>
+              <span class="step">2</span>
+              <div>
+                <h3>Install a packaged build</h3>
+                <pre class="mini"><code>npm install -g ./moylabs-0.1.0.tgz</code></pre>
+                <p>Download the tarball from the latest GitHub Release, then run <code>moylabs doctor</code>.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step">3</span>
+              <div>
+                <h3>Install the skills</h3>
+                <pre class="mini"><code>moylabs setup</code></pre>
+              </div>
+            </li>
+          </ol>
         </div>
+        <aside class="guide-card">
+          <span class="mono">guide</span>
+          <h3>Everything, step by step</h3>
+          <p>Scenes, projects, CLI, studio, footage, captions, tools, and troubleshooting.</p>
+          <a class="btn signal" href="https://github.com/mocasus/moylabs/blob/main/docs/guide.md">Read the full guide</a>
+        </aside>
       </section>
 
-      <section class="roadmap reveal" id="roadmap">
+      <section class="roadmap" id="roadmap">
         <div class="section-head">
-          <p class="eyebrow">Status</p>
-          <h2>Where the engine is</h2>
+          <h2>Where it is</h2>
+          <p>The engine, studio, skills, and media tools are working. Publishing is optional.</p>
         </div>
-        <div class="roadmap-table">
-          <div class="road-row"><span class="tag done">done</span><span class="ms">M0–M2</span><p>Foundation, render MVP, parallel codecs, cache</p></div>
-          <div class="road-row"><span class="tag done">done</span><span class="ms">M3</span><p>Review viewer with frame notes and export</p></div>
-          <div class="road-row"><span class="tag done">done</span><span class="ms">M4–M5</span><p>Model-first SDK and the visual studio</p></div>
-          <div class="road-row"><span class="tag done">done</span><span class="ms">M6–M7</span><p>Skills, import, camera, comp, sprites, footage</p></div>
-          <div class="road-row"><span class="tag next">next</span><span class="ms">M8</span><p>Beats, captions, cut, media-tool adapters</p></div>
-          <div class="road-row"><span class="tag done">done</span><span class="ms">M2c</span><p>Layer fades and ProRes 4444</p></div>
-          <div class="road-row"><span class="tag done">done</span><span class="ms">M9</span><p>Asset and style skills</p></div>
-          <div class="road-row"><span class="tag next">next</span><span class="ms">M10</span><p>Distribution: setup, build, publish check</p></div>
-          <div class="road-row"><span class="tag done">done</span><span class="ms">M11</span><p>This site</p></div>
+        <div class="roadmap-list">
+          <div class="row"><span class="tag done mono">done</span><span class="mono ms">m0–m2</span><p>render engine, parallel codecs, cache</p></div>
+          <div class="row"><span class="tag done mono">done</span><span class="mono ms">m3</span><p>review viewer with frame notes and export</p></div>
+          <div class="row"><span class="tag done mono">done</span><span class="mono ms">m4–m5</span><p>model-first SDK and the visual studio</p></div>
+          <div class="row"><span class="tag done mono">done</span><span class="mono ms">m6–m7</span><p>skills, import, camera, comp, sprites, footage</p></div>
+          <div class="row"><span class="tag done mono">done</span><span class="mono ms">m8</span><p>beats, captions, cut, media-tool adapters</p></div>
+          <div class="row"><span class="tag done mono">done</span><span class="mono ms">m2c</span><p>layer fades and ProRes 4444</p></div>
+          <div class="row"><span class="tag done mono">done</span><span class="mono ms">m9</span><p>asset and style skills</p></div>
+          <div class="row"><span class="tag next mono">next</span><span class="mono ms">m10</span><p>distribution: setup, builds, release tarball</p></div>
+          <div class="row"><span class="tag done mono">done</span><span class="mono ms">m11</span><p>this site</p></div>
         </div>
       </section>
     </main>
@@ -249,10 +270,10 @@ npm run moylabs -- new demo &amp;&amp; npm run moylabs -- render demo</code></pr
       <div><b>moylabs</b><span>Video as code. Local-first.</span></div>
       <nav aria-label="Footer">
         <a href="https://github.com/mocasus/moylabs">GitHub</a>
-        <a href="https://github.com/mocasus/moylabs/tree/main/docs">Docs</a>
+        <a href="https://github.com/mocasus/moylabs/blob/main/docs/guide.md">Guide</a>
         <a href="#top">Back to top</a>
       </nav>
-      <p>MIT OR Apache-2.0. Built for agents, polished by you.</p>
+      <p class="mono">MIT OR Apache-2.0</p>
     </footer>
 
     <script src="main.js"></script>

@@ -2,24 +2,28 @@
 
 # moylabs
 
-**Video as code. Rendered locally. Built for agents, polished by you.**
+**Write a scene. Render a video.**
+
+Local-first video engine. Scenes are code; the browser renders them; you review and polish in a studio.
 
 [![CI](https://github.com/mocasus/moylabs/actions/workflows/ci.yml/badge.svg)](https://github.com/mocasus/moylabs/actions/workflows/ci.yml)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
-[![Node.js 24+](https://img.shields.io/badge/node-24%2B-339933.svg)](https://nodejs.org)
-[![Site](https://img.shields.io/badge/site-mocasus.github.io%2Fmoylabs-2C6FE0.svg)](https://mocasus.github.io/moylabs/)
+[![Release](https://img.shields.io/github/v/release/mocasus/moylabs?label=release)](https://github.com/mocasus/moylabs/releases)
+[![Site](https://img.shields.io/badge/site-mocasus.github.io%2Fmoylabs-1f5bff)](https://mocasus.github.io/moylabs/)
+[![Node.js 24+](https://img.shields.io/badge/node-24%2B-339933)](https://nodejs.org)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](LICENSE-MIT)
+[![Agent-ready](https://img.shields.io/badge/agent--ready-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor%20%C2%B7%20OpenCode-101214)](docs/guide.md)
 
 </div>
 
-moylabs turns a project of scene pages into an MP4. Every scene is code; the engine renders it frame by frame in headless Chrome with **WebCodecs** and muxes the result with **ffmpeg**. Agents write the scenes, a local viewer collects review notes, and a visual studio lets a human polish the result without leaving the "scene is code" model.
+moylabs turns a project of scenes into an MP4. A scene is an HTML canvas page with `renderAt(t)`, or a JSON model that compiles to the same page. The engine renders frame by frame in headless Chrome, encodes with **WebCodecs**, and muxes with **ffmpeg**. Agents write scenes; you leave review notes in the viewer and polish layers, keyframes, and camera in the studio. Nothing leaves your machine.
 
-No cloud, no database, no proprietary project file. A project is a folder: `project.json`, scene pages or `scene.model.json` files, audio, and assets.
-
-> **Status:** M0–M9 and M11 are shipped; M10 distribution is in progress (setup, builds, and pack checks work; actual npm publishing is optional and not done). The landing site is live at <https://mocasus.github.io/moylabs/>.
+**New here?** [Read the full guide](docs/guide.md).
 
 ## Quick start
 
 Requirements: **Node 24+**, **Chrome/Chromium**, and **ffmpeg + ffprobe** on `PATH`.
+
+From a clone:
 
 ```bash
 git clone https://github.com/mocasus/moylabs
@@ -31,85 +35,47 @@ npm run moylabs -- new demo
 npm run moylabs -- render demo
 ```
 
-`render` writes `demo/out/video.mp4`.
-
-## Usage
-
-Create a project, render it, review it, then edit it:
+Or install the packaged build from the [latest release](https://github.com/mocasus/moylabs/releases) (no npm account needed):
 
 ```bash
-npm run moylabs -- new demo          # scaffold a sample project
-npm run moylabs -- render demo       # out/video.mp4
-npm run moylabs -- edit demo         # review viewer + frame notes
-npm run moylabs -- studio demo       # visual studio for model scenes
+npm install -g ./moylabs-0.1.0.tgz
+moylabs doctor
 ```
 
-Render one page or a few stills without a project:
+Then:
 
 ```bash
-npm run moylabs -- video example/scenes/01-title.html out/title.mp4 --scale 1
-npm run moylabs -- stills example/scenes/01-title.html out/stills 0 0.5 1
+moylabs new demo
+moylabs render demo     # demo/out/video.mp4
+moylabs edit demo       # review viewer
+moylabs studio demo     # visual studio
 ```
 
-Work with audio and transcripts:
-
-```bash
-npm run moylabs -- beats music.mp3 out/beats.json
-npm run moylabs -- captions talk.srt scenes/captions.model.json
-npm run moylabs -- cut talk.srt out/cut.json --retimed out/retimed.srt
-```
-
-Import an existing project that already follows the scene contract (hand-written pages render unchanged):
-
-```bash
-npm run moylabs -- import path/to/project
-npm run moylabs -- import path/to/project demo
-```
-
-Install the agent skills:
-
-```bash
-npm run moylabs -- setup              # .claude/skills
-npm run moylabs -- setup --dir .opencode/skills
-```
-
-## CLI
+## Commands
 
 | Command | What it does |
 |---|---|
-| `moylabs render <project> [out.mp4]` | Render every scene and its audio into one MP4 |
-| `moylabs video <page.html> <out.mp4>` | Render one page to an MP4 |
-| `moylabs stills <page.html> <outDir> <t...>` | Write PNG/JPEG frames at the given times |
-| `moylabs events <page.html> <out.json>` | Dump the page's `window.EVENTS` |
-| `moylabs start [project]` | Run the review viewer |
-| `moylabs edit [project]` | Open a project in the viewer |
-| `moylabs studio [project]` | Edit model scenes in the visual studio |
-| `moylabs import <project> [dest]` | Validate/copy a project |
-| `moylabs new <folder>` | Create a sample project |
-| `moylabs beats <audio> <out.json>` | Detect beat times and BPM |
-| `moylabs captions <srt> <out.model.json>` | Build a timed caption scene from an SRT |
-| `moylabs cut <srt> <out.json>` | Remove pauses; `--retimed` writes a compacted SRT |
-| `moylabs depth <in> <out.png> [--cmd]` | Run a local depth tool |
-| `moylabs matte <in> <out.png> [--cmd]` | Run a local matte tool |
-| `moylabs track <in> <out.json> [--cmd]` | Run a local tracking tool |
-| `moylabs setup [--dir]` / `update` / `uninstall` | Install, upgrade path, remove the skills |
-| `moylabs bench` | Render a small benchmark and report FPS |
-| `moylabs doctor` | Check Node, Chrome, ffmpeg, and ffprobe |
+| `render <project> [out]` | Render every scene and its audio into one MP4 |
+| `video <page> <out>` | Render one page to an MP4 |
+| `stills <page> <dir> <t...>` | Write PNG/JPEG frames |
+| `events <page> <out>` | Dump `window.EVENTS` |
+| `edit` / `start` | Review viewer |
+| `studio` | Visual studio |
+| `beats <audio> <out>` | Beat times and BPM |
+| `captions <srt> <out>` | Caption scene from an SRT |
+| `cut <srt> <out>` | Remove pauses; `--retimed` writes an SRT |
+| `depth` / `matte` / `track` | Run a local media tool |
+| `import <project> [dest]` | Validate/copy a freeform project |
+| `new <folder>` | Create a sample project |
+| `setup` / `update` / `uninstall` | Manage the agent skills |
+| `bench` | Small render benchmark |
+| `doctor` | Check Node, Chrome, ffmpeg, ffprobe |
 
-Common flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel`, `--codec` (`h264`|`hevc`|`prores4444`), `--bitrate`, `--only`.
+Flags: `--fps`, `--scale`, `--format`, `--audio`, `--chrome`, `--parallel`, `--codec` (`h264`|`hevc`|`prores4444`), `--bitrate`, `--only`.
 
-ProRes 4444 captures PNG frames and writes an alpha-capable `.mov` (default `out/video.mov`).
+## Scenes
 
-## The scene contract
-
-A scene is a plain HTML page with:
-
-- `<canvas id="c">` — even width and height
-- `window.renderAt(t)` — draws the frame at `t` seconds (may be async)
-- `window.TOTAL` — length in seconds
-- `window.ready` — a promise that resolves when assets are loaded
-- optional `window.EVENTS` — `[{ "name": "intro", "t": 0.5 }]`
-- optional `?t=` and `?scale=`
+A scene is a plain page:
 
 ```html
 <canvas id="c" width="1920" height="1080"></canvas>
@@ -119,203 +85,113 @@ A scene is a plain HTML page with:
 
   window.renderAt = (t) => {
     const ctx = document.getElementById('c').getContext('2d');
-    ctx.fillStyle = '#F4F1EA';
+    ctx.fillStyle = '#f4f1ea';
     ctx.fillRect(0, 0, 1920, 1080);
-    ctx.fillStyle = '#161616';
-    ctx.font = '700 150px sans-serif';
+    ctx.fillStyle = '#101214';
+    ctx.font = '800 150px sans-serif';
     ctx.fillText('Every scene is code.', 180, 560);
   };
 </script>
 ```
 
-The contract is frozen: preview, stills, and render all drive the same page, so hand-written scenes keep working.
+`<canvas id="c">` uses even dimensions. `renderAt(t)` draws the frame at `t` seconds and may be async. `TOTAL` is the length, `ready` resolves when assets load. `EVENTS` is optional. The contract is frozen, so hand-written pages keep working.
 
-## Project format
+A `project.json` lists the scenes and audio:
 
 ```json
 {
   "fps": 30,
-  "scenes": ["scenes/01-title.html", "scenes/02-outro.html"],
+  "scenes": ["scenes/01-title.html", "scenes/02-outro.model.json"],
   "audio": [{ "file": "audio/click.wav", "start": 0, "volume": 0.8 }]
 }
 ```
 
-A scene entry ending in `.model.json` is a model scene; anything else is a freeform page. Both render through the same engine.
-
 ## Model scenes
 
-A model scene is structured JSON that the SDK compiles to the `renderAt(t)` contract. The studio edits it, agents edit it, and both produce identical frames.
+A `.model.json` scene is structured JSON the SDK compiles to the page contract, so the studio can edit it and agents can round-trip it.
 
 ```json
 {
   "version": 1,
   "canvas": { "width": 640, "height": 360 },
   "duration": 2,
-  "background": "#F4F1EA",
+  "background": "#f4f1ea",
   "layers": [
-    { "id": "title", "type": "text", "x": 64, "y": 210, "text": "Every scene is a model.", "font": "700 48px sans-serif", "color": "#161616" },
-    { "id": "dot", "type": "ellipse", "x": 520, "y": 120, "width": 80, "height": 80, "fill": "#2C6FE0",
+    { "id": "title", "type": "text", "x": 64, "y": 210, "text": "Every scene is a model.",
+      "font": "700 48px sans-serif", "color": "#101214" },
+    { "id": "dot", "type": "ellipse", "x": 520, "y": 120, "width": 80, "height": 80, "fill": "#2c6fe0",
       "keyframes": { "y": [ { "t": 0, "value": 160 }, { "t": 1, "value": 120, "ease": "easeInOut" }, { "t": 2, "value": 160 } ] } }
   ]
 }
 ```
 
-Layer types are `rect`, `ellipse`, `text`, `image`, `sprite`, `video`, and `group`. They support transforms (`x`, `y`, `scale`, `rotation`, `opacity`), timing (`in`/`out`), fades (`fadeIn`/`fadeOut` seconds), and numeric keyframes.
+Layer types: `rect`, `ellipse`, `text`, `image`, `sprite`, `video`, `group`. Props include `x`, `y`, `width`, `height`, `scale`, `rotation`, `opacity`, `timing` (`in`/`out`), `fadeIn`/`fadeOut`, and numeric `keyframes`.
 
-**Sprite** — play a frame from a sheet:
+- **Footage** (`type: "video"`): `src` and `start`; decoded in-page with mediabunny.
+- **Camera**: `x`, `y`, `zoom`, `rotation`, and keyframes.
+- **Comp**: deterministic `grain` and a radial `light`.
+- **Sprite**: `src`, `frameWidth`, `frameHeight`, `frames`, `frameRate`, `columns`.
 
-```json
-{ "id": "walk", "type": "sprite", "x": 40, "y": 120, "src": "walk.png",
-  "frameWidth": 32, "frameHeight": 32, "frames": 4, "frameRate": 12, "columns": 4 }
-```
+## Studio
 
-**Footage** — draw the decoded frame at `start + t` (in-page, via mediabunny):
+`moylabs studio demo` opens a local studio at `/studio`:
 
-```json
-{ "id": "clip", "type": "video", "x": 0, "y": 0, "width": 1280, "height": 720, "src": "footage/clip.mp4", "start": 0 }
-```
+- previews the model through the same runtime as the renderer;
+- edits properties, text, camera, sprite, and footage in the inspector;
+- drags, resizes, and rotates on the canvas with camera-aware handles;
+- moves clips and keyframes on the timeline, with layer add/delete/reorder and undo/redo;
+- saves `scene.model.json` atomically.
 
-**Camera** — look at a point (default: the canvas center) with zoom and rotation:
+Hand-written pages open read-only. A file reload never overwrites unsaved edits.
 
-```json
-"camera": { "x": 320, "y": 180, "zoom": 1.4, "rotation": 0,
-  "keyframes": { "zoom": [ { "t": 0, "value": 1 }, { "t": 2, "value": 1.6, "ease": "easeInOut" }, { "t": 4, "value": 1 } ] } }
-```
+## Media tools and skills
 
-**Comp** — deterministic grain and a radial light:
-
-```json
-"comp": { "grain": 0.3, "light": { "x": 320, "y": 180, "radius": 260, "color": "#ffffff", "strength": 0.4 } }
-```
-
-## Visual studio
-
-`moylabs studio demo` opens `/studio`, a local app served by the same server.
-
-- Preview a model through the **same runtime** the renderer uses.
-- Edit properties, text, camera, sprite, and footage settings.
-- Drag, resize, and rotate on the canvas with camera-aware handles.
-- Move clips and keyframes on the timeline; add, delete, and reorder layers.
-- Undo/redo; save writes `scene.model.json` atomically.
-- Hand-written pages open read-only; a file reload never overwrites unsaved edits.
-
-## Agent skills
+Footage, `beats`, `captions`, and `cut` run locally. `depth`, `matte`, and `track` call a command you provide with `{in}`/`{out}` placeholders:
 
 ```bash
-npm run moylabs -- setup
+moylabs depth in.png out/depth.png --cmd "python tools/depth.py {in} {out}"
+moylabs matte in.png out/matte.png --cmd "python tools/matte.py {in} {out}"
+moylabs track in.mp4 out/track.json --cmd "python tools/track.py {in} {out}"
 ```
 
-This installs three skills into `.claude/skills` (`--dir` for another agent):
-
-- **moylabs** — build scenes from a references folder, render, and iterate on numbered review notes (`selection.json`).
-- **moylabs-assets** — 2D/3D/Blender assets: icons, sprite sheets, textures, rendered stills.
-- **moylabs-styles** — coherent palettes, type, motion, grain, and camera recipes.
-
-The `moylabs` skill includes `scripts/selection.mjs`, which prints review notes by number:
-
-```bash
-node .claude/skills/moylabs/scripts/selection.mjs demo
-```
-
-## Local media tools
-
-The `depth`, `matte`, and `track` commands run a command you provide, so you can plug in any local tool. A ready local toolchain lives in `tools/` (Python venv and portable Blender are git-ignored):
-
-```bash
-# Windows paths; use tools/.venv/bin/python on macOS/Linux
-npm run moylabs -- depth in.png out/depth.png --cmd "tools/.venv/Scripts/python tools/depth.py {in} {out}"
-npm run moylabs -- matte in.png out/matte.png --cmd "tools/.venv/Scripts/python tools/matte.py {in} {out}"
-npm run moylabs -- track in.mp4 out/track.json --cmd "tools/.venv/Scripts/python tools/track.py {in} {out}"
-
-# Blender (portable) still render
-tools/blender/blender-5.3.0-windows-x64/blender.exe -b --factory-startup -P tools/blender_render.py -- out/hero
-```
-
-The Python tools use Depth Anything V2 (depth), rembg/u2netp (matte), and OpenCV Lucas–Kanade (tracking). The depth and matte models download on first use. You can also set `MOYLABS_DEPTH_TOOL`, `MOYLABS_MATTE_TOOL`, and `MOYLABS_TRACK_TOOL` instead of passing `--cmd`.
+The repo ships a local toolchain under `tools/` (Depth Anything V2, rembg, OpenCV, portable Blender). Install the agent skills with `moylabs setup`: `moylabs` (scene + review loop), `moylabs-assets` (2D/3D/Blender), and `moylabs-styles` (palettes, type, motion).
 
 ## How it works
 
 ```
 project.json
-  └─ scenes[] ──► local static server ──► headless Chrome
-                                            └─ renderAt(t)  (model scenes compiled by the SDK)
-                                            └─ WebCodecs VideoEncoder → H.264/HEVC parts
-                                            └─ mediabunny decodes footage frames in-page
-  └─ audio[] ─────────────────────────────► ffmpeg concat + AAC + BT.709 tags
-                                              └─ out/<name>.mp4
+  scenes[] ──► local server ──► headless Chrome
+                                  renderAt(t)  (model scenes compiled by the SDK)
+                                  VideoEncoder (WebCodecs) → H.264/HEVC parts
+                                  mediabunny → footage frames
+  audio[] ──────────────────────► ffmpeg concat + AAC + BT.709
+                                    out/<name>.mp4
 ```
 
-The engine serves the project directory, opens each scene, waits for `window.ready`, and steps frames with the injected runtime. The page encodes its own frames; Node only collects the compressed chunks. ffmpeg joins the scene parts and muxes audio. ProRes 4444 uses a PNG-frame capture path because WebCodecs does not encode ProRes.
+The page encodes its own frames; Node only collects compressed chunks. ffmpeg joins scene parts and muxes audio. ProRes 4444 uses a PNG-frame capture path because WebCodecs does not encode ProRes.
 
-## Repository layout
-
-```
-packages/
-  core/     project schema, scene/audio resolution, errors
-  engine/   static server, Playwright driver, page runtime, WebCodecs, ffmpeg, cache, captures
-  cli/      command parsing and commands
-  app/      review viewer (server + UI) and the visual studio (studio/)
-  sdk/      model-first scenes: layers, keyframes, camera, media, srt/captions/cut, page runtime
-skills/     agent skills (moylabs, moylabs-assets, moylabs-styles)
-site/       static landing page for GitHub Pages
-tools/      optional local media tools (git-ignored venv and Blender)
-scripts/    build/publish/site helpers
-docs/       design spec, roadmap, milestone plans, planning ledger
-```
-
-## Development
+## Develop
 
 ```bash
 npm run typecheck     # tsc --noEmit
 npm test              # unit tests (Vitest)
-npm run build         # tsup every package + bundle the studio
-npm run test:int      # build the studio, then browser + render integration tests
-npm run publish:check # npm pack --dry-run for every package, in publish order
-npm run site          # serve the landing page at http://127.0.0.1:4174
+npm run build         # tsup packages + studio + the release bundle
+npm run test:int      # browser + render integration tests
+npm run publish:check # npm pack --dry-run for every package
+npm run site          # serve site/ at http://127.0.0.1:4174
 ```
 
-Development resolves workspace packages to TypeScript source through `tsconfig` paths, so `tsx` runs without a build. Published packages point at `dist/`.
+Development resolves workspace packages to TypeScript source through `tsconfig` paths, so `tsx` runs without a build. The release bundle is `packages/moylabs`; `npm pack -w moylabs` produces `moylabs-0.1.0.tgz`.
 
-## Do I need npm?
-
-No, not for personal use. The repo works with `npm run moylabs -- …` and `tsx` directly. If you want a global command, build once and install the tarball locally:
-
-```bash
-npm run build
-npm pack -w @moylabs/cli
-npm install -g ./moylabs-cli-0.1.0.tgz
-```
-
-Publishing to npm is only needed if other people should `npm install -g moylabs` (or `npx moylabs`). The packaging, `files`, `exports`, and `publish:check` are ready; publishing itself needs npm credentials and a version bump.
-
-## Roadmap
-
-| Milestone | Scope | Status |
-|---|---|---|
-| M0–M1 | Foundation + render MVP | done |
-| M2a–M2b | Parallel workers, codecs, cache, `--only` | done |
-| M2c | Layer fades, ProRes 4444 | done (cross-scene transitions pending) |
-| M3 | Review viewer: notes, live reload, export | done |
-| M4 | Model-first scene SDK | done |
-| M5 | Visual studio: inspector, timeline, canvas | done |
-| M6 | Agent skill + project import | done |
-| M7 | Footage, camera, comp, sprites | done |
-| M8 | Beats, captions, cut, depth/matte/tracking adapters | done (adapters call local tools) |
-| M9 | Asset and style skills | done |
-| M10 | Distribution: setup, builds, pack checks | in progress (publish pending) |
-| M11 | Landing site | done |
+A packaging error on npm only blocks *publishing*. Installing a release tarball or running from a clone works regardless.
 
 ## Documentation
 
+- [Full guide](docs/guide.md) — install, first project, scenes, studio, tools, troubleshooting.
 - [Design spec](docs/superpowers/specs/2026-12-03-moylabs-design.md) — behavior and architecture.
-- [Roadmap](ROADMAP.md) and [milestone plans](docs/superpowers/plans/).
-- [Design direction](DESIGN.md) for the site and viewer/studio visuals.
-- [Planning notes](docs/planning/).
-
-## Contributing
-
-Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md). Issues and pull requests are welcome.
+- [Design direction](DESIGN.md) — the visual language of the site and apps.
+- [Contributing](CONTRIBUTING.md) and [AGENTS](AGENTS.md).
 
 ## License
 
-MIT OR Apache-2.0, at your option. See [`LICENSE-MIT`](LICENSE-MIT) and [`LICENSE-APACHE`](LICENSE-APACHE).
+MIT OR Apache-2.0. See [`LICENSE-MIT`](LICENSE-MIT) and [`LICENSE-APACHE`](LICENSE-APACHE).

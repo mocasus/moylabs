@@ -28,7 +28,8 @@ See [`docs/superpowers/specs/2026-12-03-moylabs-design.md`](docs/superpowers/spe
 
 **M9 shipped**: `moylabs-assets` (2D/3D/Blender) and `moylabs-styles` (named looks); `setup` installs all three skills.
 
-**M10 in progress**: `setup`, `update`, `uninstall`, `bench` (with size/frames), `publish:check`, and the `tsup` package builds shipped. Actual npm publishing remains.
+**M10 in progress**: `setup`, `update`, `uninstall`, `bench`, `publish:check`, the `tsup` package builds, and a single-package GitHub Release tarball shipped. npm publishing remains optional.
+
 
 **M11 shipped**: a dependency-free `moylabs.dev` landing site in `site/` (`npm run site`), deployed to GitHub Pages by `.github/workflows/pages.yml`.
 
