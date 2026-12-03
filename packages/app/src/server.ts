@@ -1,7 +1,18 @@
 import { createServer, type ServerResponse } from 'node:http';
-import { createReadStream, existsSync, mkdirSync, statSync, watch, writeFileSync } from 'node:fs';
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  watch,
+  writeFileSync
+} from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadProject } from '@moylabs/core';
+import { parseSceneModel } from '@moylabs/sdk';
 import { parseSelection, readSelection, writeSelection } from './selection';
 
 export interface ViewerOptions {
@@ -40,6 +51,25 @@ const contentType = (file: string) => MIME[extname(file).toLowerCase()] ?? 'appl
 function safeJoin(root: string, pathname: string): string | undefined {
   const target = resolve(root, '.' + pathname);
   return target === root || target.startsWith(root + sep) ? target : undefined;
+}
+
+function safeRel(root: string, rel: string): string | undefined {
+  const target = resolve(root, rel);
+  return target === root || target.startsWith(root + sep) ? target : undefined;
+}
+
+function modelFile(projectDir: string, scene: string): { file: string } | { status: number; error: string } {
+  const file = safeRel(projectDir, scene);
+  if (!file) return { status: 404, error: 'scene not found' };
+  if (!scene.endsWith('.model.json')) return { status: 400, error: 'scene must be a .model.json file' };
+  if (!existsSync(file)) return { status: 404, error: 'scene not found' };
+  return { file };
+}
+
+function atomicWrite(file: string, contents: string): void {
+  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  writeFileSync(tmp, contents);
+  renameSync(tmp, file);
 }
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
@@ -114,6 +144,50 @@ export function startViewer(opts: ViewerOptions): Promise<Viewer> {
         }
         sendJson(res, 200, { ok: true });
         return;
+      }
+      if (req.method === 'GET' && pathname === '/api/project') {
+        try {
+          const project = loadProject(join(projectDir, 'project.json'));
+          sendJson(res, 200, {
+            fps: project.fps,
+            scenes: project.scenes.map((path) => ({
+              path,
+              kind: path.endsWith('.model.json') ? 'model' : 'freeform'
+            }))
+          });
+        } catch (error) {
+          sendJson(res, 400, { error: String((error as Error).message ?? error) });
+        }
+        return;
+      }
+      if (pathname === '/api/model') {
+        const scene = new URL(req.url ?? '/', 'http://x').searchParams.get('scene') ?? '';
+        const target = modelFile(projectDir, scene);
+        if (!('file' in target)) {
+          sendJson(res, target.status, { error: target.error });
+          return;
+        }
+        if (req.method === 'GET') {
+          try {
+            const model = parseSceneModel(JSON.parse(readFileSync(target.file, 'utf8')));
+            sendJson(res, 200, { scene, model });
+          } catch (error) {
+            sendJson(res, 400, { error: String((error as Error).message ?? error) });
+          }
+          return;
+        }
+        if (req.method === 'PUT') {
+          try {
+            const body = JSON.parse(await readBody(req)) as { model?: unknown };
+            const model = parseSceneModel(body.model);
+            atomicWrite(target.file, JSON.stringify(model, null, 2));
+            broadcast();
+            sendJson(res, 200, { ok: true });
+          } catch (error) {
+            sendJson(res, 400, { error: String((error as Error).message ?? error) });
+          }
+          return;
+        }
       }
       if (req.method === 'GET' && pathname === '/api/events') {
         res.writeHead(200, {

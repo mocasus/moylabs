@@ -28,6 +28,7 @@ Commands:
   events <page.html> <out.json>       the page's window.EVENTS
   start  [project] [--port 4173]      run the review viewer
   edit   [project]                    open a project in the viewer
+  studio [project] [--port 4173]      edit model scenes in the visual studio
   new    <folder>              create a sample project
   doctor                       check Node, Chrome, ffmpeg and ffprobe`;
 
@@ -41,7 +42,8 @@ const VALUE_FLAGS = new Set([
   '--parallel',
   '--codec',
   '--bitrate',
-  '--only'
+  '--only',
+  '--port'
 ]);
 
 function flag(argv: string[], name: string): string | undefined {
@@ -158,6 +160,21 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
   if (cmd === 'doctor') {
     const report = await doctorCommand(io);
     return report.node.ok && report.chrome.ok && report.ffmpeg.ok && report.ffprobe.ok ? 0 : 1;
+  }
+  if (cmd === 'studio') {
+    const [projectArg] = positionals(argv.slice(1));
+    const projectPath = resolve(projectArg ?? '.');
+    const projectDir = statSync(projectPath).isDirectory() ? projectPath : dirname(projectPath);
+    const port = Number(flag(argv, '--port') ?? 4173);
+    const viewer = await startViewer({
+      projectDir,
+      port,
+      render: async () => (await renderCommand({ project: projectPath, scale: 2 }, io)).out
+    });
+    io.out(`moylabs studio: ${viewer.url}/studio`);
+    io.out('Press Ctrl+C to stop.');
+    openBrowser(`${viewer.url}/studio`);
+    return 0;
   }
   if (cmd === 'start' || cmd === 'edit') {
     const [projectArg] = positionals(argv.slice(1));

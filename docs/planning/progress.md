@@ -123,6 +123,8 @@ Not started. Awaiting plan review + execution-method choice.
 - Ruling: Vitest has no Playwright matchers (`toBeVisible`, `toHaveValue`, …). All integration tests use `locator.waitFor()` plus plain `textContent()`/`inputValue()`/`isDisabled()` assertions. Cost if wrong: assertions are slightly more verbose.
 - Task 1: complete (`feat(studio): serve a built react shell at /studio`; `studio-host.int.test.ts` → 1 passed; `npm test` → 57 passed; typecheck clean). Vite 8 + React 19.3 + Zustand 5.1; studio builds to gitignored `packages/app/studio-dist/` and is served at `/studio`.
 - Task 1: Ruling: `studioDir` must not keep a trailing separator (a trailing `\` broke `safeJoin`'s prefix check and 404'd every asset). Cost if wrong: none.
+- Task 2: complete (`feat(app): add project and model api plus studio command`; `studio-api.int.test.ts` → 4 passed; `studio-args.test.ts` → 1 passed; `npm test` → 58 passed; typecheck clean). `--port` is now a value flag, fixing `start`/`edit` positionals too.
+- Task 2: Ruling: `modelFile` checks traversal before the `.model.json` extension, so `../package.json` returns 404 and a freeform scene under the project returns 400. Cost if wrong: a traversal attempt is a 404 either way (still rejected).
 
 ## Execution Ledger (Plan 02 — M2a)
 
