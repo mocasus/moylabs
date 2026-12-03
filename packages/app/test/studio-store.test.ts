@@ -45,6 +45,18 @@ describe('studio store', () => {
     expect(store.getState().selectedId).toBeNull();
   });
 
+  it('commits a drag from its original snapshot', () => {
+    const store = make();
+    const original = store.getState().model!;
+    const next = { ...original, layers: [{ ...original.layers[0], x: 42 }] };
+    store.getState().replaceModel(next);
+    store.getState().commitFrom(original, next);
+    expect(store.getState().past).toHaveLength(1);
+    expect(store.getState().dirty).toBe(true);
+    store.getState().undo();
+    expect(store.getState().model!.layers[0].x).toBe(0);
+  });
+
   it('does not record history for a no-op or freeform scene', () => {
     const store = make();
     store.getState().updateLayer('missing', { x: 1 });

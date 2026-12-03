@@ -185,6 +185,48 @@ button {
   border: 0;
 }
 
+.canvas-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.bbox {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid #2c6fe0;
+  transform-origin: center;
+  cursor: move;
+}
+
+.handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  background: #fff;
+  border: 1.5px solid #2c6fe0;
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+.handle-nw { left: 0; top: 0; cursor: nwse-resize; }
+.handle-n { left: 50%; top: 0; cursor: ns-resize; }
+.handle-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.handle-e { left: 100%; top: 50%; cursor: ew-resize; }
+.handle-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.handle-s { left: 50%; top: 100%; cursor: ns-resize; }
+.handle-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.handle-w { left: 0; top: 50%; cursor: ew-resize; }
+
+.handle-rotate {
+  left: 50%;
+  top: -26px;
+  margin-left: -5px;
+  border-radius: 50%;
+  cursor: grab;
+  background: #2c6fe0;
+}
+
 .scrub {
   display: flex;
   align-items: center;

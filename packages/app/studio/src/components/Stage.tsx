@@ -1,4 +1,5 @@
 import { useStudio } from '../store-context';
+import { CanvasOverlay } from './CanvasOverlay';
 import { Preview } from './Preview';
 
 export function Stage() {
@@ -13,6 +14,7 @@ export function Stage() {
     <section className="stage" data-testid="stage">
       <div className="stage-frame" style={{ aspectRatio: `${model.canvas.width} / ${model.canvas.height}` }}>
         <Preview model={model} time={time} />
+        <CanvasOverlay />
       </div>
       <div className="scrub">
         <input

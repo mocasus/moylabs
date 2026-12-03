@@ -130,6 +130,8 @@ Not started. Awaiting plan review + execution-method choice.
 - Task 5: complete (`feat(studio): load models and preview through the shared runtime`; `studio-load.int.test.ts` → 1 passed; `npm test` → 72 passed; typecheck clean). App fetches `/api/project` + `/api/model`, creates the store once, exposes `window.__moylabsStudio`, and the preview iframe renders through `MODEL_RUNTIME_SCRIPT`; sampled rect pixel matches `#2C6FE0`.
 - Task 5: Ruling: `model-ops` imports helpers from `@moylabs/sdk/browser`, not the root, so Vite does not pull `page.ts` (`node:fs`) into the browser bundle. Cost if wrong: none — the browser entry re-exports the same helpers.
 - Task 6: complete (`feat(studio): add inspector, save, and undo redo`; `studio-inspector.int.test.ts` → 1 passed; `npm test` → 72 passed; typecheck clean). Store-controlled inspector fields commit per input event; `markSaved` clears only the dirty flag; Save/Undo/Redo, `Ctrl/Cmd+Z`/`Shift+Z`/`S` wired.
+- Task 7: complete (`feat(studio): drag resize and rotate layers on canvas`; `studio-canvas.int.test.ts` → 1 passed; `studio-store.test.ts` → 6 passed; `npm test` → 73 passed; typecheck clean). Pointer capture; live preview via `replaceModel`; one history entry per drag via `commitFrom(original, final)`.
+- Task 7: Ruling: canvas resize/size edits write the layer's `width`/`height` from the scaled box, so an exact resize assumes `scale: 1`; a scaled layer resize will normalize scale into width/height on the first resize. Cost if wrong: a scaled layer may jump once when resized, then behave normally.
 
 ## Execution Ledger (Plan 02 — M2a)
 

@@ -37,6 +37,7 @@ export interface StudioState {
   setPlaying(playing: boolean): void;
   setStatus(status: string): void;
   commit(next: SceneModel): void;
+  commitFrom(previous: SceneModel, next: SceneModel): void;
   undo(): void;
   redo(): void;
   addLayer(type: LayerType): string | undefined;
@@ -93,6 +94,16 @@ export function createStudioStore(init: StudioInit): StudioStore {
       setPlaying: (playing) => set({ playing }),
       setStatus: (status) => set({ status }),
       commit,
+      commitFrom: (previous, next) => {
+        const state = get();
+        if (previous === next) return;
+        set({
+          past: [...state.past, previous].slice(-HISTORY_LIMIT),
+          future: [],
+          model: next,
+          dirty: true
+        });
+      },
       undo: () => {
         const state = get();
         if (!state.model || state.past.length === 0) return;
